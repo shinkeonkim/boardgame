@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { EmoteEvent, RoomView } from '@bg/core';
 import { Card, DIRS, EMPTY, GameConfig, GameView, HOLE, LogEntry, playOutcome, sameSide, scoreBoard } from '@bg/crown-march-engine';
 import { AlertBanner, EmoteBubble, EmoteButton, EmoteFeed, TurnBanner as BannerFrame, TurnSplash, TurnTimer, useCountdown, iconize, Icon } from '@bg/ui';
-import { GameScreenProps, TableTopBar, sound, useFitZoom, useLogSounds } from '@bg/web';
+import { GameScreenProps, TableTopBar, sound, useFitZoom, useLogSounds, useSettleOnMount } from '@bg/web';
 import { CrownIcon, KnightIcon, MoveCard, SeatStone, cardText, seatName, seatVars } from './theme';
 
 type Act = GameScreenProps['act'];
@@ -92,6 +92,9 @@ export function Game({
   const [splash, setSplash] = useState<{ text: string; sub: string; mine: boolean; k: number } | null>(null);
   const turnKey = `${g.round}-${g.turn}-${g.status}-${g.log[g.log.length - 1]?.n ?? 0}`;
   const lastTurnSeat = useRef<string>(`${g.round}-${g.turn}`);
+  // 새로 고침·재접속으로 처음 그릴 때 지난 수의 등장 효과(돌 내려앉기·길)를 다시 재생하지 않음
+  const pageRef = useRef<HTMLElement>(null);
+  useSettleOnMount(pageRef);
   useEffect(() => {
     const k = `${g.round}-${g.turn}`;
     if (k === lastTurnSeat.current || g.status !== 'playing') {
@@ -257,7 +260,7 @@ export function Game({
   const focusOk = !!focusOutcome && isOutcomeOk(focusOutcome);
 
   return (
-    <main className={`page game ${myTurn ? 'my-turn' : ''}`} style={{ ['--n' as string]: g.size, ['--z' as string]: zoom }}>
+    <main ref={pageRef} className={`page game ${myTurn ? 'my-turn' : ''}`} style={{ ['--n' as string]: g.size, ['--z' as string]: zoom }}>
       <TableTopBar view={view} act={act} round={g.round} rounds={c.rounds} over={g.status === 'match-over'}>
           <button className={`btn ghost tiny ${showAreas ? 'on' : ''}`} aria-pressed={showAreas} aria-label="영역" onClick={() => setShowAreas((v) => !v)}>
             <Icon name="target" /> <span className="tb-lbl">영역</span>
@@ -322,9 +325,10 @@ export function Game({
               })}
             </div>
             <svg className="paths" viewBox={`0 0 ${g.size} ${g.size}`} aria-hidden>
-              {lastMove && !focusTo && (
+              {lastMove && (
                 <line
                   key={`trail-${lastMove.n}`}
+                  style={focusTo ? { visibility: 'hidden' } : undefined}
                   className="trail"
                   x1={lastMove.from.x + 0.5}
                   y1={lastMove.from.y + 0.5}

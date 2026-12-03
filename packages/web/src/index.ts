@@ -7,10 +7,10 @@ export { Clip, GuideSections, AssetBaseContext } from './guide-kit';
 export { CloseRoomButton, StopGameButton } from './Lobby';
 export { Brand, GameNav } from './Home';
 
-export { useTable, emotesBySeat, TableTopBar, TableBanner, SeatList, TableEmotes, ResultSheet, usePeek, rankOf, winnerHeadline, TableLayout, Ticker, waitingText, fitZoom, useFitZoom, SideNote, useLogSounds, useChangeSound } from './table';
+export { useTable, emotesBySeat, TableTopBar, TableBanner, SeatList, TableEmotes, ResultSheet, usePeek, rankOf, winnerHeadline, TableLayout, Ticker, waitingText, fitZoom, useFitZoom, SideNote, useLogSounds, useChangeSound, useSettleOnMount } from './table';
 export type { Fx } from './fx';
 export { FX_NAMES } from './fx';
-export { useFlip, flyClone } from './motion';
+export { useFlip, flyClone, flipStartAt } from './motion';
 export { callout, stamp, shakeBoard, pulseSeat, seatAnchor, panOf } from './action-feed';
 export type { SoundTheme } from './sound';
 export type { LogFeed, StampSpec } from './table';
@@ -26,3 +26,4 @@ export { useStagedView, stageTrickEnd } from './staged';
 export { SeatRing, ringPositions } from './seat-ring';
 export type { SeatPos } from './seat-ring';
 export type { Step } from './staged';
+export { useArrival, Arrive } from './arrive';

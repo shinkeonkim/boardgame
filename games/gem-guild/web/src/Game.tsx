@@ -135,12 +135,13 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
           <section className="gg-market" aria-label="시장">
             {[2, 1, 0].map((tier) => (
               <div key={tier} className="gg-tier">
-                <button className={`gg-deck pc back t${tier + 1}`} style={deckThickness(g.deckCounts[tier])} disabled={!myTurn || !g.deckCounts[tier] || (mine?.reservedCount ?? 0) >= c.maxReserve} onClick={() => act('move', { move: { type: 'reserve', tier: tier + 1 } })} title="맨 위 카드를 몰래 예약">
+                <button data-deck={tier} className={`gg-deck pc back t${tier + 1}`} style={deckThickness(g.deckCounts[tier])} disabled={!myTurn || !g.deckCounts[tier] || (mine?.reservedCount ?? 0) >= c.maxReserve} onClick={() => act('move', { move: { type: 'reserve', tier: tier + 1 } })} title="맨 위 카드를 몰래 예약">
                   <b>{tier + 1}단계</b>
                   <small>{g.deckCounts[tier]}장</small>
                 </button>
                 {g.market[tier].map((cd) => (
-                  <DevCardView key={cd.id} card={cd} selected={card?.id === cd.id} affordable={myTurn && g.affordable.includes(cd.id)} onClick={() => clickCard(cd)} />
+                  // 사거나 예약해서 빈 자리는 그 단계 더미에서 한 장이 뒤집혀 나옴 (산 사람 자리에서 날아오지 않게)
+                  <DevCardView key={cd.id} card={cd} flipFrom={`[data-deck="${tier}"]`} selected={card?.id === cd.id} affordable={myTurn && g.affordable.includes(cd.id)} onClick={() => clickCard(cd)} />
                 ))}
               </div>
             ))}

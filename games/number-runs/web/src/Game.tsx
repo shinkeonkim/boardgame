@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import type { RoomView } from '@bg/core';
 import { GameConfig, GameView, LogEntry, Tile, analyze, arrange, setValue, tableProblem } from '@bg/number-runs-engine';
 import { AlertBanner, seatColor, Icon } from '@bg/ui';
-import { GameScreenProps, ResultSheet, fitZoom, SeatList, TableBanner, TableEmotes, TableLayout, TableTopBar, Ticker, rankOf, usePeek, useTable, SideNote, useLogSounds } from '@bg/web';
+import { GameScreenProps, ResultSheet, fitZoom, SeatList, TableBanner, TableEmotes, TableLayout, TableTopBar, Ticker, rankOf, usePeek, useTable, SideNote, useLogSounds, flipStartAt } from '@bg/web';
 import { TileFace } from './theme';
 
 
@@ -87,10 +87,14 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
       removeEventListener('pointermove', move);
       removeEventListener('pointerup', up);
       removeEventListener('pointercancel', up);
+      // 놓은 자리(끌던 그림자)에서 새 자리로 내려앉게: 원래 자리로 돌아갔다 다시 날아가지 않음
+      const ghosts = [...document.querySelectorAll<HTMLElement>('.nr-ghost > *')];
+      const at = ids ? ids.map((id, k) => [id, ghosts[k]?.getBoundingClientRect()] as const) : [];
       setDrag(null);
       if (!ids || ev.type !== 'pointerup') return;
       const to = targetAt(ev.clientX, ev.clientY);
       if (to === null) return;
+      for (const [id, r] of at) if (r) flipStartAt(`n${id}`, r);
       if (to === 'hand') fns.current.backToHand();
       else fns.current.moveTo(to === 'new' ? -1 : to);
     };

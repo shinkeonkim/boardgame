@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from 'react';
 import type { DevCard, Noble } from '@bg/gem-guild-engine';
 import { ChipSvg, CountBadge, Icon } from '@bg/ui';
 
@@ -17,7 +18,23 @@ export const GEM_INFO = [
  */
 export function GemToken({ gem, n, size = 34, selected, onClick, disabled, label, stack }: { gem: number; n?: number; size?: number; selected?: boolean; onClick?: () => void; disabled?: boolean; label?: string; stack?: number }) {
   const g = GEM_INFO[gem];
-  const Tag = onClick ? 'button' : 'span';
+  // 늘 같은 요소(span): 내 차례에만 누를 수 있다고 button↔span을 바꾸면 차례마다 다시 그려져
+  // 개수 알약이 「바뀐 것처럼」 모두 튀어 오른다. 누를 수 있을 때는 role=button으로.
+  const Tag = 'span';
+  const press = onClick && !disabled ? onClick : undefined;
+  const act = onClick
+    ? {
+        role: 'button',
+        tabIndex: disabled ? -1 : 0,
+        'aria-disabled': disabled || undefined,
+        onKeyDown: (e: KeyboardEvent) => {
+          if (press && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            press();
+          }
+        },
+      }
+    : {};
   const light = gem === 0 || gem === 5;
   const chip = (
     <ChipSvg fill={g.fill} edge={light ? g.stroke : '#fff'} size={size}>
@@ -29,7 +46,7 @@ export function GemToken({ gem, n, size = 34, selected, onClick, disabled, label
   const aria = label ?? `${g.name}${n !== undefined ? ` ${n}개` : ''}`;
   if (stack === undefined)
     return (
-      <Tag className={`gem ${selected ? 'selected' : ''}`} data-cbl={g.short} onClick={onClick} disabled={onClick ? disabled : undefined} aria-label={aria} style={{ width: size, height: size }}>
+      <Tag className={`gem ${onClick ? 'clickable' : ''} ${onClick && disabled ? 'disabled' : ''} ${selected ? 'selected' : ''}`} data-cbl={g.short} onClick={press} {...act} aria-label={aria} style={{ width: size, height: size }}>
         {chip}
         <i className="chip-tex" aria-hidden />
         {n !== undefined && <CountBadge n={n} />}
@@ -39,7 +56,7 @@ export function GemToken({ gem, n, size = 34, selected, onClick, disabled, label
   const step = Math.max(2, Math.round(size * 0.12));
   const h = size + step * Math.max(0, layers - 1);
   return (
-    <Tag className={`gem stacked ${layers ? '' : 'empty'} ${selected ? 'selected' : ''}`} data-cbl={g.short} onClick={onClick} disabled={onClick ? disabled : undefined} aria-label={aria} style={{ width: size, height: h }}>
+    <Tag className={`gem stacked ${layers ? '' : 'empty'} ${onClick ? 'clickable' : ''} ${onClick && disabled ? 'disabled' : ''} ${selected ? 'selected' : ''}`} data-cbl={g.short} onClick={press} {...act} aria-label={aria} style={{ width: size, height: h }}>
       {layers === 0 ? (
         <span className="gem-layer gem-ghost" style={{ bottom: 0, width: size, height: size, borderColor: g.stroke }} aria-hidden />
       ) : (
@@ -140,11 +157,11 @@ function GemScene({ gem, tier }: { gem: number; tier: number }) {
   );
 }
 
-export function DevCardView({ card, onClick, selected, affordable, size = 'md', secret, flip = true }: { card: DevCard; onClick?: () => void; selected?: boolean; affordable?: boolean; size?: 'xs' | 'sm' | 'md'; /** 몰래 예약 (나만 앞면을 봄) */ secret?: boolean; /** 움직임(FLIP) 추적 — 같은 카드가 두 곳에 보이면 한 곳만 */ flip?: boolean }) {
+export function DevCardView({ card, onClick, selected, affordable, size = 'md', secret, flip = true, flipFrom }: { card: DevCard; onClick?: () => void; selected?: boolean; affordable?: boolean; size?: 'xs' | 'sm' | 'md'; /** 몰래 예약 (나만 앞면을 봄) */ secret?: boolean; /** 움직임(FLIP) 추적 — 같은 카드가 두 곳에 보이면 한 곳만 */ flip?: boolean; /** 처음 나타날 때 날아올 곳 (시장 보충: 그 단계 더미) */ flipFrom?: string }) {
   const g = GEM_INFO[card.bonus];
   const Tag = onClick ? 'button' : 'div';
   return (
-    <Tag data-flip={flip ? `g${card.id}` : undefined} className={`devcard pc light t${card.tier} ${size} ${selected ? 'selected' : ''} ${affordable ? 'affordable' : ''}`} style={{ ['--bonus' as string]: g.fill, ['--bonus-ink' as string]: g.ink }} onClick={onClick} aria-label={`${card.tier}단계 ${g.name} 카드, ${card.points}점`}>
+    <Tag data-flip={flip ? `g${card.id}` : undefined} data-flip-from={flip ? flipFrom : undefined} className={`devcard pc light t${card.tier} ${size} ${selected ? 'selected' : ''} ${affordable ? 'affordable' : ''}`} style={{ ['--bonus' as string]: g.fill, ['--bonus-ink' as string]: g.ink }} onClick={onClick} aria-label={`${card.tier}단계 ${g.name} 카드, ${card.points}점`}>
       <GemScene gem={card.bonus} tier={card.tier} />
       <div className="devcard-top">
         <b className="devcard-pts">{card.points || ''}</b>

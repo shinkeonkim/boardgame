@@ -110,7 +110,7 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
               else if (i >= h.count - missFor.filter((f) => f.end === 'high').length) face = missFor.filter((f) => f.end === 'high')[h.count - 1 - i];
             }
             if (mine) return <TrioCard key={card!.id} n={card!.n} size="sm" glow={!!open && flipped.has(card!.id)} flip={`th${card!.id}`} />;
-            return <TrioCard key={i} n={face?.n ?? null} faceDown={!face} size="sm" glow={!!face && flipped.has(face.id)} />;
+            return <TrioCard key={face ? `f${face.id}` : i} n={face?.n ?? null} faceDown={!face} size="sm" glow={!!face && flipped.has(face.id)} />;
           })}
           {myTurn && h.highId && h.highId !== h.lowId && (
             <button className="th-end" onClick={() => reveal({ type: 'reveal', seat: s, end: 'high' })} title="가장 큰 카드 뒤집기">

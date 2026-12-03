@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { RoomView } from '@bg/core';
 import { GameConfig, GameView, LogEntry } from '@bg/holdem-engine';
 import { CardBack, CountBadge, EmoteBubble, PlayingCard, SeatDot, seatColor, iconize } from '@bg/ui';
-import { flyClone, GameScreenProps, useNarrow, ResultSheet, SideNote, TableBanner, TableEmotes, TableLayout, TableTopBar, Ticker, emotesBySeat, rankOf, useLogSounds, usePeek, useTable, useDealFx } from '@bg/web';
+import { flyClone, GameScreenProps, useNarrow, ResultSheet, SideNote, TableBanner, TableEmotes, TableLayout, TableTopBar, Ticker, emotesBySeat, rankOf, useLogSounds, usePeek, useTable, useDealFx, Arrive, useArrival } from '@bg/web';
 import { ChipStack } from './theme';
 
 type View = RoomView<GameView, GameConfig>;
@@ -19,7 +19,11 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
   // 팟을 가져가면 칩이 이긴 사람 자리로 쓸려 감
   const winLog = [...g.log].reverse().find((e) => e.type === 'win');
   const winN = winLog?.n ?? 0;
+  const seenWin = useRef(winN);
   useEffect(() => {
+    // 처음 그릴 때(새로 고침·재접속)는 이미 끝난 팟 가져가기를 다시 날리지 않음
+    if (seenWin.current === winN) return;
+    seenWin.current = winN;
     if (!winLog || winLog.type !== 'win') return;
     const pot = document.querySelector('.hd-pot');
     winLog.pots.forEach((p, k) =>
@@ -117,14 +121,23 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
                 {m?.bot && iconize(' 🤖')}
               </div>
               <div className="hd-chips">
-                {g.busted[s] ? <span className="tag">탈락</span> : <span className="hd-chipcount">{g.chips[s]}</span>}
+                {g.busted[s] ? <span className="tag">탈락</span> : <Arrive value={g.chips[s]} ms={1000}>{(v) => <span className="hd-chipcount">{v}</span>}</Arrive>}
                 {g.chips[s] === 0 && !g.busted[s] && !g.folded[s] && <span className="tag results">올인</span>}
                 {g.folded[s] && !g.busted[s] && <span className="tag">접음</span>}
               </div>
               {g.bets[s] > 0 && (
+                // 칩이 자리에서 날아와 도착한 뒤에 쌓임 (자리는 먼저 있어야 날아올 곳이 됨)
                 <span className="hd-bet">
-                  <ChipStack amount={g.bets[s]} size={18} max={4} />
-                  <CountBadge n={g.bets[s]} className="inline" />
+                  <Arrive value={g.bets[s]} ms={480}>
+                    {(v) =>
+                      v > 0 ? (
+                        <>
+                          <ChipStack amount={v} size={18} max={4} />
+                          <CountBadge n={v} className="inline" />
+                        </>
+                      ) : null
+                    }
+                  </Arrive>
                 </span>
               )}
             </div>
@@ -152,12 +165,11 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
               <>
                 <div className="hd-others">{order.filter((s) => s !== me).map(seatEl)}</div>
                 <div className="hd-center">
-                  <div className="hd-board">
-                    {Array.from({ length: 5 }, (_, i) => (g.board[i] ? <PlayingCard key={g.board[i].id} card={g.board[i]} size="md" flip={`b${g.board[i].id}`} className="flip-reveal" /> : <span key={i} className="hd-slot" />))}
+                  <div className="hd-board" data-flip-scope>
+                    {Array.from({ length: 5 }, (_, i) => (g.board[i] ? <PlayingCard key={g.board[i].id} card={g.board[i]} size="md" flip={`b${g.board[i].id}`} flipFrom="none" className="flip-reveal" /> : <span key={i} className="hd-slot" />))}
                   </div>
                   <div className="hd-pot">
-                    <ChipStack amount={g.pot} size={24} />
-                    <b>팟 {g.pot}</b>
+                    <PotStack pot={g.pot} />
                   </div>
                 </div>
                 {me >= 0 && seatEl(me)}
@@ -165,12 +177,11 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
             ) : (
               <>
                 <div className="hd-center">
-                  <div className="hd-board">
-                    {Array.from({ length: 5 }, (_, i) => (g.board[i] ? <PlayingCard key={g.board[i].id} card={g.board[i]} size="md" flip={`b${g.board[i].id}`} className="flip-reveal" /> : <span key={i} className="hd-slot" />))}
+                  <div className="hd-board" data-flip-scope>
+                    {Array.from({ length: 5 }, (_, i) => (g.board[i] ? <PlayingCard key={g.board[i].id} card={g.board[i]} size="md" flip={`b${g.board[i].id}`} flipFrom="none" className="flip-reveal" /> : <span key={i} className="hd-slot" />))}
                   </div>
                   <div className="hd-pot">
-                    <ChipStack amount={g.pot} size={24} />
-                    <b>팟 {g.pot}</b>
+                    <PotStack pot={g.pot} />
                   </div>
                 </div>
                 {order.map(seatEl)}
@@ -270,5 +281,16 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
         ))
       }
     />
+  );
+}
+
+/** 팟: 베팅 칩이 날아와 도착한 뒤에 늘어남 (가져갈 때 줄어드는 건 바로) */
+function PotStack({ pot }: { pot: number }) {
+  const v = useArrival(pot, 600);
+  return (
+    <>
+      <ChipStack amount={v} size={24} />
+      <b>팟 {v}</b>
+    </>
   );
 }

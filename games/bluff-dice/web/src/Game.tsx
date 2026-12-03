@@ -151,7 +151,7 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
             }}
             center={
               <section className="bd-table" aria-label="테이블">
-                <div className="bd-center">
+                <div className="bd-center" data-flip-scope>
                   {prev ? (
                     <div key={g.bids.length} data-flip={`bidnow${g.bids.length}`} className="bd-bid" style={{ ['--seat' as string]: seatColor(prev.seat) }}>
                       <span className="small">{names[prev.seat]}</span>

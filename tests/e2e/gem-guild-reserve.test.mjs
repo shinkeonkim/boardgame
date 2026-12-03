@@ -72,7 +72,7 @@ it('시장 예약 = 앞면, 몰래 예약 = 상대에게 뒷면 · 나에게는 
   await me.click('.gg-deck >> nth=1');
   await other.waitForSelector('.turn-banner.mine');
   // 상대: 보석 가져오기
-  const gems = other.locator('.gg-bank-row button.gem:not([disabled])');
+  const gems = other.locator('.gg-bank-row .gem.clickable:not(.disabled)');
   for (let k = 0; k < 3; k++) await gems.nth(k).click();
   await other.click('button:has-text("가져오기")');
   await me.waitForSelector('.turn-banner.mine');

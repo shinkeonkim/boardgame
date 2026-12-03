@@ -221,6 +221,11 @@ button.disc {
   justify-items: center;
   gap: 8px;
 }
+.ht-table-in {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
 .ht-ring .sr-seat .ht-mat {
   width: 180px;
 }

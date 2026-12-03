@@ -39,13 +39,17 @@
   background: var(--chip-tex);
   pointer-events: none;
 }
-button.gem {
+.gem.clickable {
   cursor: pointer;
 }
-button.gem:hover:not(:disabled) {
+.gem.clickable:hover:not(.disabled) {
   transform: translateY(-3px);
 }
-button.gem:disabled {
+.gem.clickable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.gem.clickable.disabled {
   opacity: 0.45;
   cursor: default;
 }

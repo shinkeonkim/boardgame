@@ -2,7 +2,7 @@ import { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import type { EmoteEvent, RoomView } from '@bg/core';
 import { Card, GameConfig, GameView, LogEntry, canPlayOnExpedition, playBlockReason, scoreColumn, scorePlayer, teamOf } from '@bg/expedition-lines-engine';
 import { AlertBanner, EmoteBubble, EmoteButton, EmoteFeed, TurnBanner as BannerFrame, TurnSplash, TurnSteps, TurnTimer, useCountdown, Icon, iconize } from '@bg/ui';
-import { GameScreenProps, TableTopBar, sound, useFitZoom, useLogSounds, useDealFx } from '@bg/web';
+import { GameScreenProps, TableTopBar, sound, useFitZoom, useLogSounds, useDealFx, useSettleOnMount } from '@bg/web';
 import { Glyph, SUITS, cardLabel, suitVars } from './theme';
 import { CardBack, CardFace } from './cards';
 import { hasOrigin, setOrigin } from './flip';
@@ -146,6 +146,9 @@ export function Game({
   const seatless = emotes.filter((e) => e.seat === null);
 
   const deckRef = useRef<HTMLDivElement>(null);
+  // 새로 고침·재접속으로 처음 그릴 때 지난 수의 등장 효과를 다시 재생하지 않음
+  const pageRef = useRef<HTMLElement>(null);
+  useSettleOnMount(pageRef);
   const boards = useRef(new Map<number, HTMLElement>()).current;
   const piles = useRef(new Map<number, HTMLElement>()).current;
   const handEls = useRef(new Map<string, HTMLElement>()).current;
@@ -275,7 +278,7 @@ export function Game({
   const deckLow = g.deckCount !== null && g.deckCount > 0 && g.deckCount <= g.players * 2;
 
   return (
-    <main className={`page game ${myTurn ? 'my-turn' : ''}`} style={{ ['--cols' as string]: c.colors, ['--z' as string]: zoom }}>
+    <main ref={pageRef} className={`page game ${myTurn ? 'my-turn' : ''}`} style={{ ['--cols' as string]: c.colors, ['--z' as string]: zoom }}>
       <TableTopBar view={view} act={act} round={g.round + 1} rounds={c.rounds} over={g.status === 'match-over'}>
           <button className="btn ghost tiny" aria-label="기록" onClick={() => setShowLog((v) => !v)}>
             <Icon name="note" /> <span className="tb-lbl">기록</span>

@@ -88,11 +88,11 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
             const held = focus === me ? hold[i] : fs.held[i];
             return (
               <Die
-                key={`${rollKey}-${i}-${held ? 'h' : ''}`}
+                key={`${rollKey}-${i}`}
                 face={d}
                 size={64}
                 held={held && fs.rolled > 0}
-                className={fs.rolled === 0 ? 'blank' : held ? '' : 'rolled'}
+                className={fs.rolled === 0 ? 'blank' : rolledNow[i] ? 'rolled' : ''}
                 style={{ animationDelay: `${i * 55}ms` }}
                 onClick={canHold ? () => toggleHold(i) : undefined}
               />
@@ -117,6 +117,9 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
   // 굴릴 때마다 바뀌는 값: 기록은 최근 30개만 오므로 개수를 세면 몇 차례 뒤 멈춘다 → 마지막 굴림의 일련번호(n)
   const rollKey = [...g.log].reverse().find((e) => e.type === 'roll' && e.seat === focus)?.n ?? 0;
   useEffect(() => shake.landed(), [rollKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 이번 굴림에서 실제로 굴러간 주사위 (굴릴 때 남기지 않은 것). 굴린 뒤 남기기를 켜고 끄는 건 굴림이 아니므로
+  // 구르는 움직임을 다시 틀지 않는다 (예전: 남기기를 풀면 그 주사위만 다시 굴러가는 것처럼 보임)
+  const rolledNow = useMemo(() => fs.held.map((h) => !h), [rollKey, focus]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const row = (cat: Cat) => (
     <tr key={cat} className={UPPER.includes(cat) ? 'upper' : ''}>

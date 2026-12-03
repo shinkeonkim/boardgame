@@ -173,7 +173,7 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
                     <span className="small">더미</span>
                   </div>
                   <div className="oc-pile">
-                    <span className="oc-discard">
+                    <span className="oc-discard" data-flip-scope>
                       {/* 아래 깔린 카드들: 많이 쌓일수록 삐뚤빼뚤 두툼하게 */}
                       {Array.from(
                         {

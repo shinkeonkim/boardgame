@@ -1,3 +1,4 @@
+import { useArrival } from '@bg/web';
 import { RoleArt } from './art';
 import { Icon, iconize } from '@bg/ui';
 import { ROLE_DEFS, Role } from '@bg/court-intrigue-engine';
@@ -27,7 +28,9 @@ export function RoleCard({ role, lost, size = 'md', selected, onClick, hidden, f
 }
 
 /** 금화: 겹쳐 쌓인 동전(최대 10개) + 개수. 개수가 바뀌면 살짝 튐 */
-export function Coins({ n }: { n: number }) {
+export function Coins({ n: value }: { n: number }) {
+  // 국고·상대에게서 날아오는 금화(약 0.5초)가 도착한 뒤에 늘어남 — 줄어드는 건 바로 (먼저 내보냄)
+  const n = useArrival(value, 640);
   return (
     <span className="coins" title={`금화 ${n}개`}>
       <span className="coin-stack" aria-hidden>

@@ -37,11 +37,15 @@
   font-weight: 900;
   border: 2px solid #222;
 }
-button.tile {
+.tile.clickable {
   cursor: pointer;
 }
-button.tile:hover {
+.tile.clickable:hover {
   transform: translateY(-2px);
+}
+.tile.clickable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 .tile.selected {
   outline: 3px solid var(--accent);

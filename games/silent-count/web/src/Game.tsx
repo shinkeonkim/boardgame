@@ -99,7 +99,7 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
             center={
               <>
                 <section className={`sc-felt ${miss ? 'missed' : ''}`} aria-label="가운데 더미" key={miss?.n ?? 'ok'}>
-                  <div className="sc-pile">
+                  <div className="sc-pile" data-flip-scope>
                     {g.pile.slice(-4, -1).map((n, i) => (
                       <NumCard key={`${n}-${i}`} n={n} size="sm" className="sc-under" />
                     ))}

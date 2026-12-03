@@ -173,6 +173,8 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
             seat={(s) => mat(s)}
             center={
               <section className="ht-table" aria-label="테이블">
+                {/* 가운데 내용째 움직이는 상자: 둘레 자리 크기가 바뀌어 가운데가 다시 맞춰져도 호가 카드가 다시 날아오지 않게 */}
+                <div className="ht-table-in" data-flip-scope>
                 {g.bid ? (
                   <div key={`${g.bid.seat}-${g.bid.count}`} data-flip={`htbid${g.bid.seat}-${g.bid.count}`} className="ht-bidnow" style={{ ['--seat' as string]: seatColor(g.bid.seat) }}>
                     <SeatDot seat={g.bid.seat} size={12} /> <b>{names[g.bid.seat]}</b>
@@ -182,6 +184,7 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
                   <span className="muted small">{g.phase === 'open' ? '모두 첫 원판을 몰래 놓아요' : '원판을 더 놓거나 도전해요'}</span>
                 )}
                 <span className="small muted">놓인 원판 모두 {g.total}개</span>
+                </div>
               </section>
             }
             bottom={

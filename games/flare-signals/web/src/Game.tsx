@@ -37,12 +37,23 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
   // 카드를 내거나 버리면: 그 카드가 있던 자리 → 불꽃 더미(또는 버린 카드 칸)로 날아감
   const cardRects = useRef(new Map<string, DOMRect>());
   const lastAct = [...g.log].reverse().find((e) => e.type === 'play' || e.type === 'discard');
+  // 날아가는 동안은 도착 칸(불꽃 더미 점·버린 카드 표의 ×)을 아직 바꾸지 않음 — 카드가 닿은 뒤에 표시가 바뀜
+  const [landing, setLanding] = useState<{ n: number; pile?: number; dg?: string } | null>(null);
   useLayoutEffect(() => {
     if (!lastAct || (lastAct.type !== 'play' && lastAct.type !== 'discard')) return;
     const from = cardRects.current.get(lastAct.card.id);
+    if (!from) return; // 처음 그릴 때(새로 고침·재접속)는 날리지 않음
     const pileCard = document.querySelector(`[data-pile="${lastAct.card.color}"] .fcard`);
-    if (lastAct.type === 'play' && lastAct.ok) flyClone(from, pileCard);
-    else flyClone(from, document.querySelector(`[data-dg="${lastAct.card.color}-${lastAct.card.value}"]`), { like: pileCard });
+    const n = lastAct.n;
+    if (lastAct.type === 'play' && lastAct.ok) {
+      flyClone(from, pileCard);
+      setLanding({ n, pile: lastAct.card.color });
+    } else {
+      flyClone(from, document.querySelector(`[data-dg="${lastAct.card.color}-${lastAct.card.value}"]`), { like: pileCard });
+      setLanding({ n, dg: `${lastAct.card.color}-${lastAct.card.value}` });
+    }
+    const t = window.setTimeout(() => setLanding((l) => (l?.n === n ? null : l)), 540);
+    return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lastAct?.n]);
   // 렌더마다 카드 자리를 기억 (다음에 사라질 카드의 출발점)
@@ -157,7 +168,7 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
               </th>
               {[1, 2, 3, 4, 5].map((value) => {
                 const total = copiesOf(c, color, value);
-                const gone = g.discard.filter((d) => d.color === color && d.value === value).length;
+                const gone = g.discard.filter((d) => d.color === color && d.value === value).length - (landing?.dg === `${color}-${value}` ? 1 : 0);
                 const played = g.piles[color] >= value;
                 return (
                   <td
@@ -264,7 +275,7 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
                       {top > 0 ? <FlareCard c={c} color={color} value={top} size="sm" /> : <span className="pile-empty">{colorName(c, color)}</span>}
                       <span className="pile-dots" aria-hidden>
                         {[1, 2, 3, 4, 5].map((k) => (
-                          <i key={k} className={k <= top ? 'on' : ''} />
+                          <i key={k} className={k <= top - (landing?.pile === color ? 1 : 0) ? 'on' : ''} />
                         ))}
                       </span>
                     </div>

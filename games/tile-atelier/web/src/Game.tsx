@@ -24,8 +24,12 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
   const takeKey = lastTake?.type === 'take' ? lastTake.n : null;
   // 바로 앞 화면의 공장 (가져간 뒤 남은 타일이 무엇이었는지 알려고)
   const prevFactories = useRef(g.factories);
+  const seenTake = useRef(takeKey);
   useLayoutEffect(() => {
     const before = prevFactories.current;
+    // 처음 그릴 때(새로 고침·재접속)는 이미 끝난 가져가기를 다시 날리지 않음
+    if (seenTake.current === takeKey) return;
+    seenTake.current = takeKey;
     if (!lastTake || lastTake.type !== 'take') return;
     const from = document.querySelector(`[data-factory="${lastTake.source}"]`);
     // 공장에서 가져가면 남은 타일은 가운데로 미끄러짐

@@ -127,9 +127,23 @@ export function playShuffleDeal(o: DealFxOptions = {}): number {
   return t + targets.length * step + 420;
 }
 
-/** key가 바뀔 때마다(새 판·새 핸드) 섞고 나눠 줌. 처음 열 때는 initial일 때만 */
+// ── 방금 로비에서 넘어왔는지 ──
+// 처음 나눠 주는 연출은 「로비에서 시작을 눌러 판이 막 생긴」 순간에만. 첫 차례 도중 새로 고치거나 다시 연결해
+// 게임 화면이 처음부터 그려질 때는 이미 손에 든 카드를 다시 나눠 주지 않는다.
+let lobbyLeftAt = -Infinity;
+/** 로비 화면이 사라질 때 (Lobby가 부름) */
+export function markLobbyLeft() {
+  lobbyLeftAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
+}
+/** 게임 화면이 로비에서 막 넘어와 처음 그려지는 중인지 */
+export function cameFromLobby(): boolean {
+  const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  return now - lobbyLeftAt < 8000;
+}
+
+/** key가 바뀔 때마다(새 판·새 핸드) 섞고 나눠 줌. 처음 열 때는 initial이고 로비에서 막 넘어왔을 때만 */
 export function useDealFx(key: string | number | null | undefined, o: DealFxOptions = {}) {
-  const last = useRef<typeof key>(o.initial ? undefined : key);
+  const last = useRef<typeof key>(o.initial && cameFromLobby() ? undefined : key);
   const opts = useRef(o);
   opts.current = o;
   useEffect(() => {

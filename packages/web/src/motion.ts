@@ -22,6 +22,11 @@ interface Spot {
   /** 배치상 위치(transform 제외): 들어 올림·부채꼴 회전 같은 겉모습 변화는 움직임이 아니다 */
   lx: number;
   ly: number;
+  /**
+   * 구역 안에서 다른 카드·말도 담고 있는 가장 바깥 조상(판 전체 등)과 그 안에서의 배치 위치.
+   * 판째 밀려난 건 움직임이 아니다. (안쪽 묶음 — 줄 하나 — 이 판 안에서 옮겨 간 건 움직임이므로 가장 바깥만 본다)
+   */
+  outer: { a: Element; x: number; y: number } | null;
 }
 
 /** offsetParent를 따라 더한 배치 위치 (transform·애니메이션의 영향 없음) */
@@ -38,6 +43,8 @@ function layoutXY(el: Element | null): [number, number] {
 }
 type Snap = Map<string, Spot> & { fit?: string };
 const SCOPE = '[data-flip-scope], .hand-panel, [data-seat], .sr-center';
+/** 구역을 따로 정하지 않은 요소의 구역: 판 영역·정보 패널 (위 차례 띠가 생기거나 없어져 판째 밀리는 건 움직임이 아님) */
+const FALLBACK_SCOPE = '.table-main-in, .table-side';
 
 /** 새 요소가 날아올 출발점: data-flip-from="선택자"(예: 더미) > 방금 둔 사람 자리 */
 function fromOf(node: HTMLElement, actor: number | null): Element | null {
@@ -50,15 +57,55 @@ function fromOf(node: HTMLElement, actor: number | null): Element | null {
   return actor === null ? null : seatAnchor(actor);
 }
 
+/**
+ * 진행 중인 움직임을 잠깐 「끝난 상태」로 돌려 놓고 fn을 부른 뒤 되돌린다 (그리지 않으므로 보이지 않음).
+ * 날아가는 중·내려앉는 중(scale)인 요소를 그대로 재면 그 중간 위치가 「이전 자리」로 저장되고,
+ * 다음 렌더(타이머·감정 표현·다음 상태 등)에서 그 자리에서 다시 날아오는 움직임이 한 번 더 재생된다.
+ * 무한 반복(깜빡임 등)은 위치를 바꾸지 않는 표시용이므로 건드리지 않는다.
+ */
+function atRest<T>(root: HTMLElement, fn: () => T): T {
+  const saved: [Animation, CSSNumberish | null][] = [];
+  if (typeof root.getAnimations === 'function') {
+    for (const a of root.getAnimations({ subtree: true })) {
+      const t = a.effect?.getComputedTiming();
+      if (!t || a.playState === 'finished' || !Number.isFinite(Number(t.endTime))) continue;
+      saved.push([a, a.currentTime]);
+      try {
+        a.currentTime = Number(t.endTime);
+      } catch {
+        saved.pop();
+      }
+    }
+  }
+  try {
+    return fn();
+  } finally {
+    for (const [a, ct] of saved) {
+      try {
+        a.currentTime = ct;
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+}
+
 function measure(root: HTMLElement): Snap {
+  return atRest(root, () => measureNow(root));
+}
+
+function measureNow(root: HTMLElement): Snap {
   const out: Snap = new Map();
   // 판 맞춤 배율(fitMain)이 바뀌면 모든 게 같이 줄거나 커진다 — 그건 움직임이 아님
   out.fit = root.querySelector<HTMLElement>('.table-main')?.dataset.fit ?? '';
   const scopes = new Map<Element, DOMRect>();
-  root.querySelectorAll<HTMLElement>('[data-flip]').forEach((el) => {
-    const id = el.dataset.flip;
-    if (!id) return;
-    const scope = el.parentElement?.closest(SCOPE) ?? null;
+  const flips = [...root.querySelectorAll<HTMLElement>('[data-flip]')].filter((el) => el.dataset.flip);
+  // 조상마다 담고 있는 카드·말 수 (둘 이상 담은 것 = 판·줄·손패 같은 묶음)
+  const holds = new Map<Element, number>();
+  for (const el of flips) for (let a = el.parentElement; a && a !== root; a = a.parentElement) holds.set(a, (holds.get(a) ?? 0) + 1);
+  flips.forEach((el) => {
+    const id = el.dataset.flip!;
+    const scope = el.parentElement?.closest(SCOPE) ?? el.parentElement?.closest(FALLBACK_SCOPE) ?? null;
     let sr: DOMRect | null = null;
     if (scope) {
       sr = scopes.get(scope) ?? scope.getBoundingClientRect();
@@ -66,12 +113,44 @@ function measure(root: HTMLElement): Snap {
     }
     const [ex, ey] = layoutXY(el);
     const [sx, sy] = scope ? layoutXY(scope) : [0, 0];
-    out.set(id, { r: el.getBoundingClientRect(), scope, sr, lx: ex - sx, ly: ey - sy });
+    let outer: Spot['outer'] = null;
+    for (let a = el.parentElement; a && a !== root && a !== scope; a = a.parentElement) {
+      if ((holds.get(a) ?? 0) < 2) continue;
+      const [ax, ay] = layoutXY(a);
+      outer = { a, x: ex - ax, y: ey - ay };
+    }
+    out.set(id, { r: el.getBoundingClientRect(), scope, sr, lx: ex - sx, ly: ey - sy, outer });
   });
   return out;
 }
 
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FLIP_ANIM = 'bg-flip';
+
+/** 끌어다 놓은 요소: 다음 렌더에서 「원래 자리」가 아니라 「놓은 자리」(끌던 그림자 위치)에서 출발 */
+const forcedStarts = new Map<string, DOMRect>();
+export function flipStartAt(id: string, rect: DOMRect) {
+  forcedStarts.set(id, rect);
+  setTimeout(() => {
+    if (forcedStarts.get(id) === rect) forcedStarts.delete(id);
+  }, 1500);
+}
+
+/**
+ * 이 요소가 아직 끝나지 않은 이동 중이면: 출발 전(나눠 주기 순서를 기다리는 중)이면 그대로 둔다 — 새 자리로 도착하므로.
+ * 날아가는 중이면 그 움직임을 멈추고 「지금 보이는 자리」를 돌려준다 (거기서 이어서 새 자리로).
+ * 같은 요소에 움직임이 겹쳐 처음부터 다시 날아오거나, 아직 안 나눠 준 카드가 먼저 보이는 일을 막는다.
+ */
+function inFlight(node: HTMLElement): 'pending' | DOMRect | null {
+  if (typeof node.getAnimations !== 'function') return null;
+  const mine = node.getAnimations().filter((a) => a.id === FLIP_ANIM && a.playState !== 'finished');
+  if (!mine.length) return null;
+  const waiting = mine.some((a) => Number(a.currentTime ?? 0) < (Number(a.effect?.getTiming().delay) || 0));
+  if (waiting) return 'pending';
+  const here = node.getBoundingClientRect();
+  mine.forEach((a) => a.cancel());
+  return here;
+}
 const EASE = 'cubic-bezier(0.22, 0.8, 0.28, 1)';
 
 const center = (r: DOMRect) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
@@ -106,7 +185,8 @@ function travel(node: HTMLElement, r: DOMRect, from: DOMRect, o: { via?: DOMRect
     frames.push({ transform: 'translate(0, 0) scale(0.985)', zIndex: 6, offset: 0.93 });
   }
   frames.push({ transform: 'translate(0, 0) scale(1)', zIndex: 6 });
-  node.animate(frames, { duration, delay: o.delay ?? 0, easing: v || o.land ? 'linear' : EASE, fill: 'backwards' });
+  const anim = node.animate(frames, { duration, delay: o.delay ?? 0, easing: v || o.land ? 'linear' : EASE, fill: 'backwards' });
+  anim.id = FLIP_ANIM;
 }
 
 export function useFlip(root: RefObject<HTMLElement>) {
@@ -145,10 +225,20 @@ export function useFlip(root: RefObject<HTMLElement>) {
       const spot = now.get(id);
       if (!spot) return;
       const r = spot.r;
+      const forced = forcedStarts.get(id);
+      if (forced) {
+        // 끌어다 놓은 것: 손을 놓은 자리에서 제자리로 (원래 자리로 돌아갔다 다시 날아가지 않게)
+        forcedStarts.delete(id);
+        inFlight(node);
+        travel(node, r, forced, { duration: 260 });
+        return;
+      }
       const ps = before?.get(id);
       if (ps && before && before.fit !== now.fit) return;
       // 같은 구역 안에서 제자리면(구역째 밀려났을 뿐이면) 움직이지 않음 — 남의 손패가 늘어 내 손이 밀리는 경우 등
       if (ps && ps.scope && ps.scope === spot.scope && Math.abs(ps.lx - spot.lx) + Math.abs(ps.ly - spot.ly) < 3) return;
+      // 판 전체처럼 여러 개를 담은 가장 바깥 묶음 안에서 제자리면(판째 밀렸을 뿐이면) 움직이지 않음
+      if (ps?.outer && spot.outer && ps.outer.a === spot.outer.a && Math.abs(ps.outer.x - spot.outer.x) + Math.abs(ps.outer.y - spot.outer.y) < 3) return;
       const p = ps?.r;
       const viaId = node.dataset.flipVia;
       const via = viaId ? (before?.get(viaId)?.r ?? null) : null;
@@ -156,7 +246,9 @@ export function useFlip(root: RefObject<HTMLElement>) {
       const land = node.dataset.flipLand;
       if (p) {
         if (Math.abs(p.left - r.left) + Math.abs(p.top - r.top) < 3) return;
-        travel(node, r, p, { via, delay, land });
+        const fl = inFlight(node);
+        if (fl === 'pending') return;
+        travel(node, r, fl ?? p, { via: fl ? null : via, delay: fl ? 0 : delay, land });
       } else if (node.dataset.flipEnter !== 'none') {
         // 처음 그리는 화면: 막 시작한 판(dealOnMount)에서 더미에서 나오는 카드만 움직임
         if (!before && !(dealOnMount && node.dataset.flipFrom)) return;
@@ -192,10 +284,19 @@ export function useFlip(root: RefObject<HTMLElement>) {
     };
     el.addEventListener('scroll', remeasure, true);
     addEventListener('resize', remeasure);
+    // 이 화면 전체가 다시 그려지지 않고 바뀐 것(안쪽 부품만의 상태 변화, 판 맞춤 배율 조정, 글자 길이 변화 등)도
+    // 「지금 보이는 자리」로 다시 재 둔다. 그러지 않으면 낡은 자리가 남아 다음 상태가 올 때
+    // 이미 제자리에 있는 카드가 옛 자리에서 다시 날아온다.
+    const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(remeasure) : null;
+    mo?.observe(el, { subtree: true, childList: true, attributes: true, characterData: true });
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(remeasure) : null;
+    ro?.observe(el);
     return () => {
       cancelAnimationFrame(raf);
       el.removeEventListener('scroll', remeasure, true);
       removeEventListener('resize', remeasure);
+      mo?.disconnect();
+      ro?.disconnect();
     };
   }, [root]);
 }

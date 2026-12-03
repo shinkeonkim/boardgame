@@ -8,6 +8,7 @@ import { SwitchGame } from './switch-game';
 import { GuideButton } from './Guide';
 import { BASE, store } from './runtime';
 import { rulesLink } from './rules-link';
+import { markLobbyLeft } from './deal-fx';
 
 /** QR·공유 링크의 바깥 주소: 서버 PUBLIC_URL(운영) → 로컬 개발이면 LAN 주소 → 지금 주소 */
 function useShareBase() {
@@ -39,6 +40,7 @@ export function StopGameButton({ act, small }: { act: Act; small?: boolean }) {
 export function Lobby({ view, act, onLeave, emotes, onEmote }: { view: RoomView; act: Act; onLeave: () => void; emotes: EmoteEvent[]; onEmote: (id: string) => void }) {
   const client = useGameClient();
   const ConfigPanel = client.ConfigPanel;
+  useEffect(() => markLobbyLeft, []); // 로비가 사라지는 순간 = 판이 막 시작됨 (처음 나눠 주기 연출 조건)
   const emoteOf = (id: string) => emotes.find((e) => e.from === id);
   const me = view.members.find((m) => m.id === view.you)!;
   const isHost = view.hostId === view.you;

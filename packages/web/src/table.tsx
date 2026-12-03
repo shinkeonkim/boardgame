@@ -15,6 +15,7 @@ import { CSSProperties, ReactNode, useEffect, useMemo, useRef, useState, useLayo
 import type { EmoteEvent, RoomView } from '@bg/core';
 import { EmoteBubble, EmoteButton, EmoteFeed, SkinButton, ThemeToggle, TurnBanner, TurnSplash, TurnTimer, useCountdown, useSkin, Icon, iconize, type TableLayoutKind } from '@bg/ui';
 import { useFlip } from './motion';
+import { cameFromLobby } from './deal-fx';
 import { fitZoom } from './fit';
 export { fitZoom };
 import type { Act } from './client';
@@ -500,6 +501,8 @@ export function TableLayout({
   dealIn?: boolean;
 }) {
   const zoom = useFitZoom();
+  // 처음 그릴 때 나눠 주기: 로비에서 막 넘어온 경우만 (첫 차례에 새로 고침·재접속하면 이미 든 카드를 다시 나눠 주지 않음)
+  const [dealOnMount] = useState(() => dealIn && cameFromLobby());
   const pref = useSkin().layout;
   const kind = pref && pref !== 'auto' ? pref : layout;
   const root = useRef<HTMLElement>(null);
@@ -516,10 +519,11 @@ export function TableLayout({
     return () => ro.disconnect();
   }, []);
   useFlip(root);
+  useSettleOnMount(root);
   // 낮은 가로 화면(휴대폰 눕힘)에서는 정보 패널을 접어 테이블을 넓게 (버튼으로 펼침)
   const [sideOpen, setSideOpen] = useState(false);
   return (
-    <main ref={root} data-layout={kind} data-deal-on-mount={dealIn ? '1' : undefined} className={`page game table-game ${mine ? 'my-turn' : ''} ${sideOpen ? 'side-open' : ''} ${className}`} style={{ '--z': zoom } as CSSProperties}>
+    <main ref={root} data-layout={kind} data-deal-on-mount={dealOnMount ? '1' : undefined} className={`page game table-game ${mine ? 'my-turn' : ''} ${sideOpen ? 'side-open' : ''} ${className}`} style={{ '--z': zoom } as CSSProperties}>
       {top}
       <div className="table-layout">
         <section className="table-main" ref={mainRef}>
@@ -544,6 +548,23 @@ export function TableLayout({
       {overlay}
     </main>
   );
+}
+
+/**
+ * 게임 화면을 로비에서 넘어오지 않고 처음 그릴 때(새로 고침·재접속·다른 기기에서 열기): 이미 일어난 일의
+ * 등장 효과(방금 둔 돌·카드 강조, 지나간 길 등)를 다시 재생하지 않고 끝난 모습으로 둔다 — 「이미 놓였는데 또 움직임」 방지.
+ * TableLayout이 건다. 자체 레이아웃을 쓰는 게임은 화면 맨 바깥 요소에 직접 건다.
+ */
+export function useSettleOnMount(root: { current: HTMLElement | null }) {
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!el || cameFromLobby() || typeof el.getAnimations !== 'function') return;
+    for (const a of el.getAnimations({ subtree: true })) {
+      const end = Number(a.effect?.getComputedTiming().endTime);
+      if (Number.isFinite(end)) a.finish();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 }
 
 /** 마지막 행동 한 줄 */
@@ -609,7 +630,8 @@ export function useLogSounds<E extends { n: number }>(log: E[], pick: (e: E) => 
   if (last.current !== null && lastN > last.current) {
     const fresh = log.filter((e) => e.n > last.current!);
     const who = fresh.map(actorOf).filter((s): s is number => s !== null && s !== feed.me);
-    if (who.length) noteActor(who[who.length - 1], feed.me ?? null);
+    // 한 번에 여러 사람이 둔 게 들어오면(따라잡기·자동 진행) 어느 카드가 누구 것인지 모르므로 한 사람 자리에서 모두 날려 보내지 않는다
+    if (who.length && who.every((s) => s === who[0])) noteActor(who[0], feed.me ?? null);
   }
   useEffect(() => {
     const prev = last.current;

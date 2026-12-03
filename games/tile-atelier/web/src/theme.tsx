@@ -1,4 +1,4 @@
-import { CSSProperties } from 'react';
+import { CSSProperties, KeyboardEvent } from 'react';
 import { Board, GameConfig, wallColor } from '@bg/tile-atelier-engine';
 
 export const TILE = [
@@ -11,16 +11,30 @@ export const TILE = [
 ];
 
 export function TileView({ color, size = 28, selected, onClick, ghost, first, style }: { color: number; size?: number; selected?: boolean; onClick?: () => void; ghost?: boolean; first?: boolean; style?: CSSProperties }) {
-  const Tag = onClick ? 'button' : 'span';
+  // 늘 같은 요소(span): 내 차례에만 누를 수 있다고 button↔span을 바꾸면 차례마다 모든 타일이 다시 그려져
+  // 「톡 나타남」 효과가 다시 재생된다. 누를 수 있을 때는 role=button으로.
+  const Tag = 'span';
+  const act = onClick
+    ? {
+        role: 'button',
+        tabIndex: 0,
+        onKeyDown: (e: KeyboardEvent) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onClick();
+          }
+        },
+      }
+    : {};
   if (first)
     return (
-      <Tag className="tile first" style={{ width: size, height: size, ...style }} onClick={onClick} aria-label="첫 플레이어 표시">
+      <Tag className={`tile first ${onClick ? 'clickable' : ''}`} style={{ width: size, height: size, ...style }} onClick={onClick} {...act} aria-label="첫 플레이어 표시">
         1
       </Tag>
     );
   const t = TILE[color];
   return (
-    <Tag className={`tile ${selected ? 'selected' : ''} ${ghost ? 'ghost' : ''}`} data-color={color} style={{ width: size, height: size, ['--tile' as string]: t.fill, ...style }} onClick={onClick} aria-label={`${t.name} 타일`}>
+    <Tag className={`tile ${onClick ? 'clickable' : ''} ${selected ? 'selected' : ''} ${ghost ? 'ghost' : ''}`} data-color={color} style={{ width: size, height: size, ['--tile' as string]: t.fill, ...style }} onClick={onClick} {...act} aria-label={`${t.name} 타일`}>
       <i aria-hidden>{t.mark}</i>
     </Tag>
   );
