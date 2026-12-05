@@ -7,7 +7,7 @@ import { registerServiceWorker } from './pwa';
 import { recordOutcome } from './stats';
 import { ReplayBar, ReplayContext, useReplayPlayer, useReplayRecorder } from './replay';
 import { DRAIN_MESSAGE, type EmoteEvent, type RoomView } from '@bg/core';
-import { EmotesContext, Icon, NoticeSlot, applySkin, applyTheme, getTheme } from '@bg/ui';
+import { EmotesContext, Icon, NoticeSlot, applySkin, applyTheme, finePointer, getTheme } from '@bg/ui';
 import type { GameClient } from './client';
 import { BASE, call, setGameId, socket, store } from './runtime';
 import { Home, HomeShell } from './Home';
@@ -316,7 +316,7 @@ function JoinForm({
       {error && <div className="alert">{error}</div>}
       <label className="field">
         <span>닉네임</span>
-        <input value={name} maxLength={16} onChange={(e) => setName(e.target.value)} autoFocus onKeyDown={(e) => e.key === 'Enter' && submit()} />
+        <input value={name} maxLength={16} onChange={(e) => setName(e.target.value)} autoFocus={finePointer()} onKeyDown={(e) => e.key === 'Enter' && submit()} />
       </label>
       {phase.hasPassword && (
         <label className="field">

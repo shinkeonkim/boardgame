@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { RoomView } from '@bg/core';
 import { GameConfig, GameView, LogEntry, Tile, analyze, arrange, setValue, tableProblem } from '@bg/number-runs-engine';
-import { AlertBanner, seatColor, Icon } from '@bg/ui';
+import { AlertBanner, seatColor, Icon, pressable } from '@bg/ui';
 import { GameScreenProps, ResultSheet, fitZoom, SeatList, TableBanner, TableEmotes, TableLayout, TableTopBar, Ticker, rankOf, usePeek, useTable, SideNote, useLogSounds, flipStartAt } from '@bg/web';
 import { TileFace } from './theme';
 
@@ -145,7 +145,7 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
             {draft.map((set, i) => {
               const ok = !!analyze(set, c.maxNumber, c.colors);
               return (
-                <div key={i} data-drop={i} className={`nr-set ${ok ? 'ok' : 'bad'} ${dropCls(i)}`} onClick={myTurn && sel.length ? () => moveTo(i) : undefined}>
+                <div key={i} data-drop={i} className={`nr-set ${ok ? 'ok' : 'bad'} ${dropCls(i)}`} {...pressable(myTurn && sel.length ? () => moveTo(i) : undefined, `${i + 1}번 묶음으로 옮기기`)}>
                   {set.map((x) => (
                     <TileFace
                       key={x.id}

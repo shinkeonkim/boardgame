@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type KeyboardEvent } from 'react';
 
 /**
  * 색 구분 도움: 색으로만 나뉘는 것(보석·카드·타일 색)에 색 이름 첫 글자를 함께 표시.
@@ -64,3 +64,28 @@ export function haptic(pattern: number | number[]) {
     /* ignore */
   }
 }
+
+/**
+ * 눌러지는 상자: 자식에 버튼이 있어 <button>으로 감쌀 수 없는 영역(깃발 칸·자리 매트·묶음)에 클릭을 달 때.
+ * 키보드(Enter·Space)와 화면 읽기(role=button)도 같이 붙인다. 누를 수 없을 때(handler 없음)는 아무것도 붙이지 않음.
+ *   <div {...pressable(canFlip ? () => flip(s) : undefined, '이 자리 원판 뒤집기')}>
+ */
+export function pressable(handler: (() => void) | undefined | null | false, label?: string) {
+  if (!handler) return {};
+  return {
+    role: 'button' as const,
+    tabIndex: 0,
+    'aria-label': label,
+    onClick: handler,
+    onKeyDown: (e: KeyboardEvent) => {
+      if (e.target !== e.currentTarget) return; // 안쪽 버튼의 키 입력은 그 버튼 몫
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handler();
+      }
+    },
+  };
+}
+
+/** 마우스·펜처럼 정밀한 포인터(데스크톱)인지 — 자동 초점은 여기서만 (휴대폰은 키보드가 튀어나와 판을 가림) */
+export const finePointer = () => typeof matchMedia !== 'undefined' && matchMedia('(pointer: fine)').matches;

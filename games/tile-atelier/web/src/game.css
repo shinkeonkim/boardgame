@@ -38,7 +38,14 @@
   border: 2px solid #222;
 }
 .tile.clickable {
+  position: relative;
   cursor: pointer;
+}
+/* 휴대폰에서 판이 줄어도 누를 곳은 24px 이상 (보이는 타일 크기는 그대로, 누르는 영역만 조금 넓힘) */
+.tile.clickable::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
 }
 .tile.clickable:hover {
   transform: translateY(-2px);

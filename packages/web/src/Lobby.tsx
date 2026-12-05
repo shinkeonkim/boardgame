@@ -314,7 +314,7 @@ function ShareBox({ view, isHost, act }: { view: RoomView; isHost: boolean; act:
   return (
     <section className="panel share">
       <h2>초대하기</h2>
-      <div className="qr">{qr ? <img src={qr} alt={`방 ${view.code}에 들어오는 QR 코드`} /> : <div className="qr-ph" />}</div>
+      <div className="qr">{qr ? <img src={qr} width={320} height={320} alt={`방 ${view.code}에 들어오는 QR 코드`} /> : <div className="qr-ph" />}</div>
       <div className="url-row">
         <code className="url">{url.replace(/^https?:\/\//, '')}</code>
         <button className="btn" onClick={copy}>

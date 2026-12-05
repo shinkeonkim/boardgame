@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { RoomView } from '@bg/core';
 import { GameConfig, GameView, LogEntry } from '@bg/one-word-engine';
-import { SeatDot, seatColor, iconize } from '@bg/ui';
+import { SeatDot, seatColor, iconize, finePointer } from '@bg/ui';
 import { GameScreenProps, ResultSheet, SeatList, SideNote, TableBanner, TableEmotes, TableLayout, TableTopBar, Ticker, useLogSounds, usePeek, useTable } from '@bg/web';
 import { ClueNote, WordCard } from './theme';
 
@@ -106,7 +106,7 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
                   send();
                 }}
               >
-                <input className="input" value={text} onChange={(e) => setText(e.target.value)} placeholder={g.phase === 'clue' ? '힌트 한 단어 (예: 바다)' : '정답은?'} maxLength={12} autoFocus />
+                <input className="input" value={text} onChange={(e) => setText(e.target.value)} placeholder={g.phase === 'clue' ? '힌트 한 단어 (예: 바다)' : '정답은?'} maxLength={12} autoFocus={finePointer()} />
                 <button className="btn primary">{g.phase === 'clue' ? '힌트 내기' : '정답!'}</button>
                 {g.phase === 'guess' && (
                   <button type="button" className="btn" onClick={() => act('move', { move: { type: 'pass' } })}>

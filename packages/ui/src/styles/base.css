@@ -448,3 +448,13 @@ a.btn.primary {
   top: -5px;
   font-size: 8px;
 }
+
+/* 누르는 것은 두 번 톡으로 화면이 확대되지 않게 (스테퍼 +·+ 연타 등) */
+button,
+a,
+[role='button'],
+input,
+select,
+label {
+  touch-action: manipulation;
+}

@@ -55,11 +55,6 @@ button.disc {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #c0612a) 45%, transparent);
 }
-@keyframes ht-pulse {
-  50% {
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent);
-  }
-}
 .ht-mat-head {
   display: flex;
   justify-content: space-between;

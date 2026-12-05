@@ -456,11 +456,6 @@
 .deck.drawable .deck-back {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #c0612a) 45%, transparent);
 }
-@keyframes glow {
-  50% {
-    box-shadow: 3px 3px 0 #4e2020, 6px 6px 0 #3c1515, 0 0 0 4px var(--gold);
-  }
-}
 .discard {
   display: flex;
   flex-direction: column;
@@ -832,6 +827,8 @@ button.move-card {
 /* ---------- 카드 끌어 놓기 ---------- */
 .hand .move-card {
   touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .move-card.dragging {
   opacity: 0.35;

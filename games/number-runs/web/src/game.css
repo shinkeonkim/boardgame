@@ -159,6 +159,8 @@ button.rtile:hover {
 /* 끌어다 놓기 */
 .rtile.grabbable {
   touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
   cursor: grab;
 }
 .rtile.lifted {

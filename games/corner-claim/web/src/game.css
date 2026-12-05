@@ -152,6 +152,8 @@
 .piece.grabbable {
   cursor: grab;
   touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .piece.dragging {
   opacity: 0.35;

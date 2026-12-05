@@ -60,7 +60,10 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    /* 무한 반복(흔들기·떠다니기)이 0.01ms로 깜빡이지 않게 한 번만 */
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 /* 점수표 등장 */

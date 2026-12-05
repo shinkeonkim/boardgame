@@ -400,11 +400,6 @@ button.card:focus-visible {
 .pile:not(.drawable):not(.target) .pile-hit:has(.in-pile) {
   cursor: zoom-in;
 }
-@keyframes glow {
-  50% {
-    box-shadow: 0 0 0 5px rgba(255, 196, 90, 0.28);
-  }
-}
 .pile-stack {
   position: relative;
   display: block;

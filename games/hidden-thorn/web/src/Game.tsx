@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { RoomView } from '@bg/core';
 import { Disc, GameConfig, GameView, LogEntry } from '@bg/hidden-thorn-engine';
-import { AlertBanner, EmoteBubble, SeatDot, seatColor, Icon, iconize } from '@bg/ui';
+import { AlertBanner, EmoteBubble, SeatDot, seatColor, Icon, iconize, pressable } from '@bg/ui';
 import { GameScreenProps, ResultSheet, TableBanner, TableEmotes, TableLayout, TableTopBar, Ticker, emotesBySeat, rankOf, usePeek, useTable, waitingText, SideNote, useLogSounds, useChangeSound, SeatRing } from '@bg/web';
 import { DiscView } from './theme';
 
@@ -112,7 +112,7 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
     const m = view.members.find((x) => x.seat === s);
     const canFlip = g.phase === 'flip' && myTurn && s !== me && g.flippedDiscs[s].length < g.matCounts[s];
     return (
-      <div key={s} className={`ht-mat ${out ? 'out' : ''} ${g.actors.includes(s) ? 'acting' : ''} ${canFlip ? 'can-flip' : ''} ${s === me ? 'mine' : ''}`} style={{ ['--seat' as string]: seatColor(s) }} onClick={canFlip ? () => flip(s) : undefined}>
+      <div key={s} className={`ht-mat ${out ? 'out' : ''} ${g.actors.includes(s) ? 'acting' : ''} ${canFlip ? 'can-flip' : ''} ${s === me ? 'mine' : ''}`} style={{ ['--seat' as string]: seatColor(s) }} {...pressable(canFlip ? () => flip(s) : undefined, `${names[s]} 님 원판 뒤집기`)}>
         <div className="ht-mat-head small">
           <span className="seat-name">
             <EmoteBubble e={bySeat.get(s)} />

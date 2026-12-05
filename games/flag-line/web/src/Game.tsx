@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { RoomView } from '@bg/core';
 import { FORMATIONS, GameConfig, GameView, LogEntry, Side, formationRank } from '@bg/flag-line-engine';
-import { EmoteBubble, SeatDot, Icon } from '@bg/ui';
+import { EmoteBubble, SeatDot, Icon, pressable } from '@bg/ui';
 import { GameScreenProps, ResultSheet, TableBanner, TableEmotes, TableLayout, TableTopBar, Ticker, emotesBySeat, usePeek, useTable, SideNote, useLogSounds } from '@bg/web';
 import { FlagIcon, TROOP_NAMES, Troop } from './theme';
 
@@ -99,7 +99,7 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
           </div>
           <section className="fl-board" style={{ ['--flags' as string]: c.flags }} aria-label="전선">
             {g.flags.map((f, i) => (
-              <div key={i} className={`fl-col ${f.owner === mySide ? 'won' : f.owner === opp ? 'lost' : ''} ${sel && myTurn && playable(i) ? 'target' : ''}`} onClick={() => onFlag(i)}>
+              <div key={i} className={`fl-col ${f.owner === mySide ? 'won' : f.owner === opp ? 'lost' : ''} ${sel && myTurn && playable(i) ? 'target' : ''}`} {...pressable(() => onFlag(i), `${i + 1}번 깃발`)}>
                 <Stack f={i} side={opp} />
                 <div className="fl-flag">
                   {/* 깃발 주인이 정해지면 깃발이 휙 넘어가며 그쪽 색으로 */}
