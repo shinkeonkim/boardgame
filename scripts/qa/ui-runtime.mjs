@@ -28,7 +28,8 @@ function inspect({ SEL, phone }) {
   const els = [...document.querySelectorAll(SEL)].filter((el) => {
     const r = el.getBoundingClientRect();
     const cs = getComputedStyle(el);
-    return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && !el.closest('[aria-hidden="true"]');
+    // 날아가는 복제본(flyClone)처럼 누를 수 없는 것은 뺌
+    return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.pointerEvents !== 'none' && !el.closest('[aria-hidden="true"]');
   });
   for (const el of els) {
     const label = (el.getAttribute('aria-label') || el.getAttribute('title') || el.textContent || el.getAttribute('alt') || el.querySelector('img[alt]')?.getAttribute('alt') || '').trim();
