@@ -276,6 +276,12 @@ button.fcard:hover {
   outline: 2px dashed var(--muted);
   outline-offset: 2px;
 }
+/* 키보드 초점은 「버릴 차례」 점선보다 위 */
+.ocard.chop button.fcard:focus-visible,
+.mycard.chop button.fcard:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
 .hint-bar {
   display: flex;
   flex-wrap: wrap;
