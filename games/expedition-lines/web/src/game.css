@@ -753,6 +753,7 @@ button.card:focus-visible {
   zoom: var(--z, 1);
   max-width: 1240px;
   height: calc(100dvh / var(--z, 1));
+  min-height: 320px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -781,7 +782,7 @@ button.card:focus-visible {
 }
 .game-scroll {
   flex: 1;
-  min-height: 0;
+  min-height: 96px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;

@@ -83,15 +83,16 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
       }
       setDrag({ x: ev.clientX, y: ev.clientY, ids, over: targetAt(ev.clientX, ev.clientY) });
     };
-    const up = (ev: PointerEvent) => {
+    const up = (ev: Event) => {
       removeEventListener('pointermove', move);
       removeEventListener('pointerup', up);
       removeEventListener('pointercancel', up);
+      removeEventListener('resize', up);
       // 놓은 자리(끌던 그림자)에서 새 자리로 내려앉게: 원래 자리로 돌아갔다 다시 날아가지 않음
       const ghosts = [...document.querySelectorAll<HTMLElement>('.nr-ghost > *')];
       const at = ids ? ids.map((id, k) => [id, ghosts[k]?.getBoundingClientRect()] as const) : [];
       setDrag(null);
-      if (!ids || ev.type !== 'pointerup') return;
+      if (!ids || !(ev instanceof PointerEvent && ev.type === 'pointerup')) return;
       const to = targetAt(ev.clientX, ev.clientY);
       if (to === null) return;
       for (const [id, r] of at) if (r) flipStartAt(`n${id}`, r);
@@ -101,6 +102,7 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
     addEventListener('pointermove', move);
     addEventListener('pointerup', up);
     addEventListener('pointercancel', up);
+    addEventListener('resize', up);
   };
   const dropCls = (to: Target) => (drag ? (drag.over === to ? 'drop-on' : 'drop-can') : '');
 

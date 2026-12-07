@@ -153,16 +153,18 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
       setHover(cell);
       setDrag({ x: ev.clientX, y: ev.clientY - lift, over: !!cell });
     };
-    const up = (ev: PointerEvent) => {
+    const up = (ev: Event) => {
       removeEventListener('pointermove', move);
       removeEventListener('pointerup', up);
       removeEventListener('pointercancel', up);
+      removeEventListener('resize', up);
       setDrag(null);
-      if (moved && ev.type === 'pointerup') onEnd?.(cellAt(ev.clientX, ev.clientY - lift));
+      if (moved && ev instanceof PointerEvent && ev.type === 'pointerup') onEnd?.(cellAt(ev.clientX, ev.clientY - lift));
     };
     addEventListener('pointermove', move);
     addEventListener('pointerup', up);
     addEventListener('pointercancel', up);
+    addEventListener('resize', up);
   };
   /** 조각 줄에서 집어 판으로 끌기 → 놓으면 바로 둔다 (안 되는 자리면 이유를 보여 주고 그대로 들고 있음) */
   const grab = (id: string, e: React.PointerEvent) => {

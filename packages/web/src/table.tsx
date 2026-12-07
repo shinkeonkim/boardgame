@@ -11,7 +11,7 @@
  * 새 게임은 이것들로 틀을 만들고 가운데 테이블과 손패만 그린다.
  */
 import { useReplay } from './replay';
-import { CSSProperties, ReactNode, useEffect, useMemo, useRef, useState, useLayoutEffect } from 'react';
+import { CSSProperties, ReactNode, useEffect, useId, useMemo, useRef, useState, useLayoutEffect } from 'react';
 import type { EmoteEvent, RoomView } from '@bg/core';
 import { EmoteBubble, EmoteButton, EmoteFeed, SkinButton, ThemeToggle, TurnBanner, TurnSplash, TurnTimer, useCountdown, useSkin, Icon, iconize, type TableLayoutKind } from '@bg/ui';
 import { useFlip } from './motion';
@@ -512,38 +512,47 @@ export function TableLayout({
   // 움직임(FLIP)이 위치를 재기 전에 맞춰야 하므로 useFlip보다 먼저.
   useLayoutEffect(() => fitMain(mainRef.current, innerRef.current));
   useEffect(() => {
-    const m = mainRef.current;
-    if (!m) return;
-    const ro = new ResizeObserver(() => fitMain(mainRef.current, innerRef.current));
-    ro.observe(m);
-    return () => ro.disconnect();
+    let frame = 0;
+    const refit = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => fitMain(mainRef.current, innerRef.current));
+    };
+    // 관측 중인 요소의 높이를 맞춤 과정에서 다시 바꾸면 측정이 반복될 수 있다.
+    window.addEventListener('resize', refit);
+    return () => {
+      window.removeEventListener('resize', refit);
+      cancelAnimationFrame(frame);
+    };
   }, []);
   useFlip(root);
   useSettleOnMount(root);
   // 낮은 가로 화면(휴대폰 눕힘)에서는 정보 패널을 접어 테이블을 넓게 (버튼으로 펼침)
   const [sideOpen, setSideOpen] = useState(false);
+  const sideId = useId();
   return (
     <main ref={root} data-layout={kind} data-deal-on-mount={dealOnMount ? '1' : undefined} className={`page game table-game ${mine ? 'my-turn' : ''} ${sideOpen ? 'side-open' : ''} ${className}`} style={{ '--z': zoom } as CSSProperties}>
-      {top}
+      <div className="table-heading">
+        <div className="table-heading-content">{top}</div>
+        <button className="side-toggle btn small" onClick={() => setSideOpen((x) => !x)} aria-expanded={sideOpen} aria-controls={sideId}>
+          {sideOpen ? (
+            <>
+              정보 닫기 <Icon name="x" />
+            </>
+          ) : (
+            <>
+              <Icon name="users" /> 정보
+            </>
+          )}
+        </button>
+      </div>
       <div className="table-layout">
         <section className="table-main" ref={mainRef}>
           <div className="table-main-in" ref={innerRef}>
             {main}
           </div>
         </section>
-        <aside className="table-side">{side}</aside>
+        <aside id={sideId} className="table-side">{side}</aside>
       </div>
-      <button className="side-toggle btn small" onClick={() => setSideOpen((x) => !x)} aria-expanded={sideOpen}>
-        {sideOpen ? (
-          <>
-            정보 닫기 <Icon name="x" />
-          </>
-        ) : (
-          <>
-            <Icon name="users" /> 정보
-          </>
-        )}
-      </button>
       <TurnSplash splash={splash ?? null} />
       {overlay}
     </main>

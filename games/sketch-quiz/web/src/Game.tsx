@@ -127,6 +127,21 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
               </span>
             )}
           </section>
+          {me >= 0 && g.status === 'playing' && (
+            <form className="sq-guess" onSubmit={guess}>
+              <input
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder={drawing ? '그리는 중엔 답을 못 적어요' : solved ? '맞혔어요!' : g.phase === 'draw' ? '답을 적고 Enter' : '그림이 나오면 적어요'}
+                disabled={drawing || solved || g.phase !== 'draw'}
+                maxLength={30}
+                aria-label="답"
+              />
+              <button className="btn primary" disabled={drawing || solved || g.phase !== 'draw' || !text.trim()}>
+                보내기
+              </button>
+            </form>
+          )}
           <Board strokes={g.strokes} canDraw={drawing && g.phase === 'draw' && g.status === 'playing'} send={send} />
           {g.status === 'playing' && (
             <div className="action-row sq-actions">
@@ -146,25 +161,10 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
       }
       side={
         <>
-          <section className="panel sq-chat-panel" aria-label="답 적기">
+          <section className="panel sq-chat-panel" aria-label="답 기록">
             <div className="sq-chat" ref={chatRef} aria-live="polite">
               {chat.map(line)}
             </div>
-            {me >= 0 && g.status === 'playing' && (
-              <form className="sq-guess" onSubmit={guess}>
-                <input
-                  value={text}
-                  onChange={(e) => setText(e.target.value)}
-                  placeholder={drawing ? '그리는 중엔 답을 못 적어요' : solved ? '맞혔어요!' : g.phase === 'draw' ? '답을 적고 Enter' : '그림이 나오면 적어요'}
-                  disabled={drawing || solved || g.phase !== 'draw'}
-                  maxLength={30}
-                  aria-label="답"
-                />
-                <button className="btn primary" disabled={drawing || solved || g.phase !== 'draw' || !text.trim()}>
-                  보내기
-                </button>
-              </form>
-            )}
           </section>
           <SeatList
             t={t}

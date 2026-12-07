@@ -178,14 +178,15 @@ export function Game({
       ev.preventDefault();
       setDrag({ card, x: ev.clientX, y: ev.clientY, over: overBoard(ev.clientX, ev.clientY) });
     };
-    const end = (ev: PointerEvent) => {
+    const end = (ev: Event) => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', end);
       window.removeEventListener('pointercancel', end);
+      window.removeEventListener('resize', end);
       if (!dragging) return;
       suppressClick.current = Date.now();
       setDrag(null);
-      if (ev.type !== 'pointerup' || !overBoard(ev.clientX, ev.clientY)) return;
+      if (!(ev instanceof PointerEvent && ev.type === 'pointerup') || !overBoard(ev.clientX, ev.clientY)) return;
       const o = outcomes.get(card.id);
       if (o && isOutcomeOk(o)) play(card);
       else if (o) warn(o.reason);
@@ -193,6 +194,7 @@ export function Game({
     window.addEventListener('pointermove', move, { passive: false });
     window.addEventListener('pointerup', end);
     window.addEventListener('pointercancel', end);
+    window.addEventListener('resize', end);
   };
 
   const draw = () => {

@@ -84,6 +84,10 @@ export function Board({ strokes, canDraw, send }: { strokes: Stroke[]; canDraw: 
     flush();
     live.current = null;
   };
+  useEffect(() => {
+    window.addEventListener('resize', up);
+    return () => window.removeEventListener('resize', up);
+  });
   useEffect(() => () => {
     if (timer.current) clearInterval(timer.current);
   }, []);
@@ -98,6 +102,7 @@ export function Board({ strokes, canDraw, send }: { strokes: Stroke[]; canDraw: 
         onPointerMove={move}
         onPointerUp={up}
         onPointerCancel={up}
+        onLostPointerCapture={up}
         aria-label={canDraw ? '그림판 — 그려요' : '그림'}
       />
       {canDraw && (

@@ -206,13 +206,14 @@ export function Game({
       ev.preventDefault();
       setDrag({ card, x: ev.clientX - off.x, y: ev.clientY - off.y, w: rect.width, over: dropAt(ev.clientX, ev.clientY, card) });
     };
-    const end = (ev: PointerEvent) => {
+    const end = (ev: Event) => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', end);
       window.removeEventListener('pointercancel', end);
+      window.removeEventListener('resize', end);
       if (!dragging) return;
       suppressClick.current = Date.now();
-      const target = ev.type === 'pointerup' ? dropAt(ev.clientX, ev.clientY, card) : null;
+      const target = ev instanceof PointerEvent && ev.type === 'pointerup' ? dropAt(ev.clientX, ev.clientY, card) : null;
       const ghost = document.querySelector('.drag-ghost .card');
       if (target?.startsWith('play')) play(card, ghost);
       else if (target?.startsWith('discard')) discard(card, ghost);
@@ -221,6 +222,7 @@ export function Game({
     window.addEventListener('pointermove', move, { passive: false });
     window.addEventListener('pointerup', end);
     window.addEventListener('pointercancel', end);
+    window.addEventListener('resize', end);
   };
   const draw = (source: 'deck' | number) => {
     if (source !== 'deck') {
