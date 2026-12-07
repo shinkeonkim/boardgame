@@ -19,6 +19,8 @@
   display: inline-flex;
   gap: 6px;
   align-items: flex-end;
+  justify-content: center;
+  flex-wrap: wrap;
 }
 .sq-slot {
   display: inline-grid;

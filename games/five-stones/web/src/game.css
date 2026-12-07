@@ -7,7 +7,7 @@
 }
 /* 나무 판: 남는 너비와 화면 높이(위 막대·띠·아래 한 줄을 뺀) 중 작은 쪽에 맞춘 정사각형 */
 .fs-board {
-  --side: min(100cqw, calc(100dvh / var(--z, 1) - 200px), 760px);
+  --side: min(100cqw, max(150px, calc(100dvh / var(--z, 1) - 200px)), 760px);
   position: relative;
   width: var(--side);
   aspect-ratio: 1;

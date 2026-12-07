@@ -41,7 +41,7 @@ function layoutXY(el: Element | null): [number, number] {
   }
   return [x, y];
 }
-type Snap = Map<string, Spot> & { fit?: string };
+type Snap = Map<string, Spot> & { fit?: string; viewport?: string };
 const SCOPE = '[data-flip-scope], .hand-panel, [data-seat], .sr-center';
 /** 구역을 따로 정하지 않은 요소의 구역: 판 영역·정보 패널 (위 차례 띠가 생기거나 없어져 판째 밀리는 건 움직임이 아님) */
 const FALLBACK_SCOPE = '.table-main-in, .table-side';
@@ -96,8 +96,10 @@ function measure(root: HTMLElement): Snap {
 
 function measureNow(root: HTMLElement): Snap {
   const out: Snap = new Map();
+  const win = root.ownerDocument.defaultView;
+  if (win) out.viewport = `${win.innerWidth}×${win.innerHeight}`;
   // 판 맞춤 배율(fitMain)이 바뀌면 모든 게 같이 줄거나 커진다 — 그건 움직임이 아님
-  out.fit = root.querySelector<HTMLElement>('.table-main')?.dataset.fit ?? '';
+  out.fit = [root.style.getPropertyValue('--z'), root.querySelector<HTMLElement>('.table-main')?.dataset.fit].join('/');
   const scopes = new Map<Element, DOMRect>();
   const flips = [...root.querySelectorAll<HTMLElement>('[data-flip]')].filter((el) => el.dataset.flip);
   // 조상마다 담고 있는 카드·말 수 (둘 이상 담은 것 = 판·줄·손패 같은 묶음)
@@ -196,12 +198,17 @@ export function useFlip(root: RefObject<HTMLElement>) {
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
+    if (reduced()) {
+      prev.current = null;
+      clearActor();
+      return;
+    }
     const before = prev.current;
     const now = measure(el);
     prev.current = now;
     const actor = peekActor();
     const dealOnMount = el.dataset.dealOnMount === '1';
-    if ((!before && !dealOnMount) || reduced()) {
+    if (!before && !dealOnMount) {
       clearActor();
       return;
     }
@@ -234,7 +241,7 @@ export function useFlip(root: RefObject<HTMLElement>) {
         return;
       }
       const ps = before?.get(id);
-      if (ps && before && before.fit !== now.fit) return;
+      if (ps && before && (before.fit !== now.fit || before.viewport !== now.viewport)) return;
       // 같은 구역 안에서 제자리면(구역째 밀려났을 뿐이면) 움직이지 않음 — 남의 손패가 늘어 내 손이 밀리는 경우 등
       if (ps && ps.scope && ps.scope === spot.scope && Math.abs(ps.lx - spot.lx) + Math.abs(ps.ly - spot.ly) < 3) return;
       // 판 전체처럼 여러 개를 담은 가장 바깥 묶음 안에서 제자리면(판째 밀렸을 뿐이면) 움직이지 않음
@@ -279,7 +286,7 @@ export function useFlip(root: RefObject<HTMLElement>) {
     const remeasure = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        if (root.current) prev.current = measure(root.current);
+        if (root.current) prev.current = reduced() ? null : measure(root.current);
       });
     };
     el.addEventListener('scroll', remeasure, true);

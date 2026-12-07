@@ -6,8 +6,35 @@
   height: calc(100dvh / var(--z, 1));
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  min-height: 280px;
   padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+}
+.table-heading {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 6px;
+  align-items: start;
+}
+.table-heading-content {
+  display: contents;
+}
+.table-heading-content > * {
+  grid-column: 1 / -1;
+}
+.table-heading-content > .topbar {
+  grid-column: 1;
+  grid-row: 1;
+}
+.table-heading > .side-toggle {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 30px;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  padding: 3px 8px;
+  font-size: 0.78rem;
 }
 .table-game .topbar.compact {
   position: static;
@@ -23,7 +50,7 @@
 }
 .table-layout {
   flex: 1;
-  min-height: 0;
+  min-height: 96px;
   display: grid;
   gap: 16px;
   grid-template-columns: minmax(0, 1fr) clamp(280px, 28vw, 360px);
@@ -178,13 +205,8 @@
   }
   .table-layout {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: fit-content(76%) minmax(0, 1fr);
     gap: 8px;
-  }
-  /* 테이블은 내용만큼(최대 화면의 66%), 넘치면 그 안에서만 스크롤. 나머지는 정보 패널 */
-  /* 폰: 판·손패가 중요하므로 화면의 76%까지 (정보 패널은 아래, 남는 만큼) */
-  .table-main {
-    max-height: calc(76dvh / var(--z, 1));
   }
   .table-main-in {
     gap: 6px;
@@ -326,23 +348,13 @@
 @media (max-height: 560px) and (min-aspect-ratio: 1/1) {
   .table-game:not(.side-open) .table-layout {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
   }
   .table-game:not(.side-open) .table-side {
     display: none;
   }
-  /* 「정보」 버튼은 맨 위 줄 가운데(비어 있는 자리)에 — 손패·판을 가리지 않게 */
-  .side-toggle {
+  .table-game .side-toggle {
     display: inline-flex;
-    position: absolute;
-    left: 50%;
-    top: 6px;
-    transform: translateX(-50%);
-    z-index: 20;
-    padding: 3px 10px;
-    font-size: 0.78rem;
-  }
-  .page.game.table-game {
-    position: relative;
   }
 }
 
@@ -481,37 +493,23 @@
 /* 판만 크게: 정보는 숨기고 「정보」 버튼으로 오른쪽에 겹쳐 연다 (모든 화면) */
 .table-game[data-layout='focus'] {
   max-width: 1440px;
-  position: relative;
 }
 .table-game[data-layout='focus'] .table-layout {
+  position: relative;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
-}
-.table-game[data-layout='focus'] .table-main {
-  max-height: none;
 }
 .table-game[data-layout='focus'] .table-side {
   display: none;
 }
 .table-game[data-layout='focus'] .side-toggle {
   display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  white-space: nowrap;
-  height: 30px;
-  position: absolute;
-  left: 50%;
-  top: 10px;
-  transform: translateX(-50%);
-  z-index: 31;
-  padding: 3px 10px;
-  font-size: 0.78rem;
 }
 .table-game[data-layout='focus'].side-open .table-side {
   display: flex;
   position: absolute;
-  z-index: 30;
-  top: 40px;
+  z-index: 4;
+  top: 0;
   right: 8px;
   bottom: 8px;
   width: min(360px, calc(100% - 16px));

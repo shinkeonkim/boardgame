@@ -680,9 +680,9 @@ button.move-card {
   zoom: var(--z, 1);
   max-width: 1280px;
   height: calc(100dvh / var(--z, 1));
+  min-height: 320px;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
   padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
 }
 .game .topbar.compact {
@@ -703,7 +703,7 @@ button.move-card {
 }
 .game-layout {
   flex: 1;
-  min-height: 0;
+  min-height: 160px;
   display: grid;
   gap: 16px;
   grid-template-columns: minmax(0, 1fr) clamp(300px, 30vw, 380px);
@@ -718,7 +718,7 @@ button.move-card {
 /* 남은 공간에 맞춰 정사각형 보드를 가장 크게 (컨테이너 쿼리 단위) */
 .board-fit {
   flex: 1;
-  min-height: 0;
+  min-height: 128px;
   container-type: size;
   display: grid;
   place-items: center;
@@ -759,7 +759,7 @@ button.move-card {
   .board-fit {
     flex: none;
     /* 판은 너비·화면 높이의 56%·「화면 높이 − (위 띠 + 내 손패) 자리」 중 작은 쪽 → 작은 폰에서도 손패가 스크롤 없이 보이게 */
-    height: min(calc(100vw / var(--z, 1) - 24px), calc(56dvh / var(--z, 1)), calc(100dvh / var(--z, 1) - 450px));
+    height: min(calc(100vw / var(--z, 1) - 24px), calc(56dvh / var(--z, 1)), max(144px, calc(100dvh / var(--z, 1) - 450px)));
   }
   .board-area .ticker {
     margin-top: 8px;

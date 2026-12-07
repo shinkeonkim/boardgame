@@ -307,6 +307,32 @@ async function dragOnce(id, view, inputKind) {
 
 for (const id of pick('E2E_GAMES', Object.keys(GAMES))) {
   describe(`끌어다 놓기 · ${id}`, () => {
+    if (id !== 'sketch-quiz') {
+      it('창 크기가 바뀌면 진행 중인 드래그를 취소한다', { timeout: 120_000 }, async () => {
+        const conf = GAMES[id];
+        const { page, errors, ctx } = await openGame(id, 'wide', false);
+        try {
+          const source = page.locator(conf.source).first();
+          await source.scrollIntoViewIfNeeded();
+          const from = await center(page, conf.source);
+          assert.ok(from);
+          const count = await conf.count(page);
+          const input = await pointer(page, false);
+          await input.down(...from);
+          await input.move(from[0] - 5, from[1] - 5);
+          await input.move(from[0] - 25, from[1] - 25);
+          const ghost = page.locator(conf.ghost[0]).first();
+          await ghost.waitFor({ state: 'visible' });
+          await page.setViewportSize(VIEWS.short);
+          await ghost.waitFor({ state: 'hidden' });
+          await input.up();
+          assert.equal(await conf.count(page), count);
+          assert.deepEqual(errors, []);
+        } finally {
+          await ctx.close();
+        }
+      });
+    }
     for (const view of pick('E2E_VIEWS', Object.keys(VIEWS)))
       for (const inputKind of pick('E2E_INPUTS', ['mouse', 'touch'])) {
         it(`${view} · ${inputKind}`, { timeout: 120_000 }, async () => {
