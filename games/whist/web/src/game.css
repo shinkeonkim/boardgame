@@ -1,0 +1,39 @@
+.wh-select {
+  min-height: 44px;
+  padding-inline: .6rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+}
+.wh-status, .wh-cards {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+}
+.wh-status span {
+  padding: .25rem .5rem;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  background: var(--panel);
+  font-size: .875rem;
+}
+.wh-trick {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: .35rem;
+}
+.wh-play {
+  display: grid;
+  justify-items: center;
+  max-width: 70px;
+  overflow-wrap: anywhere;
+}
+.wh-hand { text-align: center; }
+.wh-hand .pc { min-width: 34px; }
+.wh-trick .pc { --w: clamp(40px, 10vw, 56px); }
+.wh-hand .pc { --w: clamp(42px, 12vw, 60px); }
