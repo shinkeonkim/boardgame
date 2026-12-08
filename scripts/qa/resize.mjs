@@ -13,7 +13,7 @@ const seats = {
   'gem-guild': 3, 'go-stop': 2, hearts: 4, 'hidden-thorn': 3, holdem: 4, 'number-runs': 3,
   'number-vault': 3, 'one-card': 4, 'one-word': 4, 'orbit-tasks': 4, 'pass-the-plate': 4,
   'row-six': 4, 'sealed-letter': 4, 'secret-mission': 6, 'silent-count': 3, 'sketch-quiz': 2,
-  'tile-atelier': 3, 'trio-hunt': 4, yacht: 3,
+  'tile-atelier': 3, 'trio-hunt': 4, yacht: 3, 'twenty-nine': 4,
 };
 const scenarios = {
   desktop: [[1366, 800], [600, 360], [1024, 768], [1366, 800]],
