@@ -1,0 +1,21 @@
+name: release oh-hell
+on:
+  push:
+    branches: [main]
+    paths:
+      - "games/oh-hell/**"
+      - "!games/oh-hell/deploy/**"
+      - "packages/**"
+      - "Dockerfile"
+      - "package-lock.json"
+      - "scripts/bundle.mjs"
+  workflow_dispatch:
+permissions:
+  contents: write
+  packages: write
+jobs:
+  release:
+    uses: ./.github/workflows/_release.yml
+    with:
+      target: oh-hell
+      deploy-dir: games/oh-hell/deploy

@@ -1,0 +1,32 @@
+.oh-status, .oh-cards {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+.oh-status { font-size: .875rem; gap: .4rem 1rem; }
+.oh-scores {
+  width: min(100%, 34rem);
+  border-collapse: collapse;
+  margin-inline: auto;
+  font-size: .875rem;
+  text-align: right;
+  table-layout: fixed;
+}
+.oh-scores th, .oh-scores td {
+  padding: .3rem .5rem;
+  border-block-end: 1px solid var(--line);
+}
+.oh-scores th:first-child { width: 44%; text-align: left; overflow-wrap: anywhere; }
+.oh-scores small { color: var(--muted); }
+.oh-bidding, .oh-trick, .oh-hand, .oh-play { text-align: center; }
+.oh-bidding .oh-cards, .oh-trick .oh-cards { margin-block-start: .3rem; }
+.oh-bidding button { min-block-size: 44px; }
+.oh-bidding p { margin: .3rem 0 0; color: var(--muted); }
+.oh-hand .pc, .oh-trick .pc { --w: clamp(41px, 10vw, 57px); }
+.oh-play { display: grid; justify-items: center; max-width: 5rem; overflow-wrap: anywhere; }
+@media (orientation: landscape) and (max-height: 450px) {
+  .oh-scores th, .oh-scores td { padding-block: .12rem; }
+  .oh-hand .pc, .oh-trick .pc { --w: 41px; }
+}
