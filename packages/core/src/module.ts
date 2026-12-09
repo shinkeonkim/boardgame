@@ -37,6 +37,8 @@ export interface GameModule<Config extends object, Match, Move, View> {
   id: string;
   players: { min: number; max: number };
   defaultConfig: Config;
+  /** False when the rules require all spectator views to stay public. */
+  spectatorPeek?: false;
   /** 클라이언트가 보낸 부분 설정을 안전한 설정으로 (모르는 키·타입은 버림) */
   sanitizeConfig(input: Partial<Config>): Config;
   /** 시작할 수 없는 이유 목록 (빈 배열이면 시작 가능) */
