@@ -14,4 +14,4 @@ labels:
 images:
 - name: ghcr.io/shinkeonkim/boardgame-one-word
   newName: ghcr.io/shinkeonkim/boardgame-one-word
-  newTag: sha-b0f40f5
+  newTag: sha-8fa54d7
