@@ -14,4 +14,4 @@ labels:
 images:
 - name: ghcr.io/shinkeonkim/boardgame-sevens
   newName: ghcr.io/shinkeonkim/boardgame-sevens
-  newTag: latest
+  newTag: sha-8fa54d7
