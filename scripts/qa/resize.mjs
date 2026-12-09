@@ -8,6 +8,7 @@ import { findChromium } from '../media/lib.mjs';
 const origin = process.env.QA_ORIGIN ?? 'http://localhost:8099';
 const shots = process.env.QA_SHOTS;
 const seats = {
+  'whist': 4,
   'bluff-dice': 3, 'cipher-ops': 4, 'corner-claim': 4, 'court-intrigue': 3, 'crown-march': 2,
   'domain-tiles': 3, 'dot-boxes': 2, 'expedition-lines': 2, 'five-stones': 2, 'flag-line': 2, 'flare-signals': 3,
   'gem-guild': 3, 'go-stop': 2, hearts: 4, hex: 2, 'hidden-thorn': 3, holdem: 4, 'number-runs': 3,
