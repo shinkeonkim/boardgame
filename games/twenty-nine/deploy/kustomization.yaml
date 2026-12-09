@@ -14,4 +14,4 @@ labels:
 images:
 - name: ghcr.io/shinkeonkim/boardgame-twenty-nine
   newName: ghcr.io/shinkeonkim/boardgame-twenty-nine
-  newTag: sha-8fa54d7
+  newTag: sha-b2b3b13
