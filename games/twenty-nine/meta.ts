@@ -11,5 +11,5 @@ export const meta: GameMeta = {
   inspiredBy: '남아시아의 트릭테이킹 카드 게임 Twenty-Nine',
   highlights: ['고정 2대2 팀전', '입찰과 비공개 으뜸패', '마지막 묶음까지 29점'],
   customizable: ['경기 종료 점수 ±3·±6', '차례 제한시간'],
-  status: 'soon', addedAt: '2026-12-08',
+  status: 'live', addedAt: '2026-12-08',
 };

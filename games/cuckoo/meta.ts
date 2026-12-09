@@ -11,5 +11,5 @@ export const meta: GameMeta = {
   inspiredBy: '전통 카드 게임 Cuckoo (Chase the Ace)',
   highlights: ['한 사람당 카드 한 장', 'K가 교환을 막아요', '생명 3개로 시작'],
   customizable: [],
-  status: 'soon', addedAt: '2026-12-09',
+  status: 'live', addedAt: '2026-12-09',
 };

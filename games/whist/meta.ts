@@ -11,5 +11,5 @@ export const meta: GameMeta = {
   inspiredBy: '고전 파트너십 카드 게임 Whist',
   highlights: ['고정 2대2 팀전', '마지막 카드로 정하는 으뜸패', '13묶음 후 팀 점수'],
   customizable: ['경기 종료 점수 3·5점', '차례 제한시간'],
-  status: 'soon', addedAt: '2026-12-09',
+  status: 'live', addedAt: '2026-12-09',
 };
