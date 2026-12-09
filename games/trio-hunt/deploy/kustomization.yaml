@@ -14,4 +14,4 @@ labels:
 images:
 - name: ghcr.io/shinkeonkim/boardgame-trio-hunt
   newName: ghcr.io/shinkeonkim/boardgame-trio-hunt
-  newTag: sha-b0f40f5
+  newTag: sha-8fa54d7
