@@ -11,10 +11,12 @@ import { findChromium } from '../media/lib.mjs';
 
 const ORIGIN = process.env.QA_ORIGIN ?? `http://localhost:${process.env.MEDIA_PORT ?? 8099}`;
 const SEATS = {
+  'archive-clues': 10, cuckoo: 10, 'oh-hell': 4, sevens: 4, whist: 4,
+
   'bluff-dice': 3, 'cipher-ops': 4, 'corner-claim': 4, 'court-intrigue': 3, 'crown-march': 2, 'domain-tiles': 3, 'expedition-lines': 2,
-  'five-stones': 2, 'flag-line': 2, 'flare-signals': 3, 'gem-guild': 3, 'go-stop': 3, hearts: 4, 'hidden-thorn': 3, holdem: 4,
+  'five-stones': 2, 'flag-line': 2, 'flare-signals': 3, 'gem-guild': 3, 'go-stop': 3, hearts: 4, hex: 2, 'hidden-thorn': 3, holdem: 4,
   'number-runs': 3, 'number-vault': 3, 'one-card': 4, 'one-word': 4, 'orbit-tasks': 4, 'pass-the-plate': 4, 'row-six': 4,
-  'sealed-letter': 4, 'secret-mission': 5, 'silent-count': 3, 'tile-atelier': 3, 'trio-hunt': 4, yacht: 3,
+  'sealed-letter': 4, 'secret-mission': 5, 'silent-count': 3, 'tile-atelier': 3, 'trio-hunt': 4, yacht: 3, 'twenty-nine': 4,
 };
 const VIEWS = { wide: { width: 1366, height: 800 }, phone: { width: 390, height: 844, isMobile: true, hasTouch: true } };
 const SEL = 'button:not([disabled]), a[href], [role="button"]:not([aria-disabled="true"]), input, select, [tabindex]:not([tabindex="-1"])';

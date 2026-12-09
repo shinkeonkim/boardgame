@@ -1,0 +1,39 @@
+.sv-board {
+  display: grid;
+  gap: .3rem;
+  width: min(100%, 700px);
+  margin-inline: auto;
+}
+.sv-track {
+  display: grid;
+  grid-template-columns: minmax(16px, .8fr) repeat(13, minmax(0, 1fr));
+  gap: 2px;
+  align-items: stretch;
+  text-align: center;
+}
+.sv-cell {
+  padding-block: .35rem;
+  border-radius: .25rem;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: clamp(.625rem, 2.8vw, .875rem);
+}
+.sv-cell.seed { border: 1px dashed var(--muted); }
+.sv-cell.filled {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 700;
+}
+.sv-red .sv-cell.filled, .sv-red .sv-suit { color: var(--danger); }
+.sv-cell.latest { box-shadow: inset 0 0 0 2px var(--accent); }
+.sv-suit { place-self: center; }
+.sv-cards, .sv-counts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .45rem;
+}
+.sv-counts { font-size: .875rem; overflow-wrap: anywhere; }
+.sv-hand { text-align: center; }
+.sv-hand .pc { --w: clamp(40px, 10vw, 58px); }

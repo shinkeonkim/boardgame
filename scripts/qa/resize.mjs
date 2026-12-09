@@ -8,12 +8,17 @@ import { findChromium } from '../media/lib.mjs';
 const origin = process.env.QA_ORIGIN ?? 'http://localhost:8099';
 const shots = process.env.QA_SHOTS;
 const seats = {
+  'cuckoo': 10,
+  'archive-clues': 10,
+  'oh-hell': 4,
+  'sevens': 4,
+  'whist': 4,
   'bluff-dice': 3, 'cipher-ops': 4, 'corner-claim': 4, 'court-intrigue': 3, 'crown-march': 2,
   'domain-tiles': 3, 'dot-boxes': 2, 'expedition-lines': 2, 'five-stones': 2, 'flag-line': 2, 'flare-signals': 3,
-  'gem-guild': 3, 'go-stop': 2, hearts: 4, 'hidden-thorn': 3, holdem: 4, 'number-runs': 3,
+  'gem-guild': 3, 'go-stop': 2, hearts: 4, hex: 2, 'hidden-thorn': 3, holdem: 4, 'number-runs': 3,
   'number-vault': 3, 'one-card': 4, 'one-word': 4, 'orbit-tasks': 4, 'pass-the-plate': 4,
   'row-six': 4, 'sealed-letter': 4, 'secret-mission': 6, 'silent-count': 3, 'sketch-quiz': 2,
-  'tile-atelier': 3, 'trio-hunt': 4, yacht: 3,
+  'tile-atelier': 3, 'trio-hunt': 4, yacht: 3, 'twenty-nine': 4,
 };
 const scenarios = {
   desktop: [[1366, 800], [600, 360], [1024, 768], [1366, 800]],
