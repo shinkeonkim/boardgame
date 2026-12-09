@@ -863,6 +863,7 @@ export class Rooms {
   /** 관전자 따라 보기 허락 (방장만) */
   setPeek(room: Room, by: Member, on: boolean) {
     this.requireHost(room, by);
+    if (on && this.game.spectatorPeek === false) throw new RoomError('이 게임은 공개 정보만 관전할 수 있어요');
     room.peek = on;
     if (!on) for (const m of room.members) m.follow = null;
     this.touch(room);
@@ -871,7 +872,7 @@ export class Rooms {
   /** 관전자가 따라 볼 좌석 (null 이면 모두의 공개 화면) */
   follow(room: Room, by: Member, seat: number | null) {
     if (by.role !== 'spectator') throw new RoomError('관전 중일 때만 다른 사람 시점으로 볼 수 있어요');
-    if (seat !== null && !room.peek) throw new RoomError('방장이 관전자에게 패 보여 주기를 켜야 볼 수 있어요');
+    if (seat !== null && (!room.peek || this.game.spectatorPeek === false)) throw new RoomError('방장이 관전자에게 패 보여 주기를 켜야 볼 수 있어요');
     if (seat !== null && !room.members.some((m) => m.seat === seat)) throw new RoomError('그 자리에 아무도 없어요');
     by.follow = seat;
     this.touch(room);
@@ -986,6 +987,7 @@ export class Rooms {
     for (const m of room.members) if (m.seat !== null) seats[m.seat] = m.name;
     const n = Math.max(players.length, this.game.players.min);
     const summary = this.game.lobbySummary(room.config, n);
+    const canPeek = this.game.spectatorPeek !== false && !!room.peek;
     const showGame = room.match && !(this.game.status(room.match) === 'match-over' && member.backInLobby);
     return {
       code: room.code,
@@ -1020,14 +1022,15 @@ export class Rooms {
         relocate: room.relocate ?? null,
       },
       // 매치가 끝난 뒤 로비로 돌아온 사람에게는 게임 대신 대기 로비를 보여준다
-      game: showGame ? this.game.viewFor(room.match, member.seat ?? (room.peek && member.role === 'spectator' && member.follow != null ? member.follow : -1)) : null,
+      game: showGame ? this.game.viewFor(room.match, member.seat ?? (canPeek && member.role === 'spectator' && member.follow != null ? member.follow : -1)) : null,
       seats,
       actors: room.match && this.game.status(room.match) === 'playing' ? this.actors(room.match) : [],
       turnRemainingMs: room.turnDeadline ? Math.max(0, room.turnDeadline - Date.now()) : null,
       nudgeInMs: this.nudgeInMs(room),
       league: Object.values(room.league ?? {}).sort((a, b) => b.wins - a.wins || b.beaten - a.beaten || a.played - b.played),
-      peek: !!room.peek,
-      following: room.peek && member.role === 'spectator' ? (member.follow ?? null) : null,
+      peek: canPeek,
+      spectatorPeek: this.game.spectatorPeek,
+      following: canPeek && member.role === 'spectator' ? (member.follow ?? null) : null,
       outcome: room.match
         ? {
             id: room.matchNo ?? 0,

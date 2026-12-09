@@ -76,6 +76,7 @@ export interface RoomView<GameView = unknown, Config = unknown> {
   league: LeagueRow[];
   /** 방장이 허락하면 관전자가 한 사람을 골라 그 사람 시점(손패 포함)으로 봄 */
   peek: boolean;
+  spectatorPeek?: false;
   /** 내가 관전자로서 따라 보고 있는 좌석 (아니면 null) */
   following: number | null;
 }

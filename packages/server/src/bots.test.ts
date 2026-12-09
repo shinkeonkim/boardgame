@@ -212,6 +212,23 @@ describe('방 리그 · 관전자 따라 보기', () => {
     ]);
   });
 
+  it('공개 관전 전용 게임에서는 이전 방 설정이 남아도 비공개 시점을 보내지 않는다', () => {
+    const { rooms, room, host } = withHost({ ...simul, spectatorPeek: false } as never);
+    const { member: guest } = rooms.join(room.code, { name: '손님' });
+    rooms.connect(room, guest);
+    rooms.start(room, host);
+    const { member: spec } = rooms.join(room.code, { name: '관전', spectator: true });
+    rooms.connect(room, spec);
+    rooms.move(room, host, { pick: 5 });
+    expect(() => rooms.setPeek(room, host, true)).toThrow('공개 정보만');
+    room.peek = true;
+    spec.follow = host.seat;
+    expect(() => rooms.follow(room, spec, 0)).toThrow();
+    expect(rooms.view(room, spec)).toMatchObject({
+      peek: false, spectatorPeek: false, following: null, game: { picks: [true, false] },
+    });
+  });
+
   it('관전자는 방장이 허락해야 한 사람 시점(숨긴 정보 포함)으로 봄', () => {
     const rooms = new Rooms(simul as never);
     const { room, member: host } = rooms.create('호스트');

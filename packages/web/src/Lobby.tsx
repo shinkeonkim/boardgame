@@ -339,7 +339,7 @@ function ShareBox({ view, isHost, act }: { view: RoomView; isHost: boolean; act:
           onChange={(v) => act('listed', { listed: v })}
         />
       )}
-      {isHost && (
+      {isHost && view.spectatorPeek !== false && (
         <Toggle
           label="관전자에게 패 보여 주기"
           hint={view.peek ? '관전자가 한 사람을 골라 그 사람 손패까지 볼 수 있어요 (훈수 주의)' : '관전자는 모두에게 공개된 것만 봐요'}
