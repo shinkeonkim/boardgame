@@ -15,6 +15,6 @@ export const meta: GameMeta = {
   customizable: ['7·9·11줄', '판 수와 차례 제한시간'],
   accent: '#246987',
   icon: '<rect width="64" height="64" rx="14" fill="#246987"/><path d="M32 8l16 9v18l-16 9-16-9V17z" fill="#f4d3ad"/><path d="M47 28l12 7v14l-12 7-12-7V35z" fill="#db8d4f"/>',
-  status: 'soon',
+  status: 'live',
   addedAt: '2026-12-08',
 };

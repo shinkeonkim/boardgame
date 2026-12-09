@@ -12,5 +12,5 @@ export const meta: GameMeta = {
 
   highlights: ['3~4인 개인전', '마지막 예측 제한', '예측과 실제 비교'],
   customizable: ['판 수', '차례 제한시간'],
-  status: 'soon', addedAt: '2026-12-09',
+  status: 'live', addedAt: '2026-12-09',
 };

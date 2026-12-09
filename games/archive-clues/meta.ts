@@ -11,5 +11,5 @@ export const meta: GameMeta = {
   icon: '<rect width="64" height="64" rx="14" fill="#226c60"/><path d="M14 24h36v27H14zM12 15h40v10H12z" fill="#f0ead5"/><path d="M24 33h16v7H24z" fill="#226c60"/>',
   highlights: ['네 가지 단서 담당', '세 번의 원본 공개', '비공개 지목 후 과반 판정'],
   customizable: ['판 수', '차례 제한시간'],
-  status: 'soon', addedAt: '2026-12-09',
+  status: 'live', addedAt: '2026-12-09',
 };
