@@ -10,6 +10,7 @@ const shots = process.env.QA_SHOTS;
 const seats = {
   'go-nine': 2,
   kalah: 2,
+  'nine-mens-morris': 2,
   'cuckoo': 10,
   'archive-clues': 10,
   'oh-hell': 4,
