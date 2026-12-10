@@ -6,6 +6,7 @@ import { readdirSync, readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { duel, playOut, type BotLevel } from '@bg/core';
+const REALTIME = new Set(['silent-count']);
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);
@@ -16,7 +17,7 @@ const ids = args.length ? args : readdirSync(join(ROOT, 'games')).filter((g) => 
 
 type Row = {
   id: string; bots: 'none' | 'auto' | 'scored' | 'custom'; levelAware: boolean; players: number;
-  illegal: Record<BotLevel, number>; coop: boolean; teams?: boolean; lowerWins: boolean;
+  illegal: Record<BotLevel, number>; coop: boolean; teams?: boolean; realtime?: boolean; lowerWins: boolean;
   hardVsEasy?: number; normalVsEasy?: number; hardVsNormal?: number; expertVsHard?: number; maxChooseMs?: Partial<Record<BotLevel, number>>;
   avg?: Record<BotLevel, number>; ms: number; note?: string;
 };
@@ -42,6 +43,8 @@ for (const id of ids) {
   const levelAware = /level\s*===|level\s*!==|\.level\b[^:]|LEVEL|byLevel\[|depth/i.test(src.replace(/pickByLevel/g, ''));
   const players = Math.max(2, game.players.min);
   const row: Row = { id, bots: kind, levelAware, players, illegal: { easy: 0, normal: 0, hard: 0 }, coop: false, lowerWins: !!game.lowerWins, ms: 0 };
+  // 실제 시계로 기다리는 게임(뷰의 sinceMs = Date.now() - …)은 playOut(시계 없음)로 끝까지 둘 수 없다
+  if (REALTIME.has(id)) { row.realtime = true; row.ms = Date.now() - t0; rows.push(row); console.log(`- ${id}: 실시간 게임 — 시계 없는 playOut으로는 잴 수 없음 (봇은 게임 단위 테스트로 확인)`); continue; }
   if (kind === 'none') { row.ms = Date.now() - t0; rows.push(row); console.log(`- ${id}: 봇 없음 (bots: false)`); continue; }
   const config = game.defaultConfig;
   try {
