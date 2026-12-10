@@ -126,3 +126,5 @@
 .ck-cover-king .pc { --w: 120px; }
 .ck-cover-king { translate: 0 -10px; }
 .ck-cover-lives { position: absolute; left: 50%; bottom: -46px; translate: -50% 0; font-size: 30px; color: #ff6b5e; letter-spacing: 4px; text-shadow: 0 2px 6px rgb(0 0 0 / .5); }
+/* 작은 카드도 모서리 숫자는 12px 아래로 줄지 않게 */
+.ck-card .oc-card .pc-idx b { font-size: max(12.5px, calc(var(--w) * 0.2)); }

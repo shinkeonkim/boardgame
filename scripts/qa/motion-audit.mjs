@@ -89,6 +89,7 @@ const SEATS = {
   'five-stones': 2, 'flag-line': 2, 'flare-signals': 3, 'gem-guild': 3, 'go-stop': 3, hearts: 4, hex: 2, 'hidden-thorn': 3, holdem: 4,
   'number-runs': 3, 'number-vault': 3, 'one-card': 4, 'one-word': 4, 'orbit-tasks': 4, 'pass-the-plate': 4, 'row-six': 4,
   'sealed-letter': 4, 'secret-mission': 5, 'silent-count': 3, 'tile-atelier': 3, 'trio-hunt': 4, yacht: 3,
+  whist: 4, 'twenty-nine': 4, 'oh-hell': 4, sevens: 4, cuckoo: 6, kalah: 2, 'nine-mens-morris': 2, 'dot-boxes': 2, 'archive-clues': 10,
 };
 const VIEWS = { wide: { width: 1366, height: 800 }, phone: { width: 390, height: 844 } };
 

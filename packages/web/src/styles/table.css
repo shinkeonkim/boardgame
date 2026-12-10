@@ -850,7 +850,9 @@
   transform: translateY(-14px);
 }
 .tt-slot .pc.dim {
-  filter: brightness(0.75) saturate(0.6);
+  /* 못 내는 카드: 조금 내려앉고 색만 빼서 숫자 대비는 그대로 (가독성 검사) */
+  filter: saturate(0.45);
+  translate: 0 6px;
 }
 @media (prefers-reduced-motion: reduce) {
   .tt-slot {

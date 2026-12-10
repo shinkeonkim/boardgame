@@ -13,7 +13,8 @@ import { chromium } from 'playwright';
 
 const ORIGIN = process.env.ORIGIN ?? 'http://localhost:8099';
 const ALL = readdirSync(new URL('../../games/', import.meta.url)).filter((g) => !g.startsWith('.'));
-const BOTS = { 'cipher-ops': 3, 'flag-line': 1, 'crown-march': 1, 'expedition-lines': 1, 'secret-mission': 6 };
+const BOTS = { 'cipher-ops': 3, 'flag-line': 1, 'crown-march': 1, 'expedition-lines': 1, 'secret-mission': 6,
+  whist: 3, 'twenty-nine': 3, 'oh-hell': 3, sevens: 3, cuckoo: 5, kalah: 1, 'nine-mens-morris': 1, hex: 1, 'dot-boxes': 1, 'archive-clues': 9 };
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
 
 const lum = ([r, g, b]) => {
@@ -101,7 +102,7 @@ for (const id of ids) {
     const uniq = problems.filter((p) => !seen.has(p.cls) && seen.add(p.cls));
     total += uniq.length;
     console.log(`${uniq.length ? '✗' : '✓'} ${id}${uniq.length ? `: ${uniq.length}종` : ''}`);
-    for (const p of uniq) console.log(`    「${p.text}」 ${p.cls} — 대비 ${p.cr}:1${p.px < 10 ? ` · 글자 ${p.px.toFixed(1)}px` : ''}`);
+    for (const p of uniq) console.log(`    「${p.text}」 ${p.cls} @${p.path} (${Math.round(p.x)},${Math.round(p.y)}) — 대비 ${p.cr}:1${p.px < 10 ? ` · 글자 ${p.px.toFixed(1)}px` : ''}`);
   } catch (e) {
     console.log(`! ${id} ${e.message.split('\n')[0]}`);
   }

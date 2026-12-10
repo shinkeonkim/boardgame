@@ -39,7 +39,7 @@
 }
 .sv-cell:not(.filled) {
   border: 1.5px dashed rgb(255 255 255 / 0.28);
-  color: rgb(255 255 255 / 0.62);
+  color: rgb(255 255 255 / 0.85);
   font-size: max(10px, calc(var(--cw) * 0.32));
   font-style: normal;
   font-weight: 700;
@@ -71,3 +71,5 @@
 .sv-cover-row:nth-child(1) { translate: -24px 0; }
 .sv-cover-row:nth-child(2) { translate: 24px 0; }
 .sv-cover-row:nth-child(4) { translate: -12px 0; }
+/* 작은 카드도 모서리 숫자는 12px 아래로 줄지 않게 */
+.sv-cell .oc-card .pc-idx b { font-size: max(12.5px, calc(var(--w) * 0.2)); }

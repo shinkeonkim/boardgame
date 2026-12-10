@@ -59,8 +59,7 @@
 .mm-point[data-target="true"][data-stone="0"] > span { width: 34%; background: #fff6df; box-shadow: 0 0 0 3px #e0a43a; }
 .mm-point[data-last="true"][data-stone="1"] > span, .mm-point[data-last="true"][data-stone="2"] > span { box-shadow: 0 3px 4px rgb(40 25 5 / .5), 0 0 0 3px #e0702f; }
 .mm-point[aria-pressed="true"] > span { outline: 3px solid #f2c14e; outline-offset: 3px; }
-.mm-board[data-stage="capture"] .mm-point[data-target="true"] > span { outline: 3px solid #d0331d; outline-offset: 3px; animation: mm-pulse 1s ease-in-out infinite alternate; }
-@keyframes mm-pulse { to { outline-offset: 6px; } }
+.mm-board[data-stage="capture"] .mm-point[data-target="true"] > span { outline: 3px solid #d0331d; outline-offset: 3px; }
 .mm-demo i { width: 2.5rem; }
 
 /* 표지 (/?cover) */
