@@ -222,7 +222,7 @@ scripts/  local.mjs(운영과 같은 경로 게이트웨이) · bundle.mjs(이�
 ## 7. 배포 (서브 프로젝트마다 따로)
 
 1. `games/<id>/deploy/`를 기존 게임에서 복사해 이름만 바꾼다 (Namespace `boardgame-<id>`, Ingress path `/<id>`, handoff Service, `/readyz` 1초 프로브, RollingUpdate maxSurge 1 / maxUnavailable 0).
-2. `.github/workflows/release-<id>.yml` 복사 (paths: 자기 폴더 + packages/** + Dockerfile …, `!deploy/**`). 이미지는 `ghcr.io/shinkeonkim/boardgame-<id>`. 첫 빌드 후 GitHub Packages에서 **Public**인지 확인(풀 시크릿 없음 — 익명 매니페스트 조회 200이면 OK).
+2. 릴리스 워크플로는 만들지 않는다 — `.github/workflows/release.yml` 하나가 `deploy/kustomization.yaml` 이 있는 서브 프로젝트를 저절로 찾고, 번들이 바뀐 것만 배포한다(`node scripts/release/plan.mjs` 로 미리 보기). 이미지는 `ghcr.io/shinkeonkim/boardgame-<id>`. 첫 빌드 후 GitHub Packages에서 **Public**인지 확인(풀 시크릿 없음 — 익명 매니페스트 조회 200이면 OK).
 3. oh-my-homelab에 PR (사람이 merge, main 직접 push·kubectl apply 금지):
    - `helm-charts/apps/boardgame-<id>.yaml` (sources: 이 레포 `games/<id>/deploy` + `helm-charts/network-policies/boardgame-<id>`)
    - `helm-charts/network-policies/boardgame-<id>/networkpolicy.yaml`: ingress는 traefik 네임스페이스에서 8080, **같은 네임스페이스 파드끼리 9090(handoff)**, egress는 DNS + 같은 네임스페이스 9090.
@@ -324,7 +324,7 @@ scripts/  local.mjs(운영과 같은 경로 게이트웨이) · bundle.mjs(이�
 - [ ] 모든 문구를 docs/ux-writing.md 체크리스트로 확인 (해요체·동사 버튼·용어표)
 - [ ] meta.ts (포털에 자동 표시)
 - [ ] `npm test && npm run typecheck && npm run build && npm run local` 로 한 판 + QA 크기·테마
-- [ ] deploy/(servicemonitor 포함) · release-<id>.yml · `npm run media`(포털 표지 `apps/portal/public/covers/<id>.jpg`, 게임 방법 영상)
+- [ ] deploy/(servicemonitor 포함) · `node scripts/release/plan.mjs --only <id>` 로 번들 확인 · `npm run media`(포털 표지 `apps/portal/public/covers/<id>.jpg`, 게임 방법 영상)
 - [ ] oh-my-homelab PR (ArgoCD 앱 + 네트워크 정책) → merge 후 확인
 - [ ] 카드는 `pc`(뒷면 `pc back`), 칩은 `ChipSvg`, 개수는 `CountBadge` · `scripts/qa/readability.mjs` 통과
 - [ ] `useLogSounds`로 도구에 맞는 효과음 · meta.ts `original`(원작 이름)
