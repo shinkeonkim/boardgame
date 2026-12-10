@@ -11,6 +11,7 @@ import { findChromium } from '../media/lib.mjs';
 
 const ORIGIN = process.env.QA_ORIGIN ?? `http://localhost:${process.env.MEDIA_PORT ?? 8099}`;
 const SEATS = {
+  'go-nine': 2,
   'archive-clues': 10, cuckoo: 10, 'oh-hell': 4, sevens: 4, whist: 4,
 
   'bluff-dice': 3, 'cipher-ops': 4, 'corner-claim': 4, 'court-intrigue': 3, 'crown-march': 2, 'domain-tiles': 3, 'expedition-lines': 2,
@@ -91,6 +92,7 @@ async function run(browser, id, view) {
   const ctx = await browser.newContext({ viewport: { width: VIEWS[view].width, height: VIEWS[view].height }, isMobile: !!VIEWS[view].isMobile, hasTouch: !!VIEWS[view].hasTouch });
   const page = await ctx.newPage();
   const found = new Map();
+  let guest;
   try {
     await page.goto(`${ORIGIN}/${id}/`);
     const home = await page.evaluate(inspect, { SEL, phone: view === 'phone' });
@@ -100,7 +102,14 @@ async function run(browser, id, view) {
     await page.waitForSelector('text=방 코드');
     const lobby = await page.evaluate(inspect, { SEL, phone: view === 'phone' });
     for (const [k, v] of lobby.out) found.set(`[대기실] ${k} ${v}`, 1);
-    for (let i = 0; i < SEATS[id] - 1; i++) {
+    if (id === 'go-nine') {
+      await page.waitForURL(/\/r\/[A-Z0-9]+/);
+      guest = await browser.newPage();
+      await guest.goto(page.url());
+      await guest.locator('input').first().fill('참가자');
+      await guest.getByRole('button', { name: '들어가기', exact: true }).click();
+    }
+    for (let i = Number(!!guest); i < SEATS[id] - 1; i++) {
       await page.click(`button.bot-btn:has-text("보통")`);
       await page.waitForTimeout(150);
     }
@@ -116,6 +125,7 @@ async function run(browser, id, view) {
     await page.screenshot({ path: `/tmp/ui-runtime-fail-${id}-${view}.png` }).catch(() => {});
     found.set(`진행 실패: ${e.message.split('\n').slice(0, 3).join(' ')}`, 1);
   }
+  await guest?.close();
   await ctx.close();
   return { id, view, found };
 }

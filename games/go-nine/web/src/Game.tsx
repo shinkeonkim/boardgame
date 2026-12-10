@@ -1,0 +1,93 @@
+import { useRef, useState, type KeyboardEvent } from 'react';
+import { KOMI, SIZE, type Config, type Move, type View } from '@bg/go-nine-engine';
+import { ResultSheet, SeatList, TableBanner, TableEmotes, TableLayout, TableTopBar, rankOf, usePeek, useTable, type GameScreenProps } from '@bg/web';
+
+const colors = ['흑', '백'];
+const cols = 'ABCDEFGHJ';
+const stars = new Set([20, 24, 40, 56, 60]);
+const arrows: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1],
+};
+function Board({ state, placing, marking, onPoint }: { state: View; placing: boolean; marking: boolean; onPoint: (point: number) => void }) {
+  const [cursor, setCursor] = useState(40);
+  const refs = useRef(new Map<number, HTMLButtonElement>());
+  const legal = new Set(state.legal);
+  const dead = new Set(state.dead);
+  function navigate(event: KeyboardEvent, x: number, y: number) {
+    const offset = arrows[event.key];
+    if (!offset) return;
+    event.preventDefault();
+    const col = Math.min(SIZE - 1, Math.max(0, x + offset[0]));
+    const row = Math.min(SIZE - 1, Math.max(0, y + offset[1]));
+    refs.current.get(row * SIZE + col)?.focus();
+  }
+  return <section className="go-board" aria-label="9×9 바둑판" data-phase={state.phase}>
+    {state.board.map((stone, point) => {
+      const x = point % SIZE;
+      const y = Math.floor(point / SIZE);
+      const enabled = (placing && legal.has(point)) || (marking && stone !== 0);
+      const removed = dead.has(point);
+      const owner = state.score?.owner[point] ?? 0;
+      return <button type="button" key={point} className="go-point" data-point={point} data-stone={stone}
+        data-territory={owner} data-dead={removed}
+        aria-label={`${cols[x]}${SIZE - y}, ${stone ? `${colors[stone - 1]} 돌${removed ? ', 제거 표시' : ''}` : owner ? `${colors[owner - 1]} 영역` : '빈 교차점'}`}
+        aria-pressed={marking && stone ? removed : undefined} aria-disabled={!enabled} tabIndex={cursor === point ? 0 : -1}
+        ref={(element) => { if (element) refs.current.set(point, element); else refs.current.delete(point); }}
+        onFocus={() => setCursor(point)} onKeyDown={(event) => navigate(event, x, y)}
+        onClick={() => { if (enabled) onPoint(point); }}>
+        {stone ? <span className="go-stone" data-stone={stone} data-last={state.last === point && state.phase === 'play'} aria-hidden /> :
+          owner ? <span className="go-territory" data-stone={owner} aria-hidden /> :
+          stars.has(point) ? <span className="go-star" aria-hidden /> : null}
+      </button>;
+    })}
+  </section>;
+}
+
+export function Game({ view, act, notify, onLeave, emotes, onEmote }: GameScreenProps<View, Config>) {
+  const g = view.game!;
+  const playing = g.phase === 'play';
+  const scoring = g.phase === 'score';
+  const t = useTable(view, notify, { title: '9×9 Go', turn: playing ? g.turn : -1, playing, stepKey: g.revision });
+  const seat = view.members.find((member) => member.id === view.you && member.role === 'player')?.seat ?? -1;
+  const [peek, setPeek] = usePeek(g.phase);
+  const score = g.score;
+  const totals = score?.totals ?? [0, 0];
+  const standings = rankOf(totals);
+  const action = (type: Move['type'], point?: number) => { void act('move', { move: { type, point, revision: g.revision } }); };
+  return <TableLayout mine={t.myTurn && playing} splash={t.splash}
+    top={<>
+      <TableTopBar view={view} act={act} over={g.phase === 'done'}><TableEmotes emotes={emotes} onEmote={onEmote} small /></TableTopBar>
+      {playing && <TableBanner t={t} act={act} title={t.myTurn ? `내 차례예요 · ${colors[g.turn]}` : `${t.names[g.turn]} 님 차례예요 · ${colors[g.turn]}`}
+        hint={g.passes ? '한 번 더 넘기면 계가해요' : '돌을 놓거나 차례를 넘겨요'} />}
+    </>}
+    main={<>
+      <div className="go-status">
+        {colors.map((color, i) => <span key={color}><b>{color}</b> {t.names[i]} · 잡은 돌 {g.captures[i]}</span>)}
+      </div>
+      {playing && t.myTurn && seat >= 0 && <button type="button" className="btn go-pass" onClick={() => action('pass')}>차례 넘기기</button>}
+      {scoring && <section className="go-score" aria-label="계가 확인">
+        <h2>계가</h2>
+        <p>죽은 돌을 눌러 무리 전체를 표시해요. 의견이 다르면 대국을 이어가요.</p>
+        <div className="go-status">{colors.map((color, i) => <span key={color} data-confirm={g.confirmed[i]}>
+          <b>{color} {totals[i]}점</b> · {g.confirmed[i] ? '확인함' : '확인 대기'}
+        </span>)}</div>
+        {seat >= 0 && <div className="go-status">
+          <button type="button" className="btn primary" disabled={g.confirmed[seat]} onClick={() => action('confirm')}>이 계가 확인하기</button>
+          <button type="button" className="btn" onClick={() => action('resume')}>계속 두기</button>
+        </div>}
+      </section>}
+      <Board state={g} placing={playing && t.myTurn && seat >= 0} marking={scoring && seat >= 0}
+        onPoint={(point) => action(scoring ? 'mark' : 'place', point)} />
+    </>}
+    side={<SeatList t={t} view={view} emotes={emotes} rows={colors.map((color, i) => ({
+      seat: i, badge: color, score: score ? `${totals[i]}점` : `잡은 돌 ${g.captures[i]}`,
+    }))} />}
+    overlay={g.phase === 'done' && score && (peek
+      ? <button type="button" className="btn primary peek-btn" onClick={() => setPeek(false)}>결과 보기</button>
+      : <ResultSheet view={view} act={act} onLeave={onLeave} onPeek={() => setPeek(true)}
+        headline={`${colors[standings.indexOf(1)]}이 ${Math.abs(totals[0] - totals[1])}점 차이로 이겼어요!`}
+        columns={['살아 있는 돌', '영역', '덤']}
+        rows={totals.map((total, i) => ({ seat: i, rank: standings[i], total, cells: [score.stones[i], score.territory[i], i === 1 ? KOMI : 0] }))}
+        matchOver round={1} status="match-over" />)}
+  />;
+}
