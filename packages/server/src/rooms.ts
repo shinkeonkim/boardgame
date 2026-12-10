@@ -1,5 +1,5 @@
 import { randomBytes, randomInt, scryptSync, timingSafeEqual } from 'node:crypto';
-import { AnyGameModule, BASE_EMOTES, BotLevel, EmoteDef, EmoteEvent, AdminRoom, LeagueRow, PausedInfo, RoomListing, RoomView, isRuleError } from '@bg/core';
+import { AnyGameModule, BASE_BOT_LEVELS, BASE_EMOTES, BotLevel, clampBotLevel, EmoteDef, EmoteEvent, AdminRoom, LeagueRow, PausedInfo, RoomListing, RoomView, isRuleError } from '@bg/core';
 import { Metrics, noMetrics } from './metrics';
 
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -295,7 +295,7 @@ export class Rooms {
     if (room.members.filter((m) => m.role === 'player').length >= max) throw new RoomError(`자리가 다 찼어요. 플레이어는 ${max}명까지예요`);
     const name = BOT_NAMES.find((n) => !room.members.some((m) => m.name === n)) ?? uniqueName(room, '봇');
     const bot = makeMember(name, 'player');
-    bot.bot = level;
+    bot.bot = clampBotLevel(level, this.game.botLevels ?? BASE_BOT_LEVELS);
     bot.backInLobby = true;
     room.members.push(bot);
     this.c.botsAdded({ level });
@@ -308,7 +308,7 @@ export class Rooms {
     this.requireHost(room, by);
     const bot = room.members.find((m) => m.id === id && m.bot);
     if (!bot) throw new RoomError('봇을 찾을 수 없어요');
-    bot.bot = level;
+    bot.bot = clampBotLevel(level, this.game.botLevels ?? BASE_BOT_LEVELS);
     this.touch(room);
   }
 
@@ -1020,6 +1020,7 @@ export class Rooms {
         inResults: room.members.filter((m) => m.role === 'player' && m.connections > 0 && this.inResults(room, m)).map((m) => m.name),
         paused: this.pausedInfo(room),
         relocate: room.relocate ?? null,
+        botLevels: this.game.botLevels ?? BASE_BOT_LEVELS,
       },
       // 매치가 끝난 뒤 로비로 돌아온 사람에게는 게임 대신 대기 로비를 보여준다
       game: showGame ? this.game.viewFor(room.match, member.seat ?? (canPeek && member.role === 'spectator' && member.follow != null ? member.follow : -1)) : null,

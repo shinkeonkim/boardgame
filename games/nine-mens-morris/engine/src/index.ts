@@ -1,4 +1,4 @@
-import { RuleError, type EmoteDef, type GameModule } from '@bg/core';
+import { RuleError, searchBot, type EmoteDef, type GameModule } from '@bg/core';
 
 export const EXTRA_EMOTES: EmoteDef[] = [];
 type Seat = 0 | 1;
@@ -107,8 +107,53 @@ function autoMove(s: State): Move {
   return { ...best[0], revision: s.revision };
 }
 
+const clone = (s: State): State => ({ ...s, board: [...s.board], reserves: [...s.reserves], positions: { ...s.positions } });
+
+/** seat 입장 판 점수: 남은 돌(판+손) · 밀 하나 남은 줄 · 움직일 수 있는 곳 */
+function evaluate(s: State, seat: number) {
+  const me = seat as Seat;
+  if (s.stage === 'done') return s.winner === null ? 0 : (s.winner === me ? 10000 : -10000) - s.revision;
+  const mine = color(me);
+  const theirs = color(opposite(me));
+  const count = (c: Stone) => s.board.filter((x) => x === c).length;
+  const material = (count(mine) + s.reserves[me]) - (count(theirs) + s.reserves[opposite(me)]);
+  // 두 개가 놓이고 한 칸이 빈 줄 = 다음에 밀이 될 수 있는 줄
+  let open = 0;
+  for (const line of lines) {
+    const stones = line.map((p) => s.board[p]);
+    const empty = stones.filter((x) => x === 0).length;
+    if (empty === 1 && stones.filter((x) => x === mine).length === 2) open++;
+    if (empty === 1 && stones.filter((x) => x === theirs).length === 2) open--;
+  }
+  const mobility = (c: Stone) => s.board.reduce<number>((a, x, i) => a + (x === c ? links[i].filter((j) => s.board[j] === 0).length : 0), 0);
+  const capturing = s.stage === 'capture' ? (s.turn === me ? 1 : -1) : 0;
+  return material * 30 + open * 6 + (mobility(mine) - mobility(theirs)) + capturing * 25;
+}
+
+/** 봇: 알파베타 (포획은 같은 사람이 이어서 두는 수). 쉬움 1수 · 보통 2수 · 어려움 4수 · 아주 어려움 6수 */
+export const bot = searchBot<View, State, Move>({
+  state: (v) => ({ ...v, positions: {} } as State),
+  moves: (s) => moves(s).map((m) => ({ ...m, revision: s.revision })),
+  play: (s, m) => { const n = clone(s); applyMove(n, n.turn, { ...m, revision: n.revision }); return n; },
+  turn: (s) => s.turn,
+  done: (s) => s.stage === 'done',
+  evaluate,
+  // 포획 · 밀을 만드는 수부터
+  order: (s, ms) => [...ms].sort((a, b) => score(s, b) - score(s, a)),
+  depth: { easy: 1, normal: 2, hard: 4, expert: 6 },
+  budget: { hard: 40000, expert: 70000 },
+});
+function score(s: State, m: Action) {
+  if (m.type === 'capture') return 50;
+  const board = [...s.board];
+  if (m.type === 'slide') board[m.from] = 0;
+  board[m.to] = color(s.turn);
+  return millsAt(board, m.to).length * 10;
+}
+
 export const game: GameModule<Config, State, Move, View> = {
   id: 'nine-mens-morris', players: { min: 2, max: 2 }, defaultConfig: {},
+  bot, botLevels: ['easy', 'normal', 'hard', 'expert'],
   sanitizeConfig: () => ({}),
   validateConfig: (_, n) => n === 2 ? [] : ['나인 멘스 모리스는 두 명이 해요'],
   lobbySummary: () => ({ text: '2명 · 돌 9개씩 · 세 돌을 이으면 포획', warnings: [], info: {} }),

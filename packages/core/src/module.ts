@@ -10,7 +10,7 @@
  * - 규칙 위반은 RuleError(메시지는 사용자에게 그대로 보임)로 던진다.
  */
 
-import type { Bot } from './bot';
+import type { Bot, BotLevel } from './bot';
 
 /** 사용자에게 보여 줄 규칙 위반/설정 오류. 그 밖의 예외는 서버 오류로 취급한다 */
 export class RuleError extends Error {
@@ -88,6 +88,8 @@ export interface GameModule<Config extends object, Match, Move, View> {
   bot?: Bot<View, Move>;
   /** false면 봇을 넣을 수 없는 게임 (사람끼리만: 그림 퀴즈처럼 봇이 제대로 할 수 없는 게임) */
   bots?: boolean;
+  /** 봇 난이도 (없으면 쉬움·보통·어려움). 깊게 읽을 수 있는 게임만 'expert'(아주 어려움)를 더한다 */
+  botLevels?: BotLevel[];
   /** 1부터 시작하는 판 번호 */
   round(match: Match): number;
   config(match: Match): Config;

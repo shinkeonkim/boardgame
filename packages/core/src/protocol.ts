@@ -60,6 +60,8 @@ export interface RoomView<GameView = unknown, Config = unknown> {
     paused: PausedInfo | null;
     /** 방장이 다른 게임으로 옮김 — 모두 이 방으로 (게임 id·방 코드) */
     relocate: { game: string; code: string; title: string } | null;
+    /** 이 게임이 여는 봇 난이도 (없으면 쉬움·보통·어려움 — 예전 서버) */
+    botLevels?: BotLevel[];
   };
   game: GameView | null;
   /** seat → 이름 */

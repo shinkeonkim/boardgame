@@ -1,0 +1,86 @@
+// 봇 점검: 게임마다 봇이 붙어 있는지, 규칙에 맞게 끝까지 두는지, 난이도끼리 실제로 세기가 다른지 잰다.
+//   npx tsx scripts/qa/bot-audit.ts [게임id …] [--n 20] [--json out.json]
+// 대결은 좌석을 돌려 가며 n판(duel). 「이긴 비율」은 a가 다른 모두보다 잘한 판(동점 0.5).
+// 협력 게임(모두 같은 점수)은 대결이 의미 없어서, 같은 난이도끼리 둔 평균 점수를 비교한다.
+import { readdirSync, readFileSync, existsSync, writeFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { duel, playOut, type BotLevel } from '@bg/core';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const args = process.argv.slice(2);
+const opt = (k: string, d: string) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : d; };
+const N = Number(opt('--n', '16'));
+const jsonOut = opt('--json', '');
+const ids = args.length ? args : readdirSync(join(ROOT, 'games')).filter((g) => !g.startsWith('.'));
+
+type Row = {
+  id: string; bots: 'none' | 'auto' | 'scored' | 'custom'; levelAware: boolean; players: number;
+  illegal: Record<BotLevel, number>; coop: boolean; lowerWins: boolean;
+  hardVsEasy?: number; normalVsEasy?: number; hardVsNormal?: number; expertVsHard?: number; maxChooseMs?: Partial<Record<BotLevel, number>>;
+  avg?: Record<BotLevel, number>; ms: number; note?: string;
+};
+
+async function load(id: string) {
+  const entry = ['engine/src/index.ts', 'engine/src/module.ts'].map((f) => join(ROOT, 'games', id, f)).find(existsSync)!;
+  const mod = await import(pathToFileURL(entry).href);
+  return Object.values(mod).find((v: any) => v && typeof v === 'object' && typeof v.newMatch === 'function' && typeof v.viewFor === 'function') as any;
+}
+function botSource(id: string) {
+  const dir = join(ROOT, 'games', id, 'engine/src');
+  return readdirSync(dir).filter((f) => /\.ts$/.test(f) && !f.includes('.test.')).map((f) => readFileSync(join(dir, f), 'utf8')).join('\n');
+}
+
+const rows: Row[] = [];
+for (const id of ids) {
+  const t0 = Date.now();
+  let game: any;
+  try { game = await load(id); } catch (e) { console.log(`✗ ${id}: 엔진을 못 읽음 ${(e as Error).message}`); continue; }
+  const src = botSource(id);
+  const kind: Row['bots'] = game.bots === false ? 'none' : !game.bot ? 'auto' : /scoredBot\s*\(/.test(src) ? 'scored' : 'custom';
+  // 난이도를 점수 계산·고르기에 쓰는지 (pickByLevel만 쓰면 「얼마나 자주 최선을 고르나」만 다름)
+  const levelAware = /level\s*===|level\s*!==|\.level\b[^:]|LEVEL|byLevel\[|depth/i.test(src.replace(/pickByLevel/g, ''));
+  const players = Math.max(2, game.players.min);
+  const row: Row = { id, bots: kind, levelAware, players, illegal: { easy: 0, normal: 0, hard: 0 }, coop: false, lowerWins: !!game.lowerWins, ms: 0 };
+  if (kind === 'none') { row.ms = Date.now() - t0; rows.push(row); console.log(`- ${id}: 봇 없음 (bots: false)`); continue; }
+  const config = game.defaultConfig;
+  try {
+    const avg = { easy: 0, normal: 0, hard: 0 } as Record<BotLevel, number>;
+    let coop = true;
+    for (const level of ['easy', 'normal', 'hard'] as const) {
+      for (let i = 0; i < 4; i++) {
+        const r = playOut(game, config, Array(players).fill(level), 500 + i);
+        row.illegal[level] += r.illegal;
+        avg[level] += r.totals.reduce((a, b) => a + b, 0) / r.totals.length / 4;
+        if (new Set(r.totals).size > 1) coop = false;
+      }
+    }
+    row.coop = coop;
+    row.avg = avg;
+    if (!coop) {
+      const o = { players, lowerWins: !!game.lowerWins };
+      row.hardVsEasy = duel(game, config, 'hard', 'easy', N, o);
+      row.normalVsEasy = duel(game, config, 'normal', 'easy', N, o);
+      row.hardVsNormal = duel(game, config, 'hard', 'normal', N, o);
+      if (game.botLevels?.includes('expert')) row.expertVsHard = duel(game, config, 'expert', 'hard', N, o);
+    }
+    // 한 수 고르는 데 걸리는 시간 (서버는 한 프로세스라 오래 걸리면 다른 방도 멈춤)
+    if (game.bot) {
+      row.maxChooseMs = {};
+      const levels = (game.botLevels ?? ['easy', 'normal', 'hard']) as BotLevel[];
+      const timed = { ...game, bot: { ...game.bot, choose(ctx: any) { const t = performance.now(); const m = game.bot.choose(ctx); const d = performance.now() - t; row.maxChooseMs![ctx.level as BotLevel] = Math.max(row.maxChooseMs![ctx.level as BotLevel] ?? 0, Math.round(d)); return m; } } };
+      for (const level of levels) for (let i = 0; i < 2; i++) playOut(timed, config, Array(players).fill(level), 900 + i);
+    }
+  } catch (e) { row.note = (e as Error).message.slice(0, 120); }
+  row.ms = Date.now() - t0;
+  rows.push(row);
+  const pct = (x?: number) => (x === undefined ? '  -' : `${Math.round(x * 100)}%`.padStart(4));
+  console.log(`${row.note ? '✗' : '✓'} ${id.padEnd(18)} ${kind.padEnd(6)} lv:${levelAware ? 'y' : 'n'} ${players}인 ` +
+    (row.coop ? `협력 평균 쉬움 ${avg2(row.avg!.easy)} 보통 ${avg2(row.avg!.normal)} 어려움 ${avg2(row.avg!.hard)}` :
+      `어려움>쉬움 ${pct(row.hardVsEasy)} 보통>쉬움 ${pct(row.normalVsEasy)} 어려움>보통 ${pct(row.hardVsNormal)}`) +
+    (row.expertVsHard !== undefined ? ` 아주>어려움 ${pct(row.expertVsHard)}` : '') +
+    (row.maxChooseMs ? ` 최대 ${Object.entries(row.maxChooseMs).map(([k, v]) => `${k[0]}${v}`).join('/')}ms` : '') +
+    ` 반칙 ${row.illegal.easy}/${row.illegal.normal}/${row.illegal.hard} ${(row.ms / 1000).toFixed(1)}s${row.note ? ` · ${row.note}` : ''}`);
+}
+function avg2(x: number) { return x.toFixed(1); }
+if (jsonOut) writeFileSync(jsonOut, JSON.stringify(rows, null, 2));
