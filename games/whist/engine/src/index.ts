@@ -1,4 +1,4 @@
-import { RuleError, type EmoteDef, type GameModule, type MatchStatus } from '@bg/core';
+import { RuleError, pickByLevel, trickCardScores, type Bot, type BotLevel, type EmoteDef, type GameModule, type MatchStatus } from '@bg/core';
 
 export const EXTRA_EMOTES: EmoteDef[] = [];
 export const LIMITS = { turnTimerSec: [0, 120] } as const;
@@ -113,3 +113,21 @@ export const game: GameModule<Config, State, Move, View> = {
   continueMatch: (s, c, rng) => deal(c, s.status === 'playing' ? s.dealer : next(s.dealer), rng, [...s.scores], [...s.results]),
   roundsDone: (s) => s.results.length,
 };
+
+const smart = (level: BotLevel) => level === 'hard' || level === 'expert';
+/** 휘스트 봇: 같은 편이 이기고 있으면 낮게, 아니면 가장 싸게 이기기 — 어려움은 둘째 자리 낮게·으뜸패 많으면 먼저 */
+export const bot: Bot<View, Move> = {
+  thinkMs: [500, 1200],
+  choose({ view: v, seat, level, rng }) {
+    const legal = v.hand.filter((c) => v.legal.includes(c.id));
+    const scored = trickCardScores({
+      seat, players: 4, hand: v.hand, legal, trick: v.trick, want: 'win', smart: smart(level),
+      winnerOf: (plays) => trickWinner(plays, v.trump),
+      strength: (c) => (c.suit === v.trump ? 32 : 0) + rank(c),
+      isTrump: (c) => c.suit === v.trump,
+      partner: (other) => teamOf(other) === teamOf(seat),
+    });
+    return pickByLevel(scored.map(({ card, score }) => ({ move: { type: 'play' as const, card: card.id }, score })), level, rng);
+  },
+};
+game.bot = bot;

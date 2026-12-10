@@ -16,7 +16,7 @@ const ids = args.length ? args : readdirSync(join(ROOT, 'games')).filter((g) => 
 
 type Row = {
   id: string; bots: 'none' | 'auto' | 'scored' | 'custom'; levelAware: boolean; players: number;
-  illegal: Record<BotLevel, number>; coop: boolean; lowerWins: boolean;
+  illegal: Record<BotLevel, number>; coop: boolean; teams?: boolean; lowerWins: boolean;
   hardVsEasy?: number; normalVsEasy?: number; hardVsNormal?: number; expertVsHard?: number; maxChooseMs?: Partial<Record<BotLevel, number>>;
   avg?: Record<BotLevel, number>; ms: number; note?: string;
 };
@@ -47,22 +47,27 @@ for (const id of ids) {
   try {
     const avg = { easy: 0, normal: 0, hard: 0 } as Record<BotLevel, number>;
     let coop = true;
+    let teams = players === 4;
     for (const level of ['easy', 'normal', 'hard'] as const) {
       for (let i = 0; i < 4; i++) {
         const r = playOut(game, config, Array(players).fill(level), 500 + i);
         row.illegal[level] += r.illegal;
         avg[level] += r.totals.reduce((a, b) => a + b, 0) / r.totals.length / 4;
         if (new Set(r.totals).size > 1) coop = false;
+        if (r.totals[0] !== r.totals[2] || r.totals[1] !== r.totals[3]) teams = false;
       }
     }
     row.coop = coop;
     row.avg = avg;
     if (!coop) {
       const o = { players, lowerWins: !!game.lowerWins };
-      row.hardVsEasy = duel(game, config, 'hard', 'easy', N, o);
-      row.normalVsEasy = duel(game, config, 'normal', 'easy', N, o);
-      row.hardVsNormal = duel(game, config, 'hard', 'normal', N, o);
-      if (game.botLevels?.includes('expert')) row.expertVsHard = duel(game, config, 'expert', 'hard', N, o);
+      // 2:2 팀 게임(맞은편이 같은 편, 점수도 같음)은 한 팀 둘 다 a, 상대 팀 둘 다 b로 겨룬다
+      const vs = (a: BotLevel, b: BotLevel) => teams ? teamDuel(game, config, a, b, N) : duel(game, config, a, b, N, o);
+      row.teams = teams;
+      row.hardVsEasy = vs('hard', 'easy');
+      row.normalVsEasy = vs('normal', 'easy');
+      row.hardVsNormal = vs('hard', 'normal');
+      if (game.botLevels?.includes('expert')) row.expertVsHard = vs('expert', 'hard');
     }
     // 한 수 고르는 데 걸리는 시간 (서버는 한 프로세스라 오래 걸리면 다른 방도 멈춤)
     if (game.bot) {
@@ -80,7 +85,19 @@ for (const id of ids) {
       `어려움>쉬움 ${pct(row.hardVsEasy)} 보통>쉬움 ${pct(row.normalVsEasy)} 어려움>보통 ${pct(row.hardVsNormal)}`) +
     (row.expertVsHard !== undefined ? ` 아주>어려움 ${pct(row.expertVsHard)}` : '') +
     (row.maxChooseMs ? ` 최대 ${Object.entries(row.maxChooseMs).map(([k, v]) => `${k[0]}${v}`).join('/')}ms` : '') +
-    ` 반칙 ${row.illegal.easy}/${row.illegal.normal}/${row.illegal.hard} ${(row.ms / 1000).toFixed(1)}s${row.note ? ` · ${row.note}` : ''}`);
+    (row.teams ? ' (팀 대결)' : '') + ` 반칙 ${row.illegal.easy}/${row.illegal.normal}/${row.illegal.hard} ${(row.ms / 1000).toFixed(1)}s${row.note ? ` · ${row.note}` : ''}`);
 }
 function avg2(x: number) { return x.toFixed(1); }
 if (jsonOut) writeFileSync(jsonOut, JSON.stringify(rows, null, 2));
+
+function teamDuel(game: any, config: unknown, a: BotLevel, b: BotLevel, n: number) {
+  let wins = 0;
+  for (let i = 0; i < n; i++) {
+    const aTeam = i % 2;
+    const { totals } = playOut(game, config, [0, 1, 2, 3].map((s) => (s % 2 === aTeam ? a : b)), 1000 + i);
+    const mine = totals[aTeam];
+    const theirs = totals[1 - aTeam];
+    wins += mine > theirs ? 1 : mine === theirs ? 0.5 : 0;
+  }
+  return wins / n;
+}

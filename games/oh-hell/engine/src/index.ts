@@ -1,4 +1,4 @@
-import { RuleError, type EmoteDef, type GameModule, type MatchStatus } from '@bg/core';
+import { RuleError, pickByLevel, trickCardScores, type Bot, type BotLevel, type Scored, type EmoteDef, type GameModule, type MatchStatus } from '@bg/core';
 
 export const EXTRA_EMOTES: EmoteDef[] = [];
 
@@ -153,3 +153,88 @@ export const game: GameModule<Config, State, Move, View> = {
   continueMatch: (s, c, rng) => deal(c, s.hands.length, s.status === 'playing' ? s.dealer : next(s.dealer, s.hands.length), rng, s.results),
   roundsDone: (s) => s.results.length,
 };
+
+const smart = (level: BotLevel) => level === 'hard' || level === 'expert';
+/** 몇 트릭을 가져올지 단순 어림 (높은 으뜸패 · A·K) */
+function simpleEstimate(hand: Card[], trump: Suit) {
+  return hand.reduce((sum, c) => sum + (c.suit === trump ? rank(c) / 16 : rank(c) >= 13 ? 0.45 : 0.05), 0);
+}
+
+/** 한 판을 끝까지 둬 보고 자리마다 가져간 트릭 수 (모두 「부른 만큼 맞추기」 기본 수로) */
+function simulateRound(start: Card[][], bids: number[], lead: number, trump: Suit): number[] {
+  const n = start.length;
+  const hands = start.map((h) => [...h]);
+  const taken: number[] = Array(n).fill(0);
+  let turn = lead;
+  while (hands[turn].length) {
+    const trick: Play[] = [];
+    for (let k = 0; k < n; k++) {
+      const seat = (turn + k) % n;
+      const hand = hands[seat];
+      const same = hand.filter((c) => c.suit === trick[0]?.card.suit);
+      const scored = trickCardScores({
+        seat, players: n, hand, legal: same.length ? same : hand, trick, smart: false,
+        want: taken[seat] < bids[seat] ? 'win' : 'lose',
+        winnerOf: (plays) => trickWinner(plays, trump),
+        strength: (c) => strength(c, trump, trick[0]?.card.suit ?? c.suit),
+        isTrump: (c) => c.suit === trump,
+      });
+      const card = scored.reduce((x, y) => (y.score > x.score ? y : x)).card;
+      hands[seat] = hand.filter((c) => c !== card);
+      trick.push({ seat, card });
+    }
+    turn = trickWinner(trick, trump);
+    taken[turn]++;
+  }
+  return taken;
+}
+
+/**
+ * 어려움의 예측: 보이지 않는 카드를 여러 번 나눠 주고 판을 끝까지 둬 봐서,
+ * 부를 수 있는 수마다 「딱 맞출 때 점수 × 맞출 확률」이 가장 큰 것을 고른다.
+ */
+function simulatedBid(v: View, seat: number, rng: () => number, samples = 24): Scored<Move>[] {
+  const trump = v.indicator.suit;
+  const n = v.counts.length;
+  const known = new Set([...v.hand, v.indicator].map((c) => c.id));
+  const unseen = ([0, 1, 2, 3] as const).flatMap((suit) => Array.from({ length: 13 }, (_, i) => ({ id: `${suit}-${i + 1}`, suit, rank: i + 1 })))
+    .filter((c) => !known.has(c.id));
+  const lead = next(v.dealer, n);
+  const value = new Map<number, number>(v.legalBids.map((b) => [b, 0]));
+  for (let k = 0; k < samples; k++) {
+    const pool = [...unseen];
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const hands = Array.from({ length: n }, (_, s) => (s === seat ? v.hand : pool.splice(0, v.size)));
+    const bids = hands.map((h, s) => v.bids[s] ?? Math.round(simpleEstimate(h, trump)));
+    for (const b of v.legalBids) {
+      bids[seat] = b;
+      const taken = simulateRound(hands, bids, lead, trump);
+      if (taken[seat] === b) value.set(b, value.get(b)! + (10 + b) / samples);
+    }
+  }
+  return v.legalBids.map((b) => ({ move: { type: 'bid', bid: b }, score: value.get(b)! }));
+}
+
+/** 오 헬 봇: 부른 만큼 딱 맞추기 — 더 가져와야 하면 이기는 카드, 다 채웠으면 지는 카드. 어려움은 예측을 시뮬레이션으로 */
+export const bot: Bot<View, Move> = {
+  thinkMs: [500, 1200],
+  choose({ view: v, seat, level, rng }) {
+    if (v.phase === 'bid') {
+      if (smart(level)) return pickByLevel(simulatedBid(v, seat, rng), level, rng);
+      const est = Math.round(simpleEstimate(v.hand, v.indicator.suit) + (level === 'easy' ? rng() * 2 - 1 : 0));
+      return { type: 'bid', bid: v.legalBids.reduce((best, b) => Math.abs(b - est) < Math.abs(best - est) ? b : best) };
+    }
+    const trump = v.indicator.suit;
+    const lead = v.trick[0]?.card.suit;
+    const legal = v.hand.filter((c) => v.legal.includes(c.id));
+    const want = v.taken[seat] < (v.bids[seat] ?? 0) ? 'win' : 'lose';
+    const scored = trickCardScores({
+      seat, players: v.counts.length, hand: v.hand, legal, trick: v.trick, want, smart: false,
+      winnerOf: (plays) => trickWinner(plays, trump),
+      strength: (c) => strength(c, trump, lead ?? c.suit),
+      isTrump: (c) => c.suit === trump,
+    });
+    return pickByLevel(scored.map(({ card, score }) => ({ move: { type: 'play' as const, card: card.id }, score })), level, rng);
+  },
+};
+game.bot = bot;
