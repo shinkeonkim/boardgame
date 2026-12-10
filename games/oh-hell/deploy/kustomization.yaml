@@ -14,4 +14,4 @@ labels:
 images:
 - name: ghcr.io/shinkeonkim/boardgame-oh-hell
   newName: ghcr.io/shinkeonkim/boardgame-oh-hell
-  newTag: sha-b2b3b13
+  newTag: sha-56e88ec
