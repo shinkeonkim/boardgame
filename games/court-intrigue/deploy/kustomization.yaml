@@ -14,4 +14,4 @@ labels:
 images:
 - name: ghcr.io/shinkeonkim/boardgame-court-intrigue
   newName: ghcr.io/shinkeonkim/boardgame-court-intrigue
-  newTag: sha-8fa54d7
+  newTag: sha-56e88ec
