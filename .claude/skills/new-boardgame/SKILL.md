@@ -179,6 +179,15 @@ scripts/  local.mjs(운영과 같은 경로 게이트웨이) · bundle.mjs(이�
   - 무늬는 CSS 그라디언트나 `svgTile(w, h, '<svg 몸통>', 바탕색)`으로 만든다. 외부 이미지 파일은 쓰지 않는다.
   - SVG 몸통에는 `#`를 그대로 쓴다. 인코딩은 `svgTile`이 한다.
 
+### 공통 조각: 트릭 테이블 · 판 재질 (새로 만들지 말고 가져다 쓴다)
+- **트릭 카드 게임**(휘스트·스물아홉·오 헬!·세븐스): `@bg/web`의 `OppSeat`(상대 자리·뒷면 장수) · `TrickFelt`(초록 펠트, 위 알약 줄 `top`, 가운데 낸 카드) · `FanHand`(겹친 부채꼴 손패, 터치는 두 번 눌러 내기)를 `SeatRing`에 얹는다. 기준 화면은 하트.
+  - 부르기·고르기 같은 단계 패널은 펠트 **안**(`TrickFelt` children)에 둔다.
+  - QA 스크립트에서 손패 카드는 두 번 누르고, 겹친 카드는 왼쪽 끝(`{x:8,y:24}`)을 누른다.
+- **판 게임**: `<div className="table-fit">` 안에 판을 두고, 판에 `fit-square`(남은 너비·높이 중 작은 쪽 정사각형)를 준다. 정사각형이 아니면 `width: min(100cqw, calc((100cqh - 8px) * 비율))`.
+  - 재질은 `wood-board`(오목과 같은 나무) · `wood-board dark`(파낸 짙은 나무), 돌은 `stone black|white|red|blue`.
+  - 판 밖 설명은 `SideNote title="규칙"`으로 접는다. 규칙 문구는 엔진 코드와 맞춘다(쿠쿠 「왼쪽 사람」 → 실제는 다음 자리).
+  - 내 차례에만 나오는 버튼은 `visibility: hidden`으로 자리를 남긴다 (차례마다 판 크기가 들썩이지 않게).
+
 ## 5-2. 카드·칩 품질 · 가독성 · 효과음 · 원작 표시
 
 **놀이 도구 키트 (`packages/ui/src/pieces.tsx` + `styles/pieces.css`)**. 기준은 Expedition Lines·Crown March 카드다.
@@ -313,6 +322,7 @@ scripts/  local.mjs(운영과 같은 경로 게이트웨이) · bundle.mjs(이�
 | 공용·시장 카드가 방금 둔 사람 자리에서 날아옴 | 새로 나타나는 곳을 `data-flip-from`(더미)이나 `"none"`(제자리 뒤집기)으로 |
 | 새로 고침하면 지난 수의 효과·날리기가 다시 재생 | 키트가 처음 그린 화면의 CSS 효과는 끝냄(`useSettleOnMount`). 기록을 보고 도는 `useEffect`(flyClone 등)는 처음 값을 ref에 두고 바뀔 때만 |
 | 휴대폰 대기실이 화면보다 넓어져 페이지 전체가 축소됨 | grid 칸은 `minmax(0, 1fr)` + 자식 `min-width: 0` |
+| 새 게임이 readability·motion-audit에서 「문제 없음」인데 실제로는 시작도 못 함 | 스크립트의 인원 표(`BOTS`·`SEATS`)에 게임이 없으면 봇 2명으로 시작하려다 막혀 아무것도 안 잼 → 새 게임은 표에 인원부터 넣고, 로그에 「진행 실패」가 없는지 본다 |
 | 움직임 점검 | `node scripts/qa/motion-audit.mjs <id>`(움직임 순서) · `ui-guidelines.mjs`(코드 규칙) · `ui-runtime.mjs`(이름·초점·누르는 영역) — 새 게임은 셋 다 0건 |
 
 ## 11. 새 게임 체크리스트 (복사해서 쓰기)
