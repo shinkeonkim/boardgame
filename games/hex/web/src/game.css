@@ -76,3 +76,6 @@
 .hex-badge[data-color="1"] { background: var(--hex-blue); }
 /* 목표 가장자리는 굵은 색 테두리로 (주황 위아래, 파랑 좌우) */
 .hex-cell.hex-v > span, .hex-cell.hex-h > span { inset: max(4px, 0.7cqmin); }
+
+/* 표지 (/?cover) */
+.hex-cover .hex-frame { width: 370px; --pad: 12px; }

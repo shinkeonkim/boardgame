@@ -39,3 +39,11 @@
     color: #7aa8ef;
   }
 }
+
+/* 표지 (/?cover) */
+.wh-cover { position: relative; scale: .85; display: grid; place-items: center; }
+.wh-cover-trick { position: absolute; left: 10px; bottom: -70px; display: flex; gap: 0; }
+.wh-cover-trick .pc { --w: 62px; margin-left: -26px; rotate: calc(var(--r, 0) * 1deg); box-shadow: 0 8px 18px rgb(0 0 0 / .45); }
+.wh-cover-trick .pc:nth-child(1) { --r: -12; }
+.wh-cover-trick .pc:nth-child(2) { --r: 4; }
+.wh-cover-trick .pc:nth-child(3) { --r: 16; }

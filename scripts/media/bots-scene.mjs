@@ -35,6 +35,16 @@ const GAMES = {
   'silent-count': { bots: 3, secs: 18, cover: 10 },
   'domain-tiles': { bots: 3, secs: 20, cover: 16 },
   'go-stop': { bots: 2, secs: 20, cover: 14 },
+  whist: { bots: 4, secs: 18, cover: 12 },
+  'twenty-nine': { bots: 4, secs: 26, cover: 23 },
+  'oh-hell': { bots: 4, secs: 18, cover: 12 },
+  sevens: { bots: 4, secs: 18, cover: 12 },
+  cuckoo: { bots: 6, secs: 18, cover: 8 },
+  kalah: { bots: 2, secs: 16, cover: 10 },
+  'nine-mens-morris': { bots: 2, secs: 18, cover: 14 },
+  hex: { bots: 2, secs: 16, cover: 11 },
+  'dot-boxes': { bots: 2, secs: 18, cover: 14 },
+  'archive-clues': { bots: 10, secs: 20, cover: 14 },
   // 봇이 없는 게임: 방장이 그리고, 손님(guests)이 초대 링크로 들어와 맞힌다 (play: 녹화하는 동안 두는 수)
   'sketch-quiz': { bots: 0, guests: 2, secs: 20, cover: 13, play: drawHouse },
 };

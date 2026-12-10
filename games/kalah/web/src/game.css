@@ -104,3 +104,6 @@ button.kl-pit:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 }
 .kl-demo { display: flex; justify-content: center; gap: .35rem; }
 .kl-demo span { width: 3rem; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+
+/* 표지 (/?cover) */
+.kl-cover .kl-board { width: 370px; }

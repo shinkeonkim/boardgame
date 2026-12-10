@@ -59,3 +59,7 @@
 .db-scores span[data-turn="true"] { border-color: var(--seat); box-shadow: 0 0 0 2px color-mix(in srgb, var(--seat) 35%, transparent); }
 .db-scores b { display: grid; place-items: center; width: 22px; aspect-ratio: 1; border-radius: 50%; background: var(--seat); color: #fff; font-size: .8rem; }
 .db-demo { font-size: clamp(4rem, 15vw, 9rem); color: var(--accent); text-align: center; }
+
+/* 표지 (/?cover) */
+.db-cover .db-paper { width: 290px; aspect-ratio: 1; rotate: -3deg; }
+.db-cover .db-box b { font-size: 22px; }

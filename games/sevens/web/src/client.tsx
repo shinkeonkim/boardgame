@@ -4,6 +4,7 @@ import { configFields, PlayingCard } from '@bg/ui';
 import type { GameClient } from '@bg/web';
 import { meta } from '../../meta';
 import { Game } from './Game';
+import { Cover } from './cover';
 import { guide } from './guide';
 
 export const client: GameClient<View, Config> = {
@@ -12,7 +13,7 @@ export const client: GameClient<View, Config> = {
   lead: <>네 무늬의 7을 놓고 숫자를 이어요. <b>손패를 먼저 비우면</b> 이겨요.</>,
   chips: ['3~4명', '52장', '7부터 잇기'],
   Demo: () => <div className="sv-cards" aria-hidden>{[6, 7, 8].map((rank) => <PlayingCard key={rank} card={{ id: String(rank), suit: 1, rank }} />)}</div>,
-  emotes: BASE_EMOTES, guide, Game,
+  emotes: BASE_EMOTES, guide, Game, Cover,
   ConfigPanel({ config, isHost, set }) {
     const f = configFields({ config, isHost, set, limits: LIMITS });
     return <>

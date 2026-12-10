@@ -8,7 +8,7 @@ const stars = new Set([20, 24, 40, 56, 60]);
 const arrows: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1],
 };
-function Board({ state, placing, marking, onPoint }: { state: View; placing: boolean; marking: boolean; onPoint: (point: number) => void }) {
+export function Board({ state, placing, marking, onPoint }: { state: View; placing: boolean; marking: boolean; onPoint: (point: number) => void }) {
   const [cursor, setCursor] = useState(40);
   const refs = useRef(new Map<number, HTMLButtonElement>());
   const legal = new Set(state.legal);

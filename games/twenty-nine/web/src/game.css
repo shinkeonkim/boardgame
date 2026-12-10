@@ -47,3 +47,8 @@
     color: #7aa8ef;
   }
 }
+
+/* 표지 (/?cover) */
+.tn-cover { position: relative; scale: .9; display: grid; place-items: center; }
+.tn-cover-trump { position: absolute; left: -40px; top: -40px; rotate: 14deg; }
+.tn-cover-trump .pc { --w: 64px; box-shadow: 0 8px 18px rgb(0 0 0 / .45); }

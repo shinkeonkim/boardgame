@@ -150,3 +150,10 @@ button.ac-box:hover { transform: translateY(-2px); }
   .ac-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ac-dossier { grid-template-columns: 1fr; }
 }
+
+/* 표지 (/?cover) */
+.ac-cover { position: relative; }
+.ac-cover .ac-shelf { width: 370px; translate: 0 40px; }
+.ac-cover .ac-box { padding-bottom: 14px; }
+.ac-cover-note { position: absolute; right: -10px; top: -96px; width: 160px; rotate: 6deg; color: #2b2219; }
+.ac-cover-note li { box-shadow: 0 10px 20px rgb(0 0 0 / .45); }

@@ -62,3 +62,6 @@
 .mm-board[data-stage="capture"] .mm-point[data-target="true"] > span { outline: 3px solid #d0331d; outline-offset: 3px; animation: mm-pulse 1s ease-in-out infinite alternate; }
 @keyframes mm-pulse { to { outline-offset: 6px; } }
 .mm-demo i { width: 2.5rem; }
+
+/* 표지 (/?cover) */
+.mm-cover .mm-board { width: 250px; translate: 70px 0; }

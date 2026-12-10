@@ -8,7 +8,7 @@ const keys: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1],
 };
 
-function Board({ state: g, enabled, onPlace }: { state: State; enabled: boolean; onPlace: (i: number) => void }) {
+export function Board({ state: g, enabled, onPlace }: { state: State; enabled: boolean; onPlace: (i: number) => void }) {
   const [cursor, setCursor] = useState(0);
   const buttons = useRef(new Map<number, HTMLButtonElement>());
   const size = g.config.size;

@@ -38,6 +38,19 @@
   height: 96px;
   filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
 }
+/* 글자 로고(♠ · 7 · ⬡ 등)는 SVG 로고와 같은 크기의 타일로 */
+.cover-logo > span:not(:has(svg)) {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--cover-accent) 75%, #fff), var(--cover-accent));
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45), inset 0 0 0 2px rgba(255, 255, 255, 0.25);
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1;
+}
 .cover-title h1 {
   margin: 0;
   font-size: 64px;

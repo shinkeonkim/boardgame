@@ -4,6 +4,7 @@ import { configFields, PlayingCard } from '@bg/ui';
 import type { GameClient } from '@bg/web';
 import { meta } from '../../meta';
 import { Game } from './Game';
+import { Cover } from './cover';
 import { guide } from './guide';
 
 export const client: GameClient<View, Config> = {
@@ -12,7 +13,7 @@ export const client: GameClient<View, Config> = {
   lead: <>맞은편과 한 팀이에요. 처음 받은 카드로 입찰하고 <b>으뜸패를 골라 점수를 모아요.</b></>,
   chips: ['4명', '2대2', '입찰 · 으뜸패'],
   Demo: () => <div className="tn-demo" aria-hidden>{[11, 9, 1].map((rank) => <PlayingCard key={rank} card={{ id: String(rank), suit: 2, rank }} />)}</div>,
-  emotes: BASE_EMOTES, guide, Game,
+  emotes: BASE_EMOTES, guide, Game, Cover,
   seatLabel: (seat) => `${teamOf(seat) === 0 ? '가' : '나'} 팀`,
   teamsEnabled: () => true,
   ConfigPanel({ config, isHost, set }) {

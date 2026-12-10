@@ -10,7 +10,7 @@ function beadAt(i: number, wide: boolean): [number, number] {
   const r = Math.min(36, ring * 20);
   return [50 + Math.cos(angle) * r * (wide ? 0.55 : 1), 50 + Math.sin(angle) * r * (wide ? 1.15 : 1)];
 }
-function Seeds({ count, wide = false }: { count: number; wide?: boolean }) {
+export function Seeds({ count, wide = false }: { count: number; wide?: boolean }) {
   const shown = Math.min(count, wide ? 40 : 18);
   return <span className="kl-seeds" aria-hidden>
     {Array.from({ length: shown }, (_, i) => {

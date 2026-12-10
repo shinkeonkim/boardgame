@@ -8,7 +8,7 @@ const arrows: Record<string, [number, number]> = {
 };
 const stages = { place: '돌 배치', slide: '돌 이동', capture: '상대 돌 포획', done: '경기 종료' } as const;
 
-function Board({ g, legal, submit }: { g: View; legal: Move[]; submit: (move: Move) => void }) {
+export function Board({ g, legal, submit }: { g: View; legal: Move[]; submit: (move: Move) => void }) {
   const [cursor, setCursor] = useState(0);
   const [selection, setSelection] = useState<{ revision: number; point: number } | null>(null);
   const active = selection?.revision === g.revision ? selection.point : null;

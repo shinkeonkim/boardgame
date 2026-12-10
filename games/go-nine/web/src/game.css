@@ -71,3 +71,6 @@
 .go-territory, .go-star { width: 26%; aspect-ratio: 1; background: #1d1611; border-radius: 2px; }
 .go-territory[data-stone="2"] { background: #fffaf2; box-shadow: 0 0 0 1px #5a3a12; }
 .go-star { width: 13%; border-radius: 50%; background: #5a3a12; }
+
+/* 표지 (/?cover) */
+.go-cover .go-board { width: 300px; }

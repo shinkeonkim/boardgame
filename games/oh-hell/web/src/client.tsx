@@ -4,6 +4,7 @@ import { configFields, PlayingCard } from '@bg/ui';
 import type { GameClient } from '@bg/web';
 import { meta } from '../../meta';
 import { Game } from './Game';
+import { Cover } from './cover';
 import { guide } from './guide';
 
 export const client: GameClient<View, Config> = {
@@ -12,7 +13,7 @@ export const client: GameClient<View, Config> = {
   lead: <>먼저 묶음 수를 예측해요. <b>예측한 수만큼 가져오면</b> 점수를 받아요.</>,
   chips: ['3~4명', '개인전', '묶음 수 예측'],
   Demo: () => <div className="oh-cards" aria-hidden>{[13, 1, 12].map((rank) => <PlayingCard key={rank} card={{ id: String(rank), suit: 2, rank }} />)}</div>,
-  emotes: BASE_EMOTES, guide, Game,
+  emotes: BASE_EMOTES, guide, Game, Cover,
   ConfigPanel({ config, isHost, set }) {
     const f = configFields({ config, isHost, set, limits: LIMITS });
     return <>
