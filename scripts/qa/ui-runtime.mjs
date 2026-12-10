@@ -11,6 +11,8 @@ import { findChromium } from '../media/lib.mjs';
 
 const ORIGIN = process.env.QA_ORIGIN ?? `http://localhost:${process.env.MEDIA_PORT ?? 8099}`;
 const SEATS = {
+  'nine-mens-morris': 2,
+
   'archive-clues': 10, cuckoo: 10, 'oh-hell': 4, sevens: 4, whist: 4,
 
   'bluff-dice': 3, 'cipher-ops': 4, 'corner-claim': 4, 'court-intrigue': 3, 'crown-march': 2, 'domain-tiles': 3, 'expedition-lines': 2,
