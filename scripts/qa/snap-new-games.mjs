@@ -20,7 +20,20 @@ for (const id of ids) {
     await page.fill('input[placeholder="예: 민지"]', '나');
     await page.click('button:has-text("방 만들기")');
     await page.waitForSelector('text=방 코드');
-    for (let i = 0; i < BOTS[id]; i++) { await page.click('button.bot-btn >> nth=0'); await sleep(120); }
+    // 봇이 없는 게임은 두 번째 브라우저를 손님으로 들인다
+    if (await page.locator('button.bot-btn').count()) {
+      for (let i = 0; i < BOTS[id]; i++) { await page.click('button.bot-btn >> nth=0'); await sleep(120); }
+    } else {
+      await page.waitForURL(/\/r\/[A-Z0-9]+/);
+      for (let i = 0; i < BOTS[id]; i++) {
+        const gp = await (await browser.newContext({ viewport: { width: 900, height: 800 } })).newPage(); // 같은 컨텍스트면 저장된 토큰으로 같은 사람이 됨
+        await gp.goto(page.url());
+        await gp.waitForSelector('text=초대받았어요');
+        await gp.fill('input >> nth=0', `손님${i + 1}`);
+        await gp.click('button:text-is("들어가기")');
+        await sleep(300);
+      }
+    }
     await page.waitForSelector('button:has-text("게임 시작하기"):not([disabled])', { timeout: 15_000 });
     await page.click('button:has-text("게임 시작하기")');
     await page.waitForSelector('.table-game', { timeout: 10_000 });
