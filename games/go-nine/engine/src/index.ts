@@ -145,14 +145,15 @@ export const game: GameModule<Config, State, Move, View> = {
     return { board, turn: 0, passes: 0, phase: 'play', history: [keyOf(board)], last: null,
       captures: [0, 0], dead: [], confirmed: [false, false], revision: 0, score: null };
   },
-  actors: (s) => s.phase === 'score' ? [0, 1] : [s.turn],
+  // 계가 중에는 아직 확인하지 않은 사람만 둘 차례다. 대신 진행·봇·시간 초과가 확인으로 끝나게 한다.
+  actors: (s) => s.phase === 'score' ? ([0, 1] as const).filter((seat) => !s.confirmed[seat]) : [s.turn],
   isMove(m): m is Move {
     if (!m || typeof m !== 'object' || !('type' in m) || !('revision' in m) || !Number.isInteger(m.revision)) return false;
     return m.type === 'place' || m.type === 'mark' ? 'point' in m && isPoint(m.point) :
       m.type === 'pass' || m.type === 'confirm' || m.type === 'resume';
   },
   applyMove,
-  autoMove: (s) => ({ type: s.phase === 'score' ? 'resume' : 'pass', revision: s.revision }),
+  autoMove: (s) => ({ type: s.phase === 'score' ? 'confirm' : 'pass', revision: s.revision }),
   viewFor(s, seat) {
     const { history, ...visible } = s;
     const legal = s.phase === 'play' && seat === s.turn ? s.board.flatMap((_, point) => {

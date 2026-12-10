@@ -60,3 +60,26 @@ test('area scoring counts the corner, neutral region and komi; dead groups reset
   expect(game.status(s)).toBe('match-over');
   expect(game.totals(s)).toEqual([3, 9.5]);
 });
+
+test('stand-in moves finish the count instead of resuming play', () => {
+  const s = fresh();
+  for (const point of [1, 80, 9, 79]) put(s, point);
+  act(s, 0, 'pass');
+  act(s, 1, 'pass');
+  expect(game.actors!(s)).toEqual([0, 1]);
+  game.applyMove(s, 0, { type: 'mark', point: 80, revision: s.revision });
+  act(s, 1, 'confirm');
+  expect(game.actors!(s)).toEqual([0]);
+  // 접속이 끊긴 흑을 대신 진행: 계가를 확인하고 끝난다 (계속 두기로 되돌리지 않는다)
+  game.applyMove(s, 0, game.autoMove(s, 0));
+  expect(game.status(s)).toBe('match-over');
+  expect(game.totals(s)).toEqual([81, 7.5]);
+});
+
+test('two default bots reach the end of the match', () => {
+  const s = fresh();
+  for (let guard = 0; guard < 10 && game.status(s) === 'playing'; guard++) {
+    for (const seat of game.actors!(s)) game.applyMove(s, seat, game.autoMove(s, seat));
+  }
+  expect(game.status(s)).toBe('match-over');
+});
