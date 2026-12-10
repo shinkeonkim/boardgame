@@ -880,7 +880,7 @@
 /* ── 판 재질 (보드게임 공통): 나무 판 · 윤기 나는 돌 ──
    .table-fit 안에서 .fit-square 가 남은 공간에 꼭 맞는 정사각형이 된다 (오목과 같은 나무 결) */
 .fit-square {
-  width: min(100cqw, 100cqh, 820px);
+  width: min(100cqw, calc(100cqh - 8px), 820px);
   aspect-ratio: 1;
 }
 @media (max-width: 759px), (max-aspect-ratio: 1/1) {
