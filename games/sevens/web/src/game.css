@@ -1,39 +1,65 @@
+/* 세븐스: 펠트 위에 무늬별로 실제 카드를 7부터 양쪽으로 늘어놓는다 */
+.sv-felt {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
 .sv-board {
+  grid-row: 1;
+  align-self: stretch;
+  justify-self: stretch;
+  container-type: size;
   display: grid;
-  gap: .3rem;
-  width: min(100%, 700px);
-  margin-inline: auto;
+  align-content: center;
+  gap: 6px;
+  min-height: 160px;
+  /* 13장 × 4줄이 판에 꼭 맞는 카드 너비 (카드는 5:7) */
+  --cw: min(calc((100cqw - 34px - 13 * 4px) / 13), calc((100cqh - 3 * 6px) / 4 / 1.4), 64px);
 }
 .sv-track {
   display: grid;
-  grid-template-columns: minmax(16px, .8fr) repeat(13, minmax(0, 1fr));
-  gap: 2px;
-  align-items: stretch;
-  text-align: center;
+  grid-template-columns: 30px repeat(13, var(--cw));
+  justify-content: center;
+  gap: 4px;
+  align-items: center;
+}
+.sv-suit {
+  place-self: center;
+  font-size: calc(var(--cw) * 0.5 + 6px);
+  color: #f4ecdf;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+}
+.sv-red .sv-suit {
+  color: #ffb3a8;
 }
 .sv-cell {
-  padding-block: .35rem;
-  border-radius: .25rem;
-  background: var(--bg);
-  color: var(--muted);
-  font-size: clamp(.625rem, 2.8vw, .875rem);
+  width: var(--cw);
+  aspect-ratio: 5 / 7;
+  border-radius: calc(var(--cw) * 0.1);
+  display: grid;
+  place-items: center;
 }
-.sv-cell.seed { border: 1px dashed var(--muted); }
-.sv-cell.filled {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  color: var(--ink);
+.sv-cell:not(.filled) {
+  border: 1.5px dashed rgb(255 255 255 / 0.28);
+  color: rgb(255 255 255 / 0.62);
+  font-size: max(10px, calc(var(--cw) * 0.32));
+  font-style: normal;
   font-weight: 700;
 }
-.sv-red .sv-cell.filled, .sv-red .sv-suit { color: var(--danger); }
-.sv-cell.latest { box-shadow: inset 0 0 0 2px var(--accent); }
-.sv-suit { place-self: center; }
-.sv-cards, .sv-counts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: .45rem;
+.sv-cell:not(.filled) i {
+  font-style: normal;
 }
-.sv-counts { font-size: .875rem; overflow-wrap: anywhere; }
-.sv-hand { text-align: center; }
-.sv-hand .pc { --w: clamp(40px, 10vw, 58px); }
+.sv-cell.seed:not(.filled) {
+  border: 2px solid rgb(242 193 78 / 0.75);
+  color: #f2c14e;
+}
+.sv-cell .pc {
+  --w: var(--cw);
+}
+.sv-cell.latest .pc {
+  outline: 3px solid #f2c14e;
+  outline-offset: 1px;
+  box-shadow: 0 0 14px rgb(242 193 78 / 0.6);
+}
+.sv-pass {
+  grid-row: 2;
+  justify-content: center;
+}
