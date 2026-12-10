@@ -53,7 +53,7 @@ try {
         const seat = Number(await row.getAttribute('data-seat'));
         assert.ok(active.includes(seat) && !visited.has(seat));
         visited.add(seat);
-        const name = await row.locator('b').innerText();
+        const name = await row.locator(':scope > b').innerText();
         const page = players.get(name);
         if (round === 1 && i === 1) {
           const old = await page.locator('[data-own]').getAttribute('data-own');
