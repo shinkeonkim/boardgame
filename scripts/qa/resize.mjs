@@ -8,6 +8,9 @@ import { findChromium } from '../media/lib.mjs';
 const origin = process.env.QA_ORIGIN ?? 'http://localhost:8099';
 const shots = process.env.QA_SHOTS;
 const seats = {
+  'go-nine': 2,
+  kalah: 2,
+  'nine-mens-morris': 2,
   'cuckoo': 10,
   'archive-clues': 10,
   'oh-hell': 4,
@@ -81,7 +84,7 @@ async function run(browser, id, scenario) {
     await page.getByRole('button', { name: '방 만들기' }).click();
     await page.getByText('방 코드', { exact: false }).first().waitFor();
 
-    if (id === 'sketch-quiz') {
+    if (id === 'sketch-quiz' || id === 'go-nine') {
       await page.waitForURL(/\/r\/[A-Z0-9]+/);
       guest = await browser.newPage();
       await guest.goto(page.url(), { waitUntil: 'domcontentloaded' });

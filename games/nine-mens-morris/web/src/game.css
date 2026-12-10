@@ -1,0 +1,54 @@
+.mm-status, .mm-demo { display: flex; justify-content: center; flex-wrap: wrap; gap: .35rem .8rem; }
+.mm-status { font-size: .875rem; overflow-wrap: anywhere; }
+.mm-board {
+  position: relative;
+  width: min(100%, 33rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border-radius: .7rem;
+  isolation: isolate;
+  background: #dfc7a1;
+  color: #604731;
+}
+.mm-ring, .mm-axis { position: absolute; pointer-events: none; }
+.mm-ring { border: 1px solid currentColor; inset: 7%; }
+.mm-ring:nth-child(2) { inset: 21.333%; }
+.mm-ring:nth-child(3) { inset: 35.667%; }
+.mm-axis.north, .mm-axis.south { left: 50%; width: 1px; height: 28.667%; background: currentColor; }
+.mm-axis.east, .mm-axis.west { top: 50%; height: 1px; width: 28.667%; background: currentColor; }
+.mm-axis.north { top: 7%; }
+.mm-axis.south { bottom: 7%; }
+.mm-axis.east { right: 7%; }
+.mm-axis.west { left: 7%; }
+.mm-point {
+  position: absolute;
+  translate: -50% -50%;
+  width: 13%;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+}
+.mm-point[aria-disabled="false"] { cursor: pointer; }
+.mm-point:focus-visible { outline: 2px solid #194679; outline-offset: -1px; z-index: 1; }
+.mm-point > span { width: 26%; aspect-ratio: 1; border-radius: 50%; background: #72543a; }
+.mm-point[data-target="true"][data-stone="0"] > span { background: #f5edda; box-shadow: 0 0 0 1px #27594b; }
+.mm-point[data-stone="1"] > span, .mm-point[data-stone="2"] > span, .mm-demo i {
+  width: 78%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #2f6155;
+  border: 1px solid #493a2c;
+  box-shadow: 0 2px 2px #60473159;
+}
+.mm-point[data-stone="2"] > span { background: #fff2d5; }
+.mm-point[data-last="true"] > span { box-shadow: inset 0 0 0 2px #c58f41; }
+.mm-point[aria-pressed="true"] > span { outline: 2px solid #9d391d; outline-offset: 2px; }
+.mm-board[data-stage="capture"] .mm-point[data-target="true"] > span { outline: 2px solid #9d391d; outline-offset: 2px; }
+.mm-demo i { width: 2.5rem; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .mm-board { width: min(100%, max(230px, calc(100dvh - 8rem))); }
+}
