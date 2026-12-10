@@ -1,4 +1,4 @@
-import { RuleError, type EmoteDef, type GameModule, type MatchStatus } from '@bg/core';
+import { RuleError, searchBot, type EmoteDef, type GameModule, type MatchStatus } from '@bg/core';
 
 export const EXTRA_EMOTES: EmoteDef[] = [];
 export const LIMITS = { rounds: [1, 5], turnTimerSec: [0, 120] } as const;
@@ -106,3 +106,48 @@ export const game: GameModule<Config, State, Move, State> = {
   startNextRound: (s) => Object.assign(s, board(s.config, 1 - s.starter, s.scores)),
   continueMatch: (s, c) => board(c, s.status === 'playing' ? s.starter : 1 - s.starter, [...s.scores]),
 };
+
+const copy = (s: State): State => ({ ...s, edges: [...s.edges], boxes: [...s.boxes], scores: s.scores.map((r) => [...r]) });
+/** 상자마다 아직 안 그은 변 수 */
+const openSides = (s: State) => s.boxes.map((owner, i) => owner === -1 ? boxEdges(s.config.size, i).filter((e) => s.edges[e] === -1).length : -1);
+
+/** seat 입장: 이번 판 상자 차이 + 지금 차례가 바로 가져갈 수 있는 상자(세 변 그은 상자) */
+function evaluate(s: State, seat: number) {
+  const mine = s.boxes.filter((o) => o === seat).length;
+  const theirs = s.boxes.filter((o) => o === 1 - seat).length;
+  if (s.status !== 'playing') return Math.sign(mine - theirs) * 10000 + (mine - theirs);
+  const ready = openSides(s).filter((n) => n === 1).length;
+  return (mine - theirs) * 10 + (s.turn === seat ? ready : -ready) * 8;
+}
+
+/**
+ * 봇: 알파베타 (상자를 닫으면 같은 사람이 이어서 두는 것도 그대로).
+ * 둘 수 있는 선이 많은 초반엔 얕게, 선이 줄면 같은 노드 한도로 더 깊이 읽는다.
+ * 쉬움 1수 · 보통 2수 · 어려움 4수 · 아주 어려움 8수
+ */
+export const bot = searchBot<State, State, Move>({
+  state: (v) => copy(v),
+  moves: (s) => s.edges.flatMap((o, edge) => o === -1 ? [{ edge }] : []),
+  play: (s, m) => { const n = copy(s); game.applyMove(n, n.turn, m); return n; },
+  turn: (s) => s.turn,
+  done: (s) => s.status !== 'playing',
+  evaluate,
+  // 상자를 닫는 선 → 세 번째 변을 주지 않는 선 → 나머지
+  order: (s, ms) => {
+    const open = openSides(s);
+    const rank = (edge: number) => {
+      let r = 0;
+      for (let b = 0; b < open.length; b++) {
+        if (open[b] < 0 || !boxEdges(s.config.size, b).includes(edge)) continue;
+        if (open[b] === 1) r += 10;
+        else if (open[b] === 2) r -= 5;
+      }
+      return r;
+    };
+    return [...ms].sort((a, b) => rank(b.edge) - rank(a.edge));
+  },
+  depth: { easy: 1, normal: 2, hard: 4, expert: 8 },
+  budget: { hard: 25000, expert: 45000 },
+});
+game.bot = bot;
+game.botLevels = ['easy', 'normal', 'hard', 'expert'];

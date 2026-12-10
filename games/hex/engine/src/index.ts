@@ -1,4 +1,4 @@
-import { RuleError, type EmoteDef, type GameModule, type MatchStatus } from '@bg/core';
+import { RuleError, searchBot, type EmoteDef, type GameModule, type MatchStatus } from '@bg/core';
 
 export const EXTRA_EMOTES: EmoteDef[] = [];
 export const LIMITS = { rounds: [1, 5], turnTimerSec: [0, 120] } as const;
@@ -130,3 +130,91 @@ export const game: GameModule<Config, State, Move, State> = {
   startNextRound: (s) => Object.assign(s, board(s.config, other(s.starter), s.winners)),
   continueMatch: (s, c) => board(c, s.status === 'playing' ? s.starter : other(s.starter), [...s.winners]),
 };
+
+/** color가 자기 두 가장자리를 잇는 데 더 놓아야 할 돌 수 (내 돌 0 · 빈칸 1 · 상대 돌은 못 지나감) — 0-1 BFS */
+export function connectDistance(cells: readonly number[], size: number, color: Color): number {
+  const dist = Array<number>(cells.length).fill(Infinity);
+  const deque: number[] = [];
+  const cost = (c: number) => (cells[c] === color ? 0 : cells[c] === -1 ? 1 : Infinity);
+  for (let i = 0; i < size; i++) {
+    const c = color === 0 ? i : i * size;
+    const w = cost(c);
+    if (w < dist[c]) { dist[c] = w; if (w === 0) deque.unshift(c); else deque.push(c); }
+  }
+  let best = Infinity;
+  while (deque.length) {
+    const c = deque.shift()!;
+    const x = c % size;
+    const y = Math.floor(c / size);
+    if ((color === 0 ? y : x) === size - 1) best = Math.min(best, dist[c]);
+    for (const [dx, dy] of directions) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= size || ny >= size) continue;
+      const n = ny * size + nx;
+      const w = cost(n);
+      if (w === Infinity || dist[c] + w >= dist[n]) continue;
+      dist[n] = dist[c] + w;
+      if (w === 0) deque.unshift(n); else deque.push(n);
+    }
+  }
+  return best;
+}
+
+const copyState = (s: State): State => ({ ...s, cells: [...s.cells], winners: [...s.winners], path: [] });
+
+function evaluateHex(s: State, seat: number) {
+  if (s.status !== 'playing') return s.winners.at(-1) === seat ? 10000 : -10000;
+  const size = s.config.size;
+  const me = colorOf(s, seat);
+  const mine = connectDistance(s.cells, size, me);
+  const theirs = connectDistance(s.cells, size, (1 - me) as Color);
+  // 내가 둘 차례면 한 수 앞선 셈
+  return (theirs - mine) * 10 + (s.turn === seat ? 4 : -4);
+}
+
+/** 둘 만한 칸: 놓인 돌 둘레 2칸 안 (판이 비었으면 가운데 쪽). 가지 수를 줄여 더 깊이 읽는다 */
+function candidates(s: State): number[] {
+  const size = s.config.size;
+  const empty = s.cells.flatMap((v, i) => (v === -1 ? [i] : []));
+  const stones = s.cells.flatMap((v, i) => (v !== -1 ? [i] : []));
+  if (!stones.length) {
+    const mid = (size - 1) / 2;
+    return empty.filter((c) => Math.abs((c % size) - mid) + Math.abs(Math.floor(c / size) - mid) <= 2);
+  }
+  const near = new Set<number>();
+  for (const c of stones) {
+    const x = c % size;
+    const y = Math.floor(c / size);
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+      if (Math.abs(dx + dy) > 2) continue; // 육각 거리 2 안
+      const nx = x + dx;
+      const ny = y + dy;
+      if (nx >= 0 && ny >= 0 && nx < size && ny < size && s.cells[ny * size + nx] === -1) near.add(ny * size + nx);
+    }
+  }
+  return [...near];
+}
+
+/** 봇: 잇는 거리(내 것 − 상대 것) 차이로 판을 보고 알파베타. 쉬움 1수 · 보통 2수 · 어려움 3수 · 아주 어려움 4수 */
+export const bot = searchBot<State, State, Move>({
+  state: (v) => copyState(v),
+  moves: (s) => [
+    ...(canSwap(s) ? [{ type: 'swap' as const }] : []),
+    ...candidates(s).map((cell) => ({ type: 'place' as const, cell })),
+  ],
+  play: (s, m) => { const n = copyState(s); game.applyMove(n, n.turn, m); return n; },
+  turn: (s) => s.turn,
+  done: (s) => s.status !== 'playing',
+  evaluate: evaluateHex,
+  // 한 수만 놓아 본 점수로 정렬해 앞의 12개만 (가지치기)
+  order: (s, ms) => ms
+    .map((m) => { const n = copyState(s); game.applyMove(n, n.turn, m); return { m, v: evaluateHex(n, s.turn) }; })
+    .sort((a, b) => b.v - a.v)
+    .slice(0, 12)
+    .map((x) => x.m),
+  depth: { easy: 1, normal: 2, hard: 3, expert: 4 },
+  budget: { normal: 4000, hard: 12000, expert: 30000 },
+});
+game.bot = bot;
+game.botLevels = ['easy', 'normal', 'hard', 'expert'];
