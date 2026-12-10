@@ -45,7 +45,8 @@ try {
     const hand = page.locator('.wh-hand');
     const size = await hand.locator('.pc').count();
     const card = hand.locator('button.playable').first();
-    if (page === host) await card.tap();
+    // 터치: 첫 번째 탭은 카드를 들어 올리고, 두 번째 탭에 낸다 (FanHand)
+    if (page === host) { const edge = { position: { x: 8, y: 24 } }; await card.tap(edge); await card.tap(edge); }
     else await card.click();
     await page.waitForFunction((count) => document.querySelectorAll('.wh-hand .pc').length === count, size - 1);
     if (i === 9 && process.env.QA_SHOTS) await host.screenshot({ path: `${process.env.QA_SHOTS}/whist-live.png` });

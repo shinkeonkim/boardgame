@@ -24,6 +24,7 @@ export * from './stats';
 export { useReplay } from './replay';
 export { useStagedView, stageTrickEnd } from './staged';
 export { SeatRing, ringPositions } from './seat-ring';
+export { OppSeat, TrickFelt, FanHand } from './trick-table';
 export type { SeatPos } from './seat-ring';
 export type { Step } from './staged';
 export { useArrival, Arrive } from './arrive';

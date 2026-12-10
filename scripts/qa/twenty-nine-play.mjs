@@ -51,7 +51,7 @@ try {
   assert.equal(await spectator.locator('.tn-hand').count(), 0);
   await host.setViewportSize({ width: 844, height: 390 });
   console.log('Trump visible only to the bidder.');
-  const input = '.tn-hand button.tn-legal, button:has-text("으뜸패 공개하기")';
+  const input = '.tn-hand button.playable, button:has-text("으뜸패 공개하기")';
   let revealed = false;
   for (let i = 0; i < 32; i++) {
     let page = await active(input);
@@ -62,12 +62,13 @@ try {
       revealed = true;
       await host.locator('.tn-hand .pc-idx').first().waitFor({ state: 'visible' });
       if (process.env.QA_SHOTS) await host.screenshot({ path: `${process.env.QA_SHOTS}/trump.png` });
-      page = await active('.tn-hand button.tn-legal');
+      page = await active('.tn-hand button.playable');
     }
     const hand = page.locator('.tn-hand');
     const count = await hand.locator('.pc').count();
-    const card = hand.locator('button.tn-legal').first();
-    if (page === host) await card.tap();
+    const card = hand.locator('button.playable').first();
+    // 터치: 첫 번째 탭은 카드를 들어 올리고, 두 번째 탭에 낸다 (FanHand)
+    if (page === host) { const edge = { position: { x: 8, y: 24 } }; await card.tap(edge); await card.tap(edge); }
     else await card.click();
     await page.waitForFunction((n) => document.querySelectorAll('.tn-hand .pc').length === n, count - 1);
   }

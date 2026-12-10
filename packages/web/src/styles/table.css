@@ -715,3 +715,164 @@
     font-size: 0.85em;
   }
 }
+
+/* ── 트릭 테이블 (trick-table.tsx): 하트에서 다듬은 카드 게임 화면 ── */
+.tt-opp {
+  min-width: 140px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  border-top: 4px solid var(--seat);
+  background: var(--panel);
+  display: grid;
+  gap: 4px;
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+.tt-opp.acting {
+  border-color: var(--accent);
+  border-top-color: var(--seat);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.tt-opp-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.85rem;
+}
+.tt-opp-cards {
+  display: flex;
+  height: 34px;
+  align-items: center;
+  overflow: hidden;
+}
+.tt-opp-cards > * {
+  width: 24px;
+  flex: none;
+}
+.tt-opp-cards > * + * {
+  margin-left: -16px;
+}
+.tt-opp-cards .pc {
+  --w: 24px;
+}
+.tt-opp-none {
+  width: auto;
+  color: var(--muted);
+}
+.tt-opp-foot {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+/* 가운데 펠트: 남은 높이를 다 쓴다 (꾸미기의 테이블 무늬 --table-tex 위에 초록 펠트) */
+.tt-felt {
+  flex: 1 1 auto;
+  min-height: 150px;
+  border-radius: 18px;
+  padding: 14px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  place-items: center;
+  gap: 8px;
+  color: #fff;
+  background: var(--table-tex, linear-gradient(transparent, transparent)), radial-gradient(ellipse at 50% 35%, #2f7a51, #1d5a3a 75%);
+  box-shadow: inset 0 0 0 3px #5a3f1f, inset 0 3px 18px rgb(0 0 0 / 0.4);
+}
+.tt-felt-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.tt-felt-top > * {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.28);
+  color: #fff;
+  font-size: 0.85rem;
+}
+.tt-center {
+  grid-row: 2;
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.tt-empty {
+  color: rgb(255 255 255 / 0.8);
+}
+.tt-play {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  transform: rotate(calc(var(--i) * 3deg));
+}
+.tt-play .pc {
+  --w: 74px;
+}
+.tt-play.won .pc {
+  outline: 3px solid #f2c14e;
+  outline-offset: 2px;
+  box-shadow: 0 0 18px rgb(242 193 78 / 0.6);
+}
+.tt-play-name {
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+/* 내 손패: 겹친 부채 — 몇 장이든 줄 너비 안에 (넘쳐서 두 줄이 되거나 옆으로 밀리지 않게) */
+.tt-hand {
+  container-type: inline-size;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  padding: 14px 4px 2px;
+  min-height: 92px;
+  --hw: 70px;
+}
+.tt-slot {
+  flex: none;
+  width: var(--hw);
+  margin-left: min(-6px, calc((100cqw - var(--hw) - 8px) / (var(--n) - 1) - var(--hw)));
+  transition: transform 0.18s;
+}
+.tt-slot:first-child {
+  margin-left: 0;
+}
+.tt-slot .pc {
+  --w: var(--hw);
+}
+.tt-slot.picked {
+  transform: translateY(-14px);
+}
+.tt-slot .pc.dim {
+  filter: brightness(0.75) saturate(0.6);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-slot {
+    transition: none;
+  }
+}
+/* 좁은 화면·낮은 가로 화면: 카드를 조금 작게 */
+@media (max-width: 759px), (max-height: 559px) {
+  .tt-play .pc {
+    --w: 56px;
+  }
+  .tt-hand {
+    --hw: 58px;
+    min-height: 80px;
+    padding-top: 10px;
+  }
+  .tt-felt {
+    min-height: 120px;
+    padding: 8px;
+  }
+  .tt-opp {
+    min-width: 110px;
+    padding: 4px 8px;
+  }
+}
