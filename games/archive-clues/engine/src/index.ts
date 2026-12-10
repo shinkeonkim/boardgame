@@ -1,4 +1,4 @@
-import { RuleError, type EmoteDef, type GameModule, type MatchStatus } from '@bg/core';
+import { RuleError, type Bot, type EmoteDef, type GameModule, type MatchStatus } from '@bg/core';
 
 export const EXTRA_EMOTES: EmoteDef[] = [];
 export const LIMITS = { rounds: [1, 3], turnTimerSec: [0, 120] } as const;
@@ -148,3 +148,35 @@ export const game: GameModule<Config, State, Move, View> = {
   continueMatch: (s, c, rng) => deal(c, s.dossiers.length, rng, s.results),
   roundsDone: (s) => s.results.length,
 };
+
+/** 공개·내 단서 글 → 지워지는 상자 (원본 단서는 역할·정답마다, 요약은 상자마다 글이 정해져 있음) */
+const CLUE_EXCLUDES = new Map<string, number[]>([
+  ...ROLES.flatMap((_, role) => BOXES.map(({ box }) => originalClue(role, box)).map((c) => [c.text, c.excludes] as [string, number[]])),
+  ...BOXES.map(({ box, name }) => [`${name}에는 전시 기록이 없어요.`, [box]] as [string, number[]]),
+]);
+const excludesOf = (text: string) => CLUE_EXCLUDES.get(text) ?? [];
+
+/**
+ * 기록 보관소 봇 (모두 한 팀): 화면에 보이는 단서만으로 남은 상자를 좁힌다.
+ *  - 쉬움: 원본·요약을 아무렇게나 공개, 남은 상자 중 아무거나 투표 (표가 흩어질 수 있음)
+ *  - 보통·어려움: 원본이 새 상자를 지울 때만 원본 공개, 남은 상자 중 첫째에 투표 (모두 같은 규칙이라 표가 모임)
+ *    (원본 칸을 아껴 쓰는 수를 시험했지만 100판 성공률이 100%→96%로 떨어져, 이 게임은 욕심껏 쓰는 게 가장 좋음)
+ */
+export const bot: Bot<View, Move> = {
+  thinkMs: [700, 1500],
+  choose({ view: v, seat, level, rng }) {
+    const mine = v.privateClues;
+    const eliminated = new Set(v.posted.flatMap((p) => excludesOf(p.text)));
+    if (v.phase === 'publish') {
+      const fresh = (text: string) => excludesOf(text).filter((b) => !eliminated.has(b)).length;
+      const orig = mine ? fresh(mine.original) : 0;
+      if (level === 'easy') return { type: 'publish', round: v.round, kind: v.slots && rng() < 0.5 ? 'original' : 'summary' };
+      return { type: 'publish', round: v.round, kind: v.slots && orig > 0 ? 'original' : 'summary' };
+    }
+    if (mine) for (const b of [...excludesOf(mine.original), ...excludesOf(mine.summary)]) eliminated.add(b);
+    const left = BOXES.map(({ box }) => box).filter((b) => !eliminated.has(b));
+    const box = level === 'easy' ? left[Math.floor(rng() * left.length)] ?? 0 : left[0] ?? 0;
+    return { type: 'vote', round: v.round, box };
+  },
+};
+game.bot = bot;
