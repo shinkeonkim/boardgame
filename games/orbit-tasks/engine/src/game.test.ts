@@ -50,4 +50,11 @@ describe('궤도 임무', () => {
     expect(signalKind(hand, c(1, 4))).toBe('only');
     expect(signalKind(hand, c(4, 2))).toBeNull();
   });
+  it('3명(14·13·13장)이어도 손이 빈 사람 차례에서 멈추지 않는다', async () => {
+    const { playOut } = await import('@bg/core');
+    const { game } = await import('./module');
+    for (let seed = 0; seed < 30; seed++) for (const level of ['easy', 'normal', 'hard'] as const) {
+      expect(playOut(game, CLASSIC, [level, level, level], seed).illegal, `${level} ${seed}`).toBe(0);
+    }
+  });
 });

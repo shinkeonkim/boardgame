@@ -199,7 +199,9 @@ export function applyMove(m: MatchState, seat: number, move: Move) {
   m.turn = winner;
   if (fail) return endMission(m, false, fail);
   if (m.tasks.every((t) => t.done)) return endMission(m, true, null);
-  if (m.hands.every((h) => h.length === 0)) endMission(m, false, '카드가 떨어졌는데 과제가 남았어요');
+  // 3명이면 40장이 14·13·13으로 나뉘어 한 사람만 한 장이 남는다 → 누군가 손이 비면 더 낼 트릭이 없다
+  // (every로 보면 빈 손인 사람의 차례에서 멈춰 아무도 둘 수 없었음 — GENERAL-116)
+  if (m.hands.some((h) => h.length === 0)) endMission(m, false, '카드가 떨어졌는데 과제가 남았어요');
 }
 
 function endMission(m: MatchState, success: boolean, why: string | null) {
