@@ -66,7 +66,10 @@ try {
         const page = await active('.oh-hand button.playable');
         const hand = page.locator('.oh-hand');
         const count = await hand.locator('.pc').count();
-        await press(page, hand.locator('button.playable').first());
+        // 터치: 첫 번째 탭은 카드를 들어 올리고, 두 번째 탭에 낸다 (FanHand)
+        const card = hand.locator('button.playable').first();
+        const edge = { position: { x: 8, y: 24 } };
+        if (page === host) { await card.tap(edge); await card.tap(edge); } else await card.click();
         await page.waitForFunction((remaining) => document.querySelectorAll('.oh-hand .pc').length === remaining, count - 1);
         if (round === 1 && i === 1) {
           await host.setViewportSize({ width: 844, height: 390 });

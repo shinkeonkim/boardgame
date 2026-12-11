@@ -1,32 +1,56 @@
-.oh-status, .oh-cards {
+/* 첫 화면 시연 카드 · 예측 버튼 줄 */
+.oh-cards {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
   gap: .45rem;
 }
-.oh-status { font-size: .875rem; gap: .4rem 1rem; }
-.oh-scores {
-  width: min(100%, 34rem);
-  border-collapse: collapse;
-  margin-inline: auto;
-  font-size: .875rem;
-  text-align: right;
-  table-layout: fixed;
+/* 펠트 위 예측 고르기: 판 위에 놓인 쪽지 */
+.oh-bidding {
+  grid-row: 3;
+  display: grid;
+  justify-items: center;
+  gap: .35rem;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.25);
+  text-align: center;
 }
-.oh-scores th, .oh-scores td {
-  padding: .3rem .5rem;
-  border-block-end: 1px solid var(--line);
+.oh-bidding button { min-block-size: 44px; min-inline-size: 64px; }
+.oh-bidding p { margin: 0; color: var(--muted); }
+.oh-bid {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  font-size: .8rem;
 }
-.oh-scores th:first-child { width: 44%; text-align: left; overflow-wrap: anywhere; }
-.oh-scores small { color: var(--muted); }
-.oh-bidding, .oh-trick, .oh-hand, .oh-play { text-align: center; }
-.oh-bidding .oh-cards, .oh-trick .oh-cards { margin-block-start: .3rem; }
-.oh-bidding button { min-block-size: 44px; }
-.oh-bidding p { margin: .3rem 0 0; color: var(--muted); }
-.oh-hand .pc, .oh-trick .pc { --w: clamp(41px, 10vw, 57px); }
-.oh-play { display: grid; justify-items: center; max-width: 5rem; overflow-wrap: anywhere; }
-@media (orientation: landscape) and (max-height: 450px) {
-  .oh-scores th, .oh-scores td { padding-block: .12rem; }
-  .oh-hand .pc, .oh-trick .pc { --w: 41px; }
+.oh-bid[data-state='exact'] {
+  background: #e3f2ea;
+  border-color: #8cc5a4;
+  color: #1d6a46;
 }
+.oh-bid[data-state='over'] {
+  background: #fde7e4;
+  border-color: #eba69c;
+  color: #a12a20;
+}
+:root[data-theme='dark'] .oh-bid[data-state='exact'] { background: #18392a; color: #9fdcb9; border-color: #2f6b4a; }
+:root[data-theme='dark'] .oh-bid[data-state='over'] { background: #45201b; color: #f3aa9f; border-color: #7a352c; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .oh-bid[data-state='exact'] { background: #18392a; color: #9fdcb9; border-color: #2f6b4a; }
+  :root:not([data-theme='light']) .oh-bid[data-state='over'] { background: #45201b; color: #f3aa9f; border-color: #7a352c; }
+}
+
+/* 표지 (/?cover) */
+.oh-cover { position: relative; scale: .85; display: grid; place-items: center; }
+.oh-cover-bid { position: absolute; left: -30px; top: -50px; display: grid; place-items: center; width: 78px; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #f3e2bd); color: #7a2b12; box-shadow: 0 0 0 5px #c0612a, 0 10px 20px rgb(0 0 0 / .45); rotate: 10deg; line-height: 1; }
+.oh-cover-bid small { font-size: 14px; font-weight: 700; }
+.oh-cover-bid b { font-size: 40px; }

@@ -1,33 +1,130 @@
+/* 쿠쿠: 펠트 위에 모두의 카드 한 장씩 (3~26명), 내 카드와 고르기는 아래 */
+.ck-felt {
+  grid-template-rows: minmax(0, 1fr);
+  overflow: auto;
+}
+.ck-board {
+  grid-row: 1;
+  align-self: center;
+  justify-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 980px;
+  margin-inline: auto;
+}
+.ck-board[data-many='true'] {
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 6px;
+}
+.ck-seat {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  align-content: center;
+  min-width: 0;
+  padding: 8px 6px 6px;
+  border-radius: 12px;
+  border-top: 4px solid var(--seat);
+  background: rgb(0 0 0 / 0.22);
+  color: #fff;
+  text-align: center;
+  overflow-wrap: anywhere;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+.ck-seat > b {
+  font-size: 0.85rem;
+}
+.ck-seat[data-turn='true'] {
+  box-shadow: 0 0 0 3px #f2c14e, 0 0 18px rgb(242 193 78 / 0.45);
+  transform: translateY(-2px);
+}
+.ck-seat[data-live='0'] {
+  opacity: 0.55;
+}
+.ck-seat.swapped .pc {
+  box-shadow: 0 0 0 3px #7fc3ff;
+}
+.ck-card {
+  display: grid;
+  place-items: center;
+  min-height: 70px;
+}
+.ck-card .pc {
+  --w: 50px;
+}
+.ck-board[data-many='true'] .ck-card .pc {
+  --w: 40px;
+}
+.ck-out {
+  color: rgb(255 255 255 / 0.75);
+}
+.ck-dealer {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.85);
+  color: #3a2a12;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.ck-lives {
+  display: inline-flex;
+  gap: 1px;
+  font-size: 0.85rem;
+  letter-spacing: 0;
+}
+.ck-lives i {
+  font-style: normal;
+  color: rgb(255 255 255 / 0.35);
+}
+.ck-lives i.on {
+  color: #ff6b5e;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.35);
+}
+.ck-turn .ck-lives i {
+  color: var(--line);
+}
+.ck-turn .ck-lives i.on {
+  color: #d23b2e;
+}
+/* 아래: 내 카드 크게 + 지키기/바꾸기 */
 .ck-turn, .ck-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: .5rem;
+  gap: .75rem;
 }
-.ck-turn-info { display: grid; gap: .4rem; text-align: center; }
-.ck-own .pc { --w: 52px; }
+.ck-turn {
+  margin-top: 10px;
+  padding: 10px 14px;
+}
+.ck-turn-info { display: grid; gap: .5rem; text-align: center; }
+.ck-own .pc { --w: 76px; }
 .ck-actions .btn { min-height: 44px; }
-.ck-board {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr));
-  gap: .45rem;
+@media (max-width: 759px), (max-height: 559px) {
+  .ck-own .pc { --w: 56px; }
+  .ck-card { min-height: 58px; }
+  .ck-card .pc { --w: 40px; }
+  .ck-board { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 6px; }
 }
-.ck-seat {
-  display: grid;
-  gap: .2rem;
-  justify-items: center;
-  align-content: center;
-  min-width: 0;
-  min-height: 5.35rem;
-  padding: .3rem;
-  border: 1px solid var(--line);
-  border-radius: .5rem;
-  background: var(--panel);
-  text-align: center;
-  overflow-wrap: anywhere;
+.ck-seat.me {
+  background: rgb(255 255 255 / 0.14);
 }
-.ck-seat[data-turn="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
-.ck-seat[data-live="0"] { color: var(--muted); }
-.ck-seat .pc { --w: 21px; }
-.ck-rank { font-weight: 800; }
+
+/* 표지 (/?cover) */
+.ck-cover { position: relative; display: flex; align-items: center; gap: 14px; }
+.ck-cover-back { rotate: -10deg; }
+.ck-cover-back:last-of-type { rotate: 10deg; }
+.ck-cover .pc { box-shadow: 0 10px 22px rgb(0 0 0 / .45); }
+.ck-cover-back .pc { --w: 78px; }
+.ck-cover-king .pc { --w: 120px; }
+.ck-cover-king { translate: 0 -10px; }
+.ck-cover-lives { position: absolute; left: 50%; bottom: -46px; translate: -50% 0; font-size: 30px; color: #ff6b5e; letter-spacing: 4px; text-shadow: 0 2px 6px rgb(0 0 0 / .5); }
+/* 작은 카드도 모서리 숫자는 12px 아래로 줄지 않게 */
+.ck-card .oc-card .pc-idx b { font-size: max(12.5px, calc(var(--w) * 0.2)); }

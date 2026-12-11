@@ -1,13 +1,21 @@
-.hex-board, .hex-goals, .hex-demo {
-  --hex-orange: #ad490d;
-  --hex-blue: #22658a;
+.hex-board, .hex-goals, .hex-demo, .hex-badge {
+  --hex-orange: #d0621f;
+  --hex-blue: #2b78b5;
+}
+/* 나무 판 위에 마름모 판: 남은 너비·높이 중 작은 쪽에 맞춘다 */
+.hex-frame {
+  --pad: clamp(10px, 2.5cqmin, 22px);
+  width: min(100cqw, calc((100cqh - 8px - 2 * var(--pad)) * var(--ar) + 2 * var(--pad)), 1100px);
+  padding: var(--pad);
+  box-sizing: border-box;
+}
+@media (max-width: 759px), (max-aspect-ratio: 1/1) {
+  .hex-frame { width: min(100cqw, 720px); }
 }
 .hex-board {
   position: relative;
   isolation: isolate;
-  width: min(100%, 620px);
-  margin-inline: auto;
-  flex: none;
+  width: 100%;
 }
 .hex-cell {
   --hex-shape: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
@@ -22,17 +30,20 @@
   position: absolute;
   inset: 1.5px;
   clip-path: var(--hex-shape);
-  background: var(--panel);
+  background: radial-gradient(circle at 50% 40%, #fbf1dc, #ead3a8);
   pointer-events: none;
 }
-.hex-v { background: var(--hex-orange); }
-.hex-h { background: var(--hex-blue); }
-.hex-v.hex-h { background: linear-gradient(120deg, var(--hex-orange) 50%, var(--hex-blue) 50%); }
-.hex-cell[data-color="0"] > span { background: var(--hex-orange); }
-.hex-cell[data-color="1"] > span { background: var(--hex-blue); }
+.hex-cell.hex-v { background: var(--hex-orange); }
+.hex-cell.hex-h { background: var(--hex-blue); }
+.hex-cell.hex-v.hex-h { background: linear-gradient(120deg, var(--hex-orange) 50%, var(--hex-blue) 50%); }
+.hex-cell[data-color="0"] > span { background: radial-gradient(circle at 35% 30%, #ffb27a, var(--hex-orange) 55%, #8f3a0a); animation: hex-drop .22s cubic-bezier(.3, 1.4, .5, 1) both; }
+.hex-cell[data-color="1"] > span { background: radial-gradient(circle at 35% 30%, #9fd0ff, var(--hex-blue) 55%, #164a75); animation: hex-drop .22s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes hex-drop { from { transform: scale(.6); opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { .hex-cell > span { animation: none !important; } }
+.hex-cell { background: #7a5424; }
 .hex-cell:not([aria-disabled="true"]) { cursor: pointer; }
-.hex-cell:not([aria-disabled="true"]):hover > span { background: var(--bg); }
-.hex-cell:focus-visible { background: var(--ink); }
+.hex-cell:not([aria-disabled="true"]):hover > span { background: #fffaf0; }
+.hex-cell:focus-visible { background: #111; }
 .hex-cell:focus-visible > span { inset: 4px; }
 .hex-win > span::after {
   content: '';
@@ -61,3 +72,10 @@
   color: var(--ink);
   font: inherit;
 }
+.hex-badge { padding: 0 8px; border-radius: 999px; color: #fff; background: var(--hex-orange); font-size: .8rem; font-weight: 700; }
+.hex-badge[data-color="1"] { background: var(--hex-blue); }
+/* 목표 가장자리는 굵은 색 테두리로 (주황 위아래, 파랑 좌우) */
+.hex-cell.hex-v > span, .hex-cell.hex-h > span { inset: max(4px, 0.7cqmin); }
+
+/* 표지 (/?cover) */
+.hex-cover .hex-frame { width: 370px; --pad: 12px; }

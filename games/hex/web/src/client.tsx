@@ -4,6 +4,7 @@ import { configFields } from '@bg/ui';
 import type { GameClient } from '@bg/web';
 import { meta } from '../../meta';
 import { Game } from './Game';
+import { Cover } from './cover';
 import { guide } from './guide';
 
 export const client: GameClient<State, Config> = {
@@ -32,6 +33,6 @@ export const client: GameClient<State, Config> = {
       {f.num('turnTimerSec', '차례 제한시간', { step: 5, fmt: (v) => v ? `${v}초` : '없음' })}
     </>;
   },
-  Game,
+  Game, Cover,
   guide,
 };

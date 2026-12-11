@@ -4,6 +4,7 @@ import { PlayingCard } from '@bg/ui';
 import type { GameClient } from '@bg/web';
 import { meta } from '../../meta';
 import { Game } from './Game';
+import { Cover } from './cover';
 import { guide } from './guide';
 
 type Config = typeof game.defaultConfig;
@@ -15,5 +16,5 @@ export const client: GameClient<View, Config> = {
   Demo: () => <div className="ck-actions" aria-hidden>
     <PlayingCard card={{ id: "heart-ace", suit: 1, rank: 1 }} /><PlayingCard card={{ id: "spade-king", suit: 0, rank: 13 }} />
   </div>,
-  emotes: BASE_EMOTES, guide, Game, ConfigPanel: () => null,
+  emotes: BASE_EMOTES, guide, Game, Cover, ConfigPanel: () => null,
 };

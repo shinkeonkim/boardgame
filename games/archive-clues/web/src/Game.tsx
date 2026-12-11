@@ -1,18 +1,22 @@
 import { useState } from 'react';
 import { BOXES, ROLES, SLOTS, type Config, type Move, type View } from '@bg/archive-clues-engine';
 import { seatColor } from '@bg/ui';
-import { SeatList, TableBanner, TableEmotes, TableLayout, TableTopBar, usePeek, useTable, type GameScreenProps } from '@bg/web';
+import { SeatList, SideNote, TableBanner, TableEmotes, TableLayout, TableTopBar, useChangeSound, usePeek, useTable, type GameScreenProps } from '@bg/web';
 
 const kinds = { original: '원본', summary: '요약' } as const;
 type Submission = (move: Move) => void;
 
 function Suspects({ game, canVote, submit }: { game: View; canVote: boolean; submit: Submission }) {
   const [selected, setSelected] = useState<number | null>(null);
-  return <section aria-label="후보 상자">
+  return <section aria-label="후보 상자" className="ac-shelf wood-board dark">
     <h2 className="ac-heading">후보 상자</h2>
     <div className="ac-boxes">
       {BOXES.map(({ box, name, floor, seal, shift }) => {
-        const detail = <><b>{name}</b><span>{floor} · {seal}</span><span>{shift}</span></>;
+        const detail = <>
+          <span className="ac-lid" aria-hidden><i className="ac-seal" data-seal={box & 2 ? 'round' : 'square'} /></span>
+          <b>{name}</b>
+          <span className="ac-tags"><span data-floor={box & 1 ? 'up' : 'down'}>{floor}</span><span>{seal}</span><span data-shift={box & 4 ? 'night' : 'day'}>{shift}</span></span>
+        </>;
         return canVote
           ? <button key={box} type="button" className="btn ac-box" aria-pressed={selected === box} onClick={() => setSelected(box)}>{detail}</button>
           : <div key={box} className="ac-box">{detail}</div>;
@@ -38,6 +42,9 @@ export function Game({ view, act, notify, onLeave, emotes, onEmote }: GameScreen
   const privateClues = g.privateClues;
   const done = new Set(g.posted.map(({ seat }) => seat));
   const progress = publishing ? g.posted.length : submitted;
+  useChangeSound(g.posted.length, g.posted.length ? 'paper' : null);
+  useChangeSound(submitted, submitted ? 'stamp' : null);
+  useChangeSound(`${g.round}-${g.status}`, g.status !== 'playing' ? (result?.success ? 'success' : 'fail') : 'shuffle');
 
   return <TableLayout mine={t.myTurn} splash={t.splash} className="ac-table"
     top={<>
@@ -66,18 +73,25 @@ export function Game({ view, act, notify, onLeave, emotes, onEmote }: GameScreen
       </section>}
       <div className="ac-evidence">
         <Suspects key={g.round} game={g} canVote={playing && !publishing && t.myTurn && privateClues !== null} submit={submit} />
-        <section className="ac-public" aria-label="공개된 단서">
+        <section className="ac-public ac-cork" aria-label="공개된 단서">
           <h2 className="ac-heading">공개된 단서</h2>
-          {g.posted.length ? <ol>{g.posted.map(({ seat, kind, text }) => <li key={seat} data-posted={seat}>
+          {g.posted.length ? <ol className="ac-pins">{g.posted.map(({ seat, kind, text }) => <li key={seat} data-posted={seat}>
             <small>{t.names[seat]} · {kinds[kind]}</small><span>{text}</span>
           </li>)}</ol> : <p className="small muted">첫 단서가 공개되면 여기에 보여요.</p>}
         </section>
       </div>
     </>}
-    side={<SeatList t={t} view={view} emotes={emotes} rows={g.roles.map((role, seat) => ({
-      seat, accent: seatColor(seat), badge: ROLES[role], score: publishing
-        ? done.has(seat) ? '공개함' : '대기' : g.voted[seat] ? '지목함' : '대기',
-    }))} />}
+    side={<>
+      <SeatList t={t} view={view} emotes={emotes} rows={g.roles.map((role, seat) => ({
+        seat, accent: seatColor(seat), badge: ROLES[role], score: publishing
+          ? done.has(seat) ? '공개함' : '대기' : g.voted[seat] ? '지목함' : '대기',
+      }))} />
+      <SideNote title="규칙">
+        <div>여덟 상자 중 전시 기록이 든 상자 하나를 모두 함께 찾아요</div>
+        <div>차례마다 내 단서 둘 중 하나를 공개해요. 원본은 방 전체에서 {SLOTS}번만, 요약은 상자 하나를 지워요</div>
+        <div>공개가 끝나면 한 사람씩 몰래 지목해요. 정답 표가 {g.required}표 이상이면 성공이에요</div>
+      </SideNote>
+    </>}
     overlay={!playing && result && (peek
       ? <button type="button" className="btn primary peek-btn" onClick={() => setPeek(false)}>결과 보기</button>
       : <div className="overlay" role="dialog" aria-modal="true" aria-label="결과">

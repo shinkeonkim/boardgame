@@ -1,50 +1,109 @@
-.kl-board {
-  width: min(100%, 40rem);
-  margin-inline: auto;
-  background: #e9c898;
-  color: #392619;
-  border: 1px solid #9f7654;
-  border-radius: .8rem;
-  padding: .38rem;
-  display: grid;
-  gap: .38rem;
-}
-.kl-label { text-align: center; font-size: .875rem; overflow-wrap: anywhere; }
-.kl-row, .kl-stores {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: .25rem;
-}
-.kl-stores { width: min(100%, 40rem); margin-inline: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.kl-store {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: .1rem .5rem;
-  padding: .4rem;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: .55rem;
+/* 칼라: 파낸 짙은 나무 판 — 왼쪽 끝은 위 사람 저장고, 오른쪽 끝은 내 저장고 (씨앗은 아래 줄을 왼쪽→오른쪽으로 돈다) */
+.kl-wrap { display: grid; gap: 8px; justify-items: center; }
+.kl-name {
+  text-align: center;
+  font-size: .9rem;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
-.kl-pit, .kl-demo span {
+.kl-board {
+  --ratio: 2.3;
+  width: min(100cqw, calc((100cqh - 64px) * var(--ratio)), 1100px);
+  aspect-ratio: var(--ratio);
+  box-sizing: border-box;
+  padding: 3.2% 2.4%;
   display: grid;
-  place-items: center;
-  align-content: center;
-  border-radius: .7rem;
-  border: 1px solid #a7825f;
-  background: #f5dfbc;
-  color: #392619;
-  font: inherit;
-  padding: .25rem;
-  min-block-size: 54px;
+  grid-template-columns: 1.25fr 6fr 1.25fr;
+  grid-template-rows: 1fr 1fr;
+  grid-template-areas:
+    'far-store far-row near-store'
+    'far-store near-row near-store';
+  gap: 4% 1.6%;
+  color: #fff;
+  border-radius: 999px / 46%;
 }
-button.kl-pit { cursor: pointer; background: #fff3d9; border-color: #79502f; }
-button.kl-pit:hover { box-shadow: inset 0 0 0 2px #79502f; }
-button.kl-pit:focus-visible { outline: 2px solid #224d85; outline-offset: 1px; }
-.kl-pit[data-last="true"], .kl-store[data-last="true"] { box-shadow: inset 0 0 0 2px #276d58; }
-.kl-seeds { display: grid; grid-template-columns: repeat(3, 4px); grid-auto-rows: 4px; gap: 2px; min-height: 16px; }
-.kl-seeds i { width: 4px; height: 4px; border-radius: 50%; background: #196e59; }
+@media (max-width: 759px), (max-aspect-ratio: 1/1) {
+  .kl-board {
+    width: min(100cqw, 700px);
+  }
+}
+.kl-store[data-side='far'] { grid-area: far-store; }
+.kl-store[data-side='near'] { grid-area: near-store; }
+.kl-row.far { grid-area: far-row; }
+.kl-row.near { grid-area: near-row; }
+.kl-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 3%;
+  min-height: 0;
+}
+/* 파낸 구멍: 안쪽 그림자로 오목하게 */
+.kl-pit, .kl-store, .kl-demo span {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: radial-gradient(circle at 50% 38%, #4a2a10, #3a2009 60%, #2c1806);
+  box-shadow: inset 0 6px 12px rgb(0 0 0 / 0.55), inset 0 -2px 3px rgb(255 220 170 / 0.18), 0 1px 0 rgb(255 220 170 / 0.25);
+}
+.kl-pit {
+  aspect-ratio: 1;
+  align-self: center;
+  border-radius: 50%;
+}
+.kl-store {
+  border-radius: 999px;
+}
+button.kl-pit {
+  cursor: pointer;
+  box-shadow: inset 0 6px 12px rgb(0 0 0 / 0.55), 0 0 0 3px #f2c14e, 0 0 14px rgb(242 193 78 / 0.55);
+}
+button.kl-pit:hover { filter: brightness(1.15); }
+button.kl-pit:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.kl-pit[data-last="true"], .kl-store[data-last="true"] {
+  box-shadow: inset 0 6px 12px rgb(0 0 0 / 0.55), 0 0 0 3px #7fd1b0;
+}
+/* 유리구슬 씨앗 */
+.kl-seeds {
+  position: absolute;
+  inset: 14%;
+}
+.kl-seeds i {
+  position: absolute;
+  width: 26%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.85) 0 12%, var(--bead) 45%, color-mix(in srgb, var(--bead) 60%, #000) 100%);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+}
+.kl-store .kl-seeds i {
+  width: 30%;
+}
+/* 개수: 그림 위가 아니라 구멍 아래쪽 흰 알약 (가독성 규칙) */
+.kl-count {
+  position: absolute;
+  left: 50%;
+  bottom: -6%;
+  translate: -50% 0;
+  min-width: 1.6em;
+  padding: 0 .4em;
+  border-radius: 999px;
+  background: #fffaf0;
+  color: #2a1606;
+  font-size: max(11px, .8rem);
+  line-height: 1.5;
+  text-align: center;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.45);
+}
+.kl-store .kl-count {
+  bottom: 4%;
+}
 .kl-demo { display: flex; justify-content: center; gap: .35rem; }
-.kl-demo span { width: 3rem; }
+.kl-demo span { width: 3rem; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+
+/* 표지 (/?cover) */
+.kl-cover .kl-board { width: 370px; }

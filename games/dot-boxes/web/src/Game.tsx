@@ -1,7 +1,17 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { game, roundScores, type Config, type State } from '@bg/dot-boxes-engine';
 import { seatColor } from '@bg/ui';
-import { ResultSheet, SeatList, TableBanner, TableEmotes, TableLayout, TableTopBar, rankOf, usePeek, useTable, type GameScreenProps } from '@bg/web';
+import { ResultSheet, SeatList, SideNote, TableBanner, TableEmotes, TableLayout, TableTopBar, rankOf, useChangeSound, usePeek, useTable, type GameScreenProps } from '@bg/web';
+
+function adjacentBoxes(edge: number | null | undefined, n: number): number[] {
+  if (edge == null || edge < 0) return [];
+  if (edge < n * (n + 1)) {
+    const r = Math.floor(edge / n), c = edge % n;
+    return [r - 1, r].filter((y) => y >= 0 && y < n).map((y) => y * n + c);
+  }
+  const e = edge - n * (n + 1), r = Math.floor(e / (n + 1)), c = e % (n + 1);
+  return [c - 1, c].filter((x) => x >= 0 && x < n).map((x) => r * n + x);
+}
 
 export function Game({ view, act, notify, onLeave, emotes, onEmote }: GameScreenProps<State, Config>) {
   const g = view.game!;
@@ -14,6 +24,9 @@ export function Game({ view, act, notify, onLeave, emotes, onEmote }: GameScreen
   const totals = game.totals(g);
   const ranks = rankOf(totals);
   const matchOver = g.status === 'match-over';
+  // 선 하나 = 펜 소리, 상자를 닫은 선 = 칩 소리. 방금 그은 선에 붙은 상자가 주인이 있으면 그 선이 닫은 것
+  const closed = adjacentBoxes(g.lastEdge, n).some((b) => g.boxes[b] >= 0);
+  useChangeSound(`${g.round}-${g.lastEdge}`, g.status !== 'playing' ? 'win' : closed ? 'stamp' : 'scribble');
   const grid: ReactNode[] = [];
   for (let y = 0; y <= 2 * n; y++) {
     for (let x = 0; x <= 2 * n; x++) {
@@ -23,7 +36,8 @@ export function Game({ view, act, notify, onLeave, emotes, onEmote }: GameScreen
         if (horizontal) grid.push(<span key={key} className="db-dot" />);
         else {
           const seat = g.boxes[(y >> 1) * n + (x >> 1)];
-          grid.push(<span key={key} className="db-box" style={{ color: seat < 0 ? undefined : seatColor(seat) }}>{seat < 0 ? '' : seat + 1}</span>);
+          grid.push(<span key={key} className={`db-box ${seat >= 0 ? 'won' : ''}`} style={seat < 0 ? undefined : { '--seat': seatColor(seat) } as CSSProperties}
+            aria-label={seat < 0 ? undefined : `${t.names[seat]} 님 상자`}>{seat < 0 ? '' : <b>{seat + 1}</b>}</span>);
         }
         continue;
       }
@@ -47,10 +61,20 @@ export function Game({ view, act, notify, onLeave, emotes, onEmote }: GameScreen
       {g.status === 'playing' && <TableBanner t={t} act={act} title={t.myTurn ? '내 차례예요' : `${t.names[g.turn]} 님 차례예요`} hint="빈 선 하나를 골라 그어요" />}
     </>}
     main={<>
-      <div className="db-scores">{scores.map((score, seat) => <span key={seat}>{seat + 1}. {t.names[seat]} · {score}개</span>)}</div>
-      <section aria-label="점과 상자 판" className="db-grid" style={{ '--db-size': n } as CSSProperties}>{grid}</section>
+      <div className="db-scores">{scores.map((score, seat) => <span key={seat} style={{ '--seat': seatColor(seat) } as CSSProperties} data-turn={g.status === 'playing' && g.turn === seat}>
+        <b>{seat + 1}</b> {t.names[seat]} · 상자 {score}개</span>)}</div>
+      <div className="table-fit db-fit">
+        <section aria-label="점과 상자 판" className="db-paper fit-square"><div className="db-grid" style={{ '--db-size': n } as CSSProperties}>{grid}</div></section>
+      </div>
     </>}
-    side={<SeatList t={t} view={view} emotes={emotes} rows={scores.map((score, seat) => ({ seat, accent: seatColor(seat), score: `${score}개` }))} />}
+    side={<>
+      <SeatList t={t} view={view} emotes={emotes} rows={scores.map((score, seat) => ({ seat, accent: seatColor(seat), score: `${score}개` }))} />
+      <SideNote title="규칙">
+        <div>번갈아 이웃한 두 점 사이에 선을 하나씩 그어요</div>
+        <div>상자의 네 번째 선을 그으면 그 상자를 가지고 한 번 더 그어요</div>
+        <div>상자가 모두 차면 끝 · 상자를 많이 가진 사람이 이겨요</div>
+      </SideNote>
+    </>}
     overlay={g.status !== 'playing' && (peek
       ? <button className="btn primary peek-btn" onClick={() => setPeek(false)}>결과 보기</button>
       : <ResultSheet view={view} act={act} onLeave={onLeave} onPeek={() => setPeek(true)}

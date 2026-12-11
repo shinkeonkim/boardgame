@@ -4,6 +4,7 @@ import { configFields } from '@bg/ui';
 import type { GameClient } from '@bg/web';
 import { meta } from '../../meta';
 import { Game } from './Game';
+import { Cover } from './cover';
 import { guide } from './guide';
 
 export const client: GameClient<View, Config> = {
@@ -15,7 +16,7 @@ export const client: GameClient<View, Config> = {
     <span><b>A 상자</b>아래층 · 사각 봉인</span><span><b>B 상자</b>위층 · 사각 봉인</span>
     <span><b>C 상자</b>아래층 · 원형 봉인</span>
   </div>,
-  emotes: BASE_EMOTES, guide, Game,
+  emotes: BASE_EMOTES, guide, Game, Cover,
   ConfigPanel({ config, isHost, set }) {
     const f = configFields({ config, isHost, set, limits: LIMITS });
     return <>{f.num('rounds', '판 수')}

@@ -1,6 +1,14 @@
 import { rank, type Config, type View } from '@bg/oh-hell-engine';
-import { PlayingCard, SUITS, SUIT_NAMES, cardName, seatColor } from '@bg/ui';
-import { ResultSheet, SeatList, TableBanner, TableEmotes, TableLayout, TableTopBar, rankOf, usePeek, useTable, type GameScreenProps } from '@bg/web';
+import { SUITS, SUIT_NAMES, SeatDot, cardName, seatColor } from '@bg/ui';
+import { FanHand, OppSeat, ResultSheet, SeatList, SeatRing, SideNote, TableBanner, TableEmotes, TableLayout, TableTopBar, TrickFelt, emotesBySeat, rankOf, useChangeSound, usePeek, useTable, type GameScreenProps } from '@bg/web';
+
+/** 예측과 지금까지 가져간 묶음 (맞으면 초록, 넘치면 빨강) */
+function BidTag({ bid, taken, live }: { bid: number | null; taken: number; live: boolean }) {
+  const state = bid === null || !live ? 'none' : taken === bid ? 'exact' : taken > bid ? 'over' : 'under';
+  return <span className="oh-bid" data-state={state}>
+    예측 <b data-bid={bid ?? ''}>{bid ?? '—'}</b> · 획득 <b data-taken={taken}>{taken}</b>
+  </span>;
+}
 
 export function Game({ view, act, notify, onLeave, emotes, onEmote }: GameScreenProps<View, Config>) {
   const g = view.game!;
@@ -8,54 +16,71 @@ export function Game({ view, act, notify, onLeave, emotes, onEmote }: GameScreen
   const playing = g.status === 'playing';
   const tricks = g.taken.reduce((sum, count) => sum + count, 0);
   const trump = g.indicator.suit;
-  const t = useTable(view, notify, { title: 'Oh Hell!', turn: g.turn, playing,
-    stepKey: `${g.round}-${g.bids.join(',')}-${tricks}-${g.trick.length}` });
+  const stepKey = `${g.round}-${g.bids.join(',')}-${tricks}-${g.trick.length}`;
+  const t = useTable(view, notify, { title: 'Oh Hell!', turn: g.turn, playing, stepKey, mySub: bidding ? '가져갈 묶음 수를 골라요' : '카드를 1장 내요' });
   const [peek, setPeek] = usePeek(`${g.status}-${g.round}`);
+  const { bySeat } = emotesBySeat(emotes);
+  useChangeSound(stepKey, bidding ? (g.bids.some((b) => b !== null) ? 'chip' : 'deal') : g.trick.length ? 'card' : 'sweep');
   const matchOver = g.status === 'match-over';
-  const shown = g.trick.length ? g.trick : g.lastTrick?.plays ?? [];
+  const flipKey = `oh${g.round}`;
+  const shown = bidding ? [] : g.trick.length ? g.trick : g.lastTrick?.plays ?? [];
+  const winner = !bidding && !g.trick.length && g.lastTrick ? g.lastTrick.winner : null;
   const hand = [...g.hand].sort((a, b) => a.suit - b.suit || rank(b) - rank(a));
+  const legal = new Set(g.legal);
   const ranks = rankOf(g.scores);
   const leaders = ranks.flatMap((value, seat) => value === 1 ? [t.names[seat]] : []);
+  const bidSum = g.bids.reduce<number>((sum, b) => sum + (b ?? 0), 0);
+  const play = (id: string) => {
+    if (!t.myTurn) return t.warn(t.waitingMsg);
+    if (bidding) return t.warn('먼저 가져갈 묶음 수를 골라요');
+    if (!legal.has(id)) return t.warn('처음 나온 무늬가 있으면 그 무늬를 내야 해요');
+    void act('move', { move: { type: 'play', card: id } });
+  };
+  const who = t.myTurn ? '내가' : `${t.names[g.turn]} 님이`;
 
-  return <TableLayout mine={t.myTurn} splash={t.splash}
+  return <TableLayout layout="focus" dealIn={bidding && g.bids.every((b) => b === null)} mine={t.myTurn} splash={t.splash}
     top={<>
       <TableTopBar view={view} act={act} round={g.round} rounds={g.config.rounds} over={matchOver}><TableEmotes emotes={emotes} onEmote={onEmote} small /></TableTopBar>
-      {playing && <TableBanner t={t} act={act} title={t.myTurn ? '내 차례예요' : `${t.names[g.turn]} 님 차례예요`}
-        hint={bidding ? '가져갈 묶음 수를 고르세요' : '먼저 나온 무늬가 있으면 따라 내요'} />}
+      {playing && <TableBanner t={t} act={act} icon={<SeatDot seat={g.turn} size={16} />}
+        title={t.myTurn ? (bidding ? '가져갈 묶음 수를 골라요' : g.trick.length ? '같은 무늬를 내요' : '카드를 1장 내서 시작해요') : `${t.names[g.turn]} 님 차례예요`}
+        hint={bidding ? `이번 판은 ${g.size}묶음 · 지금까지 예측 합계 ${bidSum}` : `${tricks + 1}번째 묶음 · 으뜸 무늬 ${SUITS[trump]} ${SUIT_NAMES[trump]}`}
+        steps={<span className="small muted nowrap">{g.round}/{g.config.rounds}판</span>} />}
     </>}
-    main={<>
-      <div className="oh-status"><span data-trump={trump}>으뜸 무늬 <b>{SUITS[trump]} {SUIT_NAMES[trump]}</b> · {cardName(g.indicator)}</span>
-        <span>이번 판 <b>{g.size}묶음</b></span></div>
-      <table className="oh-scores" aria-label="현재 예측과 점수">
-        <thead><tr><th scope="col">이름</th><th scope="col">예측</th><th scope="col">획득</th><th scope="col">누적</th></tr></thead>
-        <tbody>{g.bids.map((bid, seat) => <tr key={seat} data-seat={seat}>
-          <th scope="row">{t.names[seat]}{seat === g.dealer && <small> 딜러</small>}</th>
-          <td data-bid={bid ?? ''}>{bid ?? '—'}</td><td data-taken={g.taken[seat]}>{g.taken[seat]}</td><td>{g.scores[seat]}점</td>
-        </tr>)}</tbody>
-      </table>
-      {bidding ? t.myTurn && <section className="oh-bidding" aria-label="묶음 수 예측">
-        <b>가져갈 묶음 수</b>
-        <div className="oh-cards">{Array.from({ length: g.size + 1 }, (_, bid) => <button key={bid} className="btn" type="button"
-          disabled={!g.legalBids.includes(bid)} onClick={() => { void act('move', { move: { type: 'bid', bid } }); }}>{bid}묶음</button>)}</div>
-        {g.legalBids.length < g.size + 1 && <p className="small">딜러는 예측 합계를 {g.size}묶음과 같게 만들 수 없어요.</p>}
-      </section> : <section className="oh-trick" aria-label="가운데 카드" data-tricks={tricks}>
-        <div className="small muted">{g.trick.length ? `${tricks + 1}번째 묶음` : g.lastTrick ? `${t.names[g.lastTrick.winner]} 님이 가져갔어요` : '첫 카드를 기다려요'}</div>
-        <div className="oh-cards">{shown.map(({ seat, card }) => <div key={card.id} className="oh-play">
-          <PlayingCard card={card} /><span className="small">{t.names[seat]}</span>
-        </div>)}</div>
-      </section>}
-      {t.me >= 0 && <section className="hand-panel oh-hand" aria-label="내 손패">
-        <b className="small">내 손패 · {hand.length}장</b>
-        <div className="oh-cards">{hand.map((card) => {
-          const legal = g.legal.includes(card.id);
-          return <PlayingCard key={card.id} card={card} playable={legal}
-            onClick={legal ? () => { void act('move', { move: { type: 'play', card: card.id } }); } : undefined} />;
-        })}</div>
-      </section>}
+    main={<SeatRing players={g.bids.length} me={t.me} className="oh-ring"
+      seat={(s) => <OppSeat seat={s} name={t.names[s]} count={g.counts[s]} acting={g.turn === s && playing} emote={bySeat.get(s)} flipKey={flipKey}>
+        <BidTag bid={g.bids[s]} taken={g.taken[s]} live={!bidding} />
+        {s === g.dealer && <span className="tag">딜러</span>}
+      </OppSeat>}
+      center={<TrickFelt className={bidding ? 'oh-bid-felt' : 'oh-trick'} plays={shown} names={t.names} me={t.me} winner={winner} flipKey={flipKey}
+        empty={bidding ? `${who} 예측할 차례예요` : `${who} 시작해요`}
+        top={<>
+          <span data-trump={trump}>으뜸 무늬 <b>{SUITS[trump]} {SUIT_NAMES[trump]}</b> · {cardName(g.indicator)}</span>
+          <span>이번 판 <b>{g.size}묶음</b> · 예측 합계 <b>{bidSum}</b></span>
+        </>}>
+        {bidding && t.myTurn && <section className="oh-bidding" aria-label="묶음 수 예측">
+          <b>가져갈 묶음 수</b>
+          <div className="oh-cards">{Array.from({ length: g.size + 1 }, (_, bid) => <button key={bid} className="btn" type="button"
+            disabled={!g.legalBids.includes(bid)} onClick={() => { void act('move', { move: { type: 'bid', bid } }); }}>{bid}묶음</button>)}</div>
+          {g.legalBids.length < g.size + 1 && <p className="small">딜러는 예측 합계를 {g.size}묶음과 같게 만들 수 없어요.</p>}
+        </section>}
+        {winner !== null && <span className="tt-empty small">{t.names[winner]} 님이 가져갔어요</span>}
+      </TrickFelt>}
+      bottom={t.me >= 0 && playing ? <FanHand className="oh-hand" cards={hand} flipKey={flipKey}
+        head={<><span><SeatDot seat={t.me} size={14} /> <span>내 손패 · {hand.length}장</span></span>
+          <span><BidTag bid={g.bids[t.me]} taken={g.taken[t.me]} live={!bidding} /> · {g.scores[t.me]}점</span></>}
+        can={(c) => t.myTurn && !bidding && legal.has(c.id)} onPlay={(c) => play(c.id)} /> : null} />}
+    side={<>
+      <SeatList t={t} view={view} emotes={emotes} rows={g.counts.map((count, seat) => ({
+        seat, accent: seatColor(seat), badge: seat === g.dealer ? '딜러' : undefined, score: `${g.scores[seat]}점`, scoreLabel: '누적 점수',
+        children: <span className="muted small">손패 {count}장 · 예측 {g.bids[seat] ?? '—'} · 획득 {g.taken[seat]}</span>,
+      }))} />
+      <SideNote title="규칙">
+        <div>판마다 가져갈 묶음 수를 미리 예측해요</div>
+        <div>처음 나온 무늬가 있으면 그 무늬를 내요 · 으뜸 무늬가 가장 강해요</div>
+        <div>예측을 정확히 맞히면 10점 + 가져간 묶음 수, 틀리면 0점</div>
+        <div>마지막에 예측하는 딜러는 합계를 그 판 묶음 수와 같게 만들 수 없어요</div>
+      </SideNote>
     </>}
-    side={<SeatList t={t} view={view} emotes={emotes} rows={g.counts.map((count, seat) => ({
-      seat, accent: seatColor(seat), badge: seat === g.dealer ? '딜러' : undefined, score: `${count}장`,
-    }))} />}
     overlay={!playing && (peek
       ? <button className="btn primary peek-btn" onClick={() => setPeek(false)}>결과 보기</button>
       : <ResultSheet view={view} act={act} onLeave={onLeave} onPeek={() => setPeek(true)}
