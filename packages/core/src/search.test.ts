@@ -40,6 +40,12 @@ describe('searchGames', () => {
     expect(searchGames(games, { weight: 'medium' }).map((x) => x.id)).toEqual(['cards', 'stones']);
     expect(searchGames(games, { tags: ['abstract', 'area-control'] }).map((x) => x.id)).toEqual(['stones']);
   });
+  it('7명 이상은 「그만큼 이상 모여도 되는」 게임 · 봇과 함께만', () => {
+    const more = [...games, g('party', { players: { min: 10, max: 12 } }), g('humans', { bots: false })];
+    expect(searchGames(more, { players: 7 }).map((x) => x.id)).toEqual(['party']);
+    expect(searchGames(more, { players: 4 }).map((x) => x.id)).toEqual(['cards', 'humans']);
+    expect(searchGames(more, { bots: true }).map((x) => x.id)).not.toContain('humans');
+  });
   it('검색어는 대소문자·띄어쓰기 무시, 한국어 태그 이름으로도', () => {
     expect(searchGames(games, { q: 'stonefield' }).map((x) => x.id)).toEqual(['stones']);
     expect(searchGames(games, { q: '추상' }, TAG_LABELS).map((x) => x.id)).toEqual(['stones']);
