@@ -19,6 +19,35 @@ function passScore(c: Card, hand: Card[]): number {
   return v + (sameSuit <= 3 ? 25 : 0);
 }
 
+/**
+ * 어려움 보정 (가져간 카드는 모두 공개라 셀 수 있음):
+ *  - 스페이드 Q가 아직 안 나왔고 내게 없으면, Q보다 낮은 스페이드로 먼저 내서 Q를 끌어냄
+ *  - 무늬가 없을 때 Q가 아직 밖에 있으면 A♠·K♠도 일찍 버림 (나중에 Q를 떠안지 않게)
+ *  - 한 사람이 점수를 거의 다 가져가고 있으면(문 쏘기) 하트 하나를 일부러 가져와 막음
+ */
+function hardBonus(c: Card, v: GameView): number {
+  const seen = [...v.taken.flat(), ...v.trick.map((p) => p.card), ...v.removed];
+  const queenOut = !seen.some(isQueenOfSpades) && !v.hand.some(isQueenOfSpades);
+  const val = aceHigh(c);
+  const pts = (x: Card) => pointsOf(x, v.config);
+  const takenPts = v.taken.map((cs) => cs.reduce((a, x) => a + pts(x), 0));
+  const leaderPts = Math.max(...takenPts);
+  const shooter = takenPts.indexOf(leaderPts);
+  const blocking = leaderPts >= 14 && shooter !== v.me && takenPts.filter((p) => p > 0).length === 1;
+  if (!v.trick.length) {
+    if (queenOut && c.suit === SPADE && val < 12) return 12 + val;
+    return 0;
+  }
+  const led = v.trick[0].card.suit;
+  if (c.suit !== led && queenOut && c.suit === SPADE && val > 12) return 45;
+  if (blocking && c.suit === led) {
+    const winning = v.trick.filter((p) => p.card.suit === led).reduce((a, p) => Math.max(a, aceHigh(p.card)), 0);
+    const trickPts = v.trick.reduce((a, p) => a + pts(p.card), 0);
+    if (val > winning && trickPts > 0 && trickPts < 13) return 60;
+  }
+  return 0;
+}
+
 function playScore(c: Card, v: GameView): number {
   const val = aceHigh(c);
   const trick = v.trick;
@@ -56,7 +85,7 @@ export const heartsBot: Bot<GameView, Move> = {
       return { type: 'pass', cards: pick.slice(0, 3).map((c) => c.id) };
     }
     const legal = v.hand.filter((c) => v.legal.includes(c.id));
-    const scored: Scored<Move>[] = legal.map((c) => ({ move: { type: 'play', card: c.id }, score: playScore(c, v) }));
+    const scored: Scored<Move>[] = legal.map((c) => ({ move: { type: 'play', card: c.id }, score: playScore(c, v) + (ctx.level === 'hard' || ctx.level === 'expert' ? hardBonus(c, v) : 0) }));
     return pickByLevel(scored, ctx.level, ctx.rng);
   },
 };

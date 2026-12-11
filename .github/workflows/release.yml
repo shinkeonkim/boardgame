@@ -1,0 +1,125 @@
+# 릴리스 (하나로 합침, GENERAL-116)
+#
+# 예전: 서브 프로젝트마다 release-<id>.yml 41개 → packages/** 를 고치면 41개 워크플로가 동시에 돌고,
+#       각자 npm ci·npm test·번들을 다시 하고, main 에 deploy 커밋을 41개 올렸다 (30일 커밋 1608개 중 1483개가 deploy).
+# 지금: 1) plan  — 테스트 한 번, 모두 번들, 번들 sha256 이 지난 배포(deploy/bundle.sha256)와 다른 것만 고름
+#       2) image — 고른 것만 얇은 런타임 이미지로 빌드·푸시 (병렬)
+#       3) bump  — 태그·bundle.sha256 을 고쳐 커밋 1개 → ArgoCD 가 바뀐 게임만 롤아웃 (게임별 방·파드·무중단 넘겨주기는 그대로)
+# 몰아서 배포: concurrency 로 한 번에 하나만 돌고, 도는 동안 들어온 push 는 마지막 것 하나로 합쳐져 다음에 한 번 돈다.
+name: release
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**/deploy/**", "docs/**", "**.md", "tests/**", "scripts/qa/**", "scripts/media/**"]
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "이것만 배포 (쉼표로, 예: kalah,hex). 비우면 바뀐 것만"
+        required: false
+        type: string
+      all:
+        description: "모두 다시 배포"
+        required: false
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  packages: write
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      targets: ${{ steps.plan.outputs.targets }}
+      count: ${{ steps.plan.outputs.count }}
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - id: plan
+        env:
+          ONLY: ${{ inputs.only }}
+          ALL: ${{ inputs.all }}
+        run: |
+          args=()
+          if [ "$ALL" = "true" ]; then args+=(--all); fi
+          if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
+          node scripts/release/plan.mjs "${args[@]}"
+      - if: steps.plan.outputs.count != '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: bundles
+          path: out/
+          retention-days: 3
+
+  image:
+    needs: plan
+    if: needs.plan.outputs.count != '0'
+    runs-on: ubuntu-latest # 홈랩 ARC 러너엔 Docker 데몬이 없다
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        target: ${{ fromJSON(needs.plan.outputs.targets) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: bundles
+          path: out/
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: tag
+        run: echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v6
+        with:
+          context: out/${{ matrix.target }}
+          file: scripts/release/runtime.Dockerfile
+          push: true
+          platforms: linux/amd64
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/boardgame-${{ matrix.target }}:${{ steps.tag.outputs.tag }}
+            ghcr.io/${{ github.repository_owner }}/boardgame-${{ matrix.target }}:latest
+
+  bump:
+    needs: [plan, image]
+    # 이미지가 하나라도 실패하면 태그를 하나도 올리지 않는다 (다시 돌리면 같은 계획으로 이어짐)
+    if: needs.plan.outputs.count != '0'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: bundles
+          path: out/
+      - name: Bump image tags (커밋 하나)
+        run: |
+          tag="sha-${GITHUB_SHA::7}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in $(seq 1 6); do
+            git fetch -q origin main && git reset -q --hard origin/main
+            node scripts/release/bump.mjs "$tag"
+            bumped="$(cat out/release-bumped.txt)"
+            [ -z "$bumped" ] && exit 0
+            n=$(echo "$bumped" | wc -w | tr -d ' ')
+            git add -A apps/portal/deploy games/*/deploy
+            git commit -q -m "deploy: ${n}개 서브 프로젝트를 ${tag} 로 올린다 (${bumped}) [skip ci]"
+            git push -q origin HEAD:main && exit 0
+            sleep $((i * 3))
+          done
+          exit 1

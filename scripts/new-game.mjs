@@ -51,5 +51,5 @@ writeFileSync(kz, readFileSync(kz, 'utf8').replace(/newTag: .*/, 'newTag: latest
 mkdirSync(`games/${id}/web/public`, { recursive: true });
 mkdirSync(`games/${id}/engine/src`, { recursive: true });
 mkdirSync(`games/${id}/web/src`, { recursive: true });
-writeFileSync(`.github/workflows/release-${id}.yml`, swap(readFileSync(`.github/workflows/release-${FROM}.yml`, 'utf8')));
+// 릴리스 워크플로는 하나(.github/workflows/release.yml)라 따로 만들지 않는다 — deploy/ 가 있으면 저절로 배포 대상 (GENERAL-116)
 console.log(`games/${id} · 서버 ${serverPort} · 개발 ${devPort}`);

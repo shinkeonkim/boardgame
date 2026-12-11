@@ -144,6 +144,12 @@
   color: var(--ok);
   border-color: color-mix(in srgb, var(--ok) 35%, transparent);
 }
+.tag.bot.expert {
+  background: color-mix(in srgb, var(--danger) 22%, transparent);
+  color: var(--danger);
+  border-color: var(--danger);
+  font-weight: 700;
+}
 .bot-level {
   font: inherit;
   font-size: 0.8rem;
@@ -172,6 +178,10 @@
 }
 .bot-btn.hard {
   border-color: color-mix(in srgb, var(--danger) 50%, var(--line));
+}
+.bot-btn.expert {
+  border-color: var(--danger);
+  font-weight: 700;
 }
 .members .name-cell {
   display: inline-flex;

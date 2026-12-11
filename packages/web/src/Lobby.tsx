@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { BOT_LEVELS, BotLevel, EmoteEvent, RoomView, botLevelLabel } from '@bg/core';
+import { BASE_BOT_LEVELS, BOT_LEVELS, BotLevel, EmoteEvent, RoomView, botLevelLabel } from '@bg/core';
 import { ConfirmButton, EmoteBubble, EmoteButton, EmoteFeed, Notice, ThemeToggle, Toggle, Icon } from '@bg/ui';
 import { useGameClient } from './App';
 import type { Act } from './client';
@@ -117,7 +117,7 @@ export function Lobby({ view, act, onLeave, emotes, onEmote }: { view: RoomView;
                   <span className="mini-actions">
                     {m.bot && (
                       <select className="bot-level" aria-label={`${m.name} 난이도`} value={m.bot} onChange={(e) => act('botLevel', { id: m.id, level: e.target.value })}>
-                        {BOT_LEVELS.map((l) => (
+                        {levelsOf(view).map((l) => (
                           <option key={l.id} value={l.id}>
                             {l.label}
                           </option>
@@ -140,7 +140,7 @@ export function Lobby({ view, act, onLeave, emotes, onEmote }: { view: RoomView;
               </li>
             ))}
           </ol>
-          {isHost && players.length < maxPlayers && client.bots !== false && <AddBot act={act} />}
+          {isHost && players.length < maxPlayers && client.bots !== false && <AddBot act={act} view={view} />}
           {client.bots === false && (
             <div className="bot-add no-bots">
               <div className="bot-add-head">
@@ -212,8 +212,14 @@ export function Lobby({ view, act, onLeave, emotes, onEmote }: { view: RoomView;
   );
 }
 
+/** 이 게임이 여는 봇 난이도 (깊게 읽는 게임만 「아주 어려움」) */
+const levelsOf = (view: RoomView) => {
+  const ids = view.lobby.botLevels ?? BASE_BOT_LEVELS;
+  return BOT_LEVELS.filter((l) => ids.includes(l.id));
+};
+
 /** 방장 전용: 빈자리에 봇 넣기 (난이도를 바로 골라 한 번에) */
-function AddBot({ act }: { act: Act }) {
+function AddBot({ act, view }: { act: Act; view: RoomView }) {
   const [last, setLast] = useState<BotLevel | null>(null);
   return (
     <div className="bot-add">
@@ -222,7 +228,7 @@ function AddBot({ act }: { act: Act }) {
         <span className="muted small"> · 사람이 모자랄 때 함께해요</span>
       </div>
       <div className="row tight">
-        {BOT_LEVELS.map((l) => (
+        {levelsOf(view).map((l) => (
           <button
             key={l.id}
             className={`btn small-btn bot-btn ${l.id}`}

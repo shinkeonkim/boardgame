@@ -181,5 +181,5 @@ E2E는 서버를 스스로 띄운다. 이미 띄운 서버를 쓰려면 `E2E_ORI
 
 ## 배포
 
-- 서브 프로젝트(포털·각 게임)마다 `release-<target>.yml` → `ghcr.io/shinkeonkim/boardgame-<target>:sha-xxxx` → `<dir>/deploy/kustomization.yaml` 태그 갱신 → ArgoCD(oh-my-homelab `helm-charts/apps/boardgame-<target>.yaml`).
+- 릴리스 워크플로 하나(`release.yml`)가 번들이 바뀐 서브 프로젝트만 골라 `ghcr.io/shinkeonkim/boardgame-<target>:sha-xxxx` → `<dir>/deploy/kustomization.yaml` 태그·`bundle.sha256` 갱신을 커밋 하나로 → ArgoCD(oh-my-homelab `helm-charts/apps/boardgame-<target>.yaml`). 자세한 것은 [docs/architecture.md](docs/architecture.md#배포-단위).
 - 공개: Cloudflare Tunnel `boardgame.shinkeonkim.com` → Traefik이 경로로 나눔 (`/<게임id>` → 게임, 나머지 → 포털). 게임을 추가해도 터널은 그대로.

@@ -1,4 +1,4 @@
-import { RuleError, type EmoteDef, type GameModule, type MatchStatus } from '@bg/core';
+import { RuleError, pickByLevel, type Bot, type EmoteDef, type GameModule, type MatchStatus } from '@bg/core';
 
 export const EXTRA_EMOTES: EmoteDef[] = [];
 export const LIMITS = { rounds: [1, 5], turnTimerSec: [0, 120] } as const;
@@ -112,3 +112,50 @@ export const game: GameModule<Config, State, Move, View> = {
   continueMatch: (s, c, rng) => deal(c, s.players, s.status === 'playing' ? s.dealer : next(s.dealer, s.players), rng, [...s.winners]),
   roundsDone: (s) => s.winners.length,
 };
+
+/**
+ * 어려움 점수: 이 카드를 놓으면 줄이 그 방향으로 열린다.
+ *  - 그 방향에 내 카드가 더 있으면 좋음 (곧 또 낼 수 있고, 남을 막을 일도 없음)
+ *  - 내 다음 카드까지 사이에 있는 남의 카드 수만큼 나쁨 (남에게 길을 열어 줌)
+ *  - 그 방향에 내 카드가 하나도 없으면 아껴 둠 (남을 막는 카드)
+ */
+function openingScore(card: Card, hand: Card[], span: Span | null): number {
+  const v = sequence(card.rank);
+  const mine = new Set(hand.filter((c) => c.suit === card.suit).map((c) => sequence(c.rank)));
+  const dirs = span === null ? [-1, 1] : [v < span.low ? -1 : 1];
+  let score = 0;
+  for (const d of dirs) {
+    let gap = 0;
+    let found = false;
+    let chain = 0;
+    for (let x = v + d; x >= 2 && x <= 14; x += d) {
+      if (mine.has(x)) {
+        if (!found && gap === 0) chain++;
+        found = true;
+        if (gap > 0) break;
+      } else if (found) break;
+      else gap++;
+    }
+    const further = [...mine].filter((x) => (x - v) * d > 0).length;
+    if (!further) score -= 6;
+    else score += chain * 3 + further * 2 - gap * 1.5;
+  }
+  return score;
+}
+
+/** 세븐스 봇: 쉬움·보통은 끝에 가까운 카드부터, 어려움은 내 카드로 이어질 줄만 열고 남을 막는 카드는 아낌 */
+export const bot: Bot<View, Move> = {
+  thinkMs: [500, 1200],
+  choose({ view: v, level, rng }) {
+    const legalCards = v.hand.filter((c) => v.legal.includes(c.id));
+    if (!legalCards.length) return { type: 'pass' };
+    const smart = level === 'hard' || level === 'expert';
+    const scored = legalCards.map((card) => ({
+      move: { type: 'play' as const, card: card.id },
+      score: smart ? openingScore(card, v.hand, v.spans[card.suit])
+        : Math.abs(sequence(card.rank) - 7) * 2 + v.hand.filter((c) => c.suit === card.suit).length,
+    }));
+    return pickByLevel(scored, level, rng);
+  },
+};
+game.bot = bot;

@@ -1,4 +1,4 @@
-import { RuleError, type EmoteDef, type GameModule, type MatchStatus } from '@bg/core';
+import { RuleError, pickByLevel, trickCardScores, type Bot, type BotLevel, type EmoteDef, type GameModule, type MatchStatus } from '@bg/core';
 
 export const EXTRA_EMOTES: EmoteDef[] = [];
 export const LIMITS = { turnTimerSec: [0, 120] } as const;
@@ -186,3 +186,46 @@ export const game: GameModule<Config, State, Move, View> = {
   continueMatch: (s, c, rng) => deal(c, s.status === 'playing' ? s.dealer : next(s.dealer), rng, [...s.scores], [...s.results]),
   roundsDone: (s) => s.results.length,
 };
+
+const smart = (level: BotLevel) => level === 'hard' || level === 'expert';
+/** 손 4장으로 잡을 수 있을 것 같은 점수 (어려움은 긴 무늬 = 으뜸패 후보도 봄) */
+function bidLimit(hand: Card[], level: BotLevel) {
+  const pts = hand.reduce((a, c) => a + cardPoints(c), 0);
+  if (!smart(level)) return 14 + pts;
+  const bySuit = [0, 1, 2, 3].map((s) => hand.filter((c) => c.suit === s));
+  const longest = Math.max(...bySuit.map((cs) => cs.length));
+  const jacks = hand.filter((c) => c.rank === 11).length;
+  return 13 + pts + (longest >= 3 ? 2 : 0) + jacks;
+}
+
+/** 스물아홉 봇: 점수 카드(J·9·A·10)를 같은 편에 몰아주고 상대에게는 주지 않음 */
+export const bot: Bot<View, Move> = {
+  thinkMs: [500, 1200],
+  choose({ view: v, seat, level, rng }) {
+    if (v.phase === 'bid') {
+      const points = Math.max(MIN_BID, v.bid + 1);
+      // 같은 편이 이미 부르고 있으면 어려움은 굳이 올리지 않음
+      if (smart(level) && v.bidder >= 0 && teamOf(v.bidder) === teamOf(seat)) return { type: 'pass' };
+      const limit = bidLimit(v.hand, level) + (level === 'easy' ? Math.round(rng() * 4 - 2) : 0);
+      return points <= Math.min(MAX_BID, limit) ? { type: 'bid', points } : { type: 'pass' };
+    }
+    if (v.phase === 'trump') {
+      const weights = [0, 0, 0, 0];
+      for (const c of v.hand) weights[c.suit] += 1 + cardPoints(c) + (smart(level) ? RANKS.indexOf(c.rank) / 8 : 0);
+      return { type: 'trump', suit: weights.indexOf(Math.max(...weights)) as Suit };
+    }
+    if (v.reveal) return { type: 'reveal' };
+    const trump = v.revealed ? v.trump : null;
+    const legal = v.hand.filter((c) => v.legal.includes(c.id));
+    const scored = trickCardScores({
+      seat, players: 4, hand: v.hand, legal, trick: v.trick, want: 'win', smart: smart(level),
+      winnerOf: (plays) => trickWinner(plays, trump),
+      strength: (c) => (trump !== null && c.suit === trump ? 16 : 0) + RANKS.indexOf(c.rank),
+      isTrump: (c) => trump !== null && c.suit === trump,
+      partner: (other) => teamOf(other) === teamOf(seat),
+      points: cardPoints,
+    });
+    return pickByLevel(scored.map(({ card, score }) => ({ move: { type: 'play' as const, card: card.id }, score })), level, rng);
+  },
+};
+game.bot = bot;

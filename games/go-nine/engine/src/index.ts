@@ -1,4 +1,4 @@
-import { RuleError, type EmoteDef, type GameModule, type MatchStatus } from '@bg/core';
+import { RuleError, pickByLevel, type Bot, type BotLevel, type EmoteDef, type GameModule, type MatchStatus } from '@bg/core';
 
 export const EXTRA_EMOTES: EmoteDef[] = [];
 export const SIZE = 9;
@@ -167,3 +167,98 @@ export const game: GameModule<Config, State, Move, View> = {
   totals: (s) => s.phase === 'done' ? s.score!.totals : [0, 0],
   startNextRound: () => {}, continueMatch: (s) => s, roundsDone: (s) => Number(s.phase === 'done'),
 };
+
+/**
+ * 영역 어림: 빈 점마다 거리 3 안에서 더 가까운(같으면 수가 많은) 쪽 것으로 본다.
+ * 끝난 판의 면적 계가와 같은 방향이라, 한 수가 판을 얼마나 바꾸는지 재는 데 쓴다.
+ */
+function influence(board: Stone[], color: Stone): number {
+  let mine = 0;
+  for (let p = 0; p < AREA; p++) {
+    if (board[p] === color) { mine++; continue; }
+    if (board[p] !== 0) { mine--; continue; }
+    const px = p % SIZE;
+    const py = Math.floor(p / SIZE);
+    let a = 0;
+    let b = 0;
+    for (let q = 0; q < AREA; q++) {
+      if (!board[q]) continue;
+      const d = Math.abs((q % SIZE) - px) + Math.abs(Math.floor(q / SIZE) - py);
+      if (d > 3) continue;
+      const w = 4 - d;
+      if (board[q] === color) a += w; else b += w;
+    }
+    if (a > b) mine++;
+    else if (b > a) mine--;
+  }
+  return mine;
+}
+const libertiesOf = (board: Stone[], point: number) => [...group(board, point).borders].filter((c) => board[c] === 0).length;
+/** 내 돌로만 둘러싸인 빈 점 (메우면 내 눈을 없앰) */
+function ownEye(board: Stone[], point: number, color: Stone) {
+  if (!neighbors[point].every((n) => board[n] === color)) return false;
+  const x = point % SIZE;
+  const y = Math.floor(point / SIZE);
+  const diag = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([dx, dy]) => [x + dx, y + dy]).filter(([a, b]) => a >= 0 && b >= 0 && a < SIZE && b < SIZE);
+  const bad = diag.filter(([a, b]) => board[b * SIZE + a] !== color && board[b * SIZE + a] !== 0).length;
+  return diag.length === 4 ? bad <= 1 : bad === 0;
+}
+
+/** 한 수의 점수 (color 입장): 따냄 · 단수 살리기 · 자충 피하기 · 눈 지키기 · 영역 어림 */
+function scorePlace(board: Stone[], point: number, color: Stone): { score: number; next: Stone[] } | null {
+  const r = place(board, point, color);
+  if ('error' in r) return null;
+  const them = (3 - color) as Stone;
+  let score = (influence(r.board, color) - influence(board, color)) * 2;
+  score += r.captured * 12;
+  if (ownEye(board, point, color)) score -= 60;
+  const libs = libertiesOf(r.board, point);
+  if (libs === 1 && !r.captured) score -= 25 + group(r.board, point).cells.size * 4;
+  // 단수였던 내 돌을 이어 살림
+  for (const n of neighbors[point]) {
+    if (board[n] === color && libertiesOf(board, n) === 1 && libs >= 2) score += 10 + group(board, n).cells.size * 4;
+    if (r.board[n] === them && libertiesOf(r.board, n) === 1) score += 5;
+  }
+  const x = point % SIZE;
+  const y = Math.floor(point / SIZE);
+  const edge = Math.min(x, y, SIZE - 1 - x, SIZE - 1 - y);
+  if (edge === 0 && board.filter(Boolean).length < 20) score -= 3; // 초반 1선은 손해
+  return { score, next: r.board };
+}
+
+/**
+ * 바둑 봇: 쉬움·보통은 한 수만 보고, 어려움은 상대의 가장 좋은 응수를 빼고(2수), 아주 어려움은 후보를 더 넓게 본다.
+ * 둘 곳이 영역을 늘리지 못하면(점수 ≤ 0) 넘긴다 → 둘 다 넘기면 계가. 계가에서는 확인.
+ */
+const goBot: Bot<View, Move> = {
+  thinkMs: [600, 1400],
+  choose({ view, seat, level, rng }) {
+    if (view.phase === 'score') return { type: 'confirm', revision: view.revision };
+    const color = stoneOf(seat as Seat);
+    const them = (3 - color) as Stone;
+    const reply = level === 'hard' || level === 'expert';
+    const width = level === 'expert' ? 14 : 8;
+    let scored = view.legal.flatMap((point) => {
+      const r = scorePlace(view.board, point, color);
+      return r ? [{ move: { type: 'place' as const, point, revision: view.revision }, score: r.score, next: r.next }] : [];
+    });
+    if (reply) {
+      scored.sort((a, b) => b.score - a.score);
+      scored = scored.slice(0, width).map((c) => {
+        let best = 0;
+        for (let p = 0; p < AREA; p++) {
+          if (c.next[p]) continue;
+          const r = scorePlace(c.next, p, them);
+          if (r && r.score > best) best = r.score;
+        }
+        return { ...c, score: c.score - best * 0.6 };
+      });
+    }
+    const pass = { move: { type: 'pass' as const, revision: view.revision }, score: view.passes ? 1 : 0.5 };
+    const best = scored.reduce((a, c) => Math.max(a, c.score), -Infinity);
+    if (best <= pass.score) return pass.move;
+    return pickByLevel([...scored.map(({ move, score }) => ({ move: move as Move, score })), pass], level as BotLevel, rng);
+  },
+};
+game.bot = goBot;
+game.botLevels = ['easy', 'normal', 'hard', 'expert'];

@@ -69,6 +69,24 @@ describe('봇', () => {
     expect(rooms.rooms.size).toBe(0);
   });
 
+  it('「아주 어려움」은 게임이 botLevels로 연 경우에만 (아니면 어려움으로) — GENERAL-116', () => {
+    // Crown March는 botLevels가 없음 → 기본 세 난이도
+    const plain = withHost();
+    expect(plain.rooms.view(plain.room, plain.host).lobby.botLevels).toEqual(['easy', 'normal', 'hard']);
+    const b = plain.rooms.addBot(plain.room, plain.host, 'expert');
+    expect(b.bot).toBe('hard');
+    plain.rooms.setBotLevel(plain.room, plain.host, b.id, 'expert');
+    expect(b.bot).toBe('hard');
+    // 연 게임은 그대로
+    const opened = withHost({ ...simul, bot: { choose: () => ({ pick: 1 }) }, botLevels: ['easy', 'normal', 'hard', 'expert'] } as never);
+    expect(opened.rooms.view(opened.room, opened.host).lobby.botLevels).toContain('expert');
+    const e = opened.rooms.addBot(opened.room, opened.host, 'expert');
+    expect(e.bot).toBe('expert');
+    // 열지 않은 쉬운 쪽 난이도는 보통으로
+    const hardOnly = withHost({ ...simul, botLevels: ['normal', 'hard'] } as never);
+    expect(hardOnly.rooms.addBot(hardOnly.room, hardOnly.host, 'easy').bot).toBe('normal');
+  });
+
   it('사람 1명 + 봇 3명이 끝까지 (Crown March, 사람 차례는 시간 초과로)', () => {
     const { rooms, room, host } = withHost();
     rooms.setConfig(room, host, { turnTimerSec: 0 });

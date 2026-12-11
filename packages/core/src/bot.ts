@@ -13,15 +13,21 @@
  */
 import type { Rng } from './module';
 
-export type BotLevel = 'easy' | 'normal' | 'hard';
+export type BotLevel = 'easy' | 'normal' | 'hard' | 'expert';
 
 export const BOT_LEVELS: { id: BotLevel; label: string; hint: string }[] = [
   { id: 'easy', label: '쉬움', hint: '자주 실수해요. 처음 해 보는 사람과 함께하기 좋아요' },
   { id: 'normal', label: '보통', hint: '무난하게 둬요' },
   { id: 'hard', label: '어려움', hint: '수를 꼼꼼히 따져요' },
+  { id: 'expert', label: '아주 어려움', hint: '여러 수 앞을 끝까지 읽어요. 이기기 쉽지 않아요' },
 ];
+/** 모든 게임이 내는 난이도. 「아주 어려움」은 깊이 읽을 수 있는 게임만 GameModule.botLevels로 연다 */
+export const BASE_BOT_LEVELS: BotLevel[] = ['easy', 'normal', 'hard'];
 
-export const isBotLevel = (x: unknown): x is BotLevel => x === 'easy' || x === 'normal' || x === 'hard';
+export const isBotLevel = (x: unknown): x is BotLevel => x === 'easy' || x === 'normal' || x === 'hard' || x === 'expert';
+/** 그 게임이 열어 둔 난이도로 맞춘다 (열지 않은 「아주 어려움」은 「어려움」) */
+export const clampBotLevel = (level: BotLevel, levels: readonly BotLevel[] = BASE_BOT_LEVELS): BotLevel =>
+  levels.includes(level) ? level : level === 'expert' ? 'hard' : 'normal';
 export const botLevelLabel = (l: BotLevel) => BOT_LEVELS.find((b) => b.id === l)?.label ?? l;
 
 export interface BotContext<View> {
@@ -59,7 +65,7 @@ export function pickByLevel<Move>(scored: Scored<Move>[], level: BotLevel, rng: 
   const sorted = [...scored].sort((a, b) => b.score - a.score);
   const best = sorted.filter((s) => s.score === sorted[0].score);
   const pickBest = () => best[Math.floor(rng() * best.length)].move;
-  if (level === 'hard' || sorted.length === 1) return pickBest();
+  if (level === 'hard' || level === 'expert' || sorted.length === 1) return pickBest();
   if (level === 'normal') {
     if (rng() < 0.8) return pickBest();
     const top = sorted.slice(0, 3);
@@ -108,3 +114,85 @@ export function scoredBot<View, Move>(def: {
 /** 0 이상 정수 무작위 */
 export const randInt = (rng: Rng, n: number) => Math.floor(rng() * n);
 export const pickOne = <T>(rng: Rng, xs: readonly T[]): T => xs[randInt(rng, xs.length)];
+
+/**
+ * 두 사람·정보가 다 보이는 게임용 읽기(알파베타). 한 사람이 이어서 두는 수(칼라의 한 번 더, 점과 상자의 상자 닫기)도
+ * turn()으로 처리한다 — 그 자리가 나(seat)면 최대, 아니면 최소.
+ * 돌려주는 값: 첫 수마다 「depth 수 앞까지 읽은 점수」 (내 입장). 노드 수를 budget으로 막아 오래 걸리지 않게.
+ */
+export interface SearchDef<State, Move> {
+  moves(s: State): Move[];
+  play(s: State, m: Move): State;
+  turn(s: State): number;
+  done(s: State): boolean;
+  /** seat 입장에서 좋은 정도 (끝난 판이면 크게: ±10000 + 차이) */
+  evaluate(s: State, seat: number): number;
+  /** 좋아 보이는 수를 먼저 (가지치기가 잘 되게, 선택) */
+  order?(s: State, moves: Move[]): Move[];
+}
+export function searchScores<State, Move>(def: SearchDef<State, Move>, root: State, seat: number, depth: number, budget = 60000): Scored<Move>[] {
+  // 한 깊이씩 늘려 가며 읽고, 노드 한도를 넘기면 마지막으로 끝까지 읽은 깊이의 결과를 쓴다
+  // (중간에 끊긴 깊이를 쓰면 가지마다 읽은 깊이가 달라 점수가 엉뚱해짐)
+  let best: Scored<Move>[] | null = null;
+  let nodes = 0;
+  for (let d = 1; d <= depth; d++) {
+    const r = searchDepth(def, root, seat, d, () => ++nodes > budget);
+    if (!r) break;
+    best = r;
+    if (r.every((x) => Math.abs(x.score) >= 10000)) break; // 모든 수의 승패가 이미 정해짐
+  }
+  return best ?? searchDepth(def, root, seat, 1, () => false)!;
+}
+
+function searchDepth<State, Move>(def: SearchDef<State, Move>, root: State, seat: number, depth: number, over: () => boolean): Scored<Move>[] | null {
+  let aborted = false;
+  const ab = (s: State, d: number, alpha: number, beta: number): number => {
+    if (aborted || over()) { aborted = true; return 0; }
+    if (d <= 0 || def.done(s)) return def.evaluate(s, seat);
+    let ms = def.moves(s);
+    if (!ms.length) return def.evaluate(s, seat);
+    if (def.order) ms = def.order(s, ms);
+    if (def.turn(s) === seat) {
+      let v = -Infinity;
+      for (const m of ms) {
+        v = Math.max(v, ab(def.play(s, m), d - 1, alpha, beta));
+        alpha = Math.max(alpha, v);
+        if (alpha >= beta) break;
+      }
+      return v;
+    }
+    let v = Infinity;
+    for (const m of ms) {
+      v = Math.min(v, ab(def.play(s, m), d - 1, alpha, beta));
+      beta = Math.min(beta, v);
+      if (alpha >= beta) break;
+    }
+    return v;
+  };
+  let ms = def.moves(root);
+  if (def.order) ms = def.order(root, ms);
+  // 첫 수는 창을 열어 두고 하나씩 (수마다 정확한 점수가 있어야 난이도별 고르기가 됨)
+  const out = ms.map((move) => ({ move, score: ab(def.play(root, move), depth - 1, -Infinity, Infinity) }));
+  return aborted ? null : out;
+}
+
+/**
+ * 읽기 봇: 난이도마다 읽는 깊이가 다르고(depth), 고르기는 pickByLevel.
+ * 쉬움은 한 수만 보고 흐리게, 아주 어려움은 가장 깊게.
+ */
+export function searchBot<View, State, Move>(def: SearchDef<State, Move> & {
+  state(view: View): State;
+  depth: Record<BotLevel, number>;
+  budget?: Partial<Record<BotLevel, number>>;
+  thinkMs?: [number, number];
+}): Bot<View, Move> {
+  return {
+    thinkMs: def.thinkMs,
+    choose(ctx) {
+      const s = def.state(ctx.view);
+      const scored = searchScores(def, s, ctx.seat, def.depth[ctx.level], def.budget?.[ctx.level]);
+      if (!scored.length) throw new Error('봇: 둘 수 있는 수가 없음');
+      return pickByLevel(scored, ctx.level, ctx.rng);
+    },
+  };
+}

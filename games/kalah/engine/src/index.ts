@@ -1,4 +1,4 @@
-import { RuleError, type EmoteDef, type GameModule } from '@bg/core';
+import { RuleError, searchBot, type EmoteDef, type GameModule } from '@bg/core';
 
 export const EXTRA_EMOTES: EmoteDef[] = [];
 type Seat = 0 | 1;
@@ -12,7 +12,7 @@ export const store = (seat: number) => seat * 7 + 6;
 const other = (seat: Seat): Seat => seat === 0 ? 1 : 0;
 const isPit = (i: unknown): i is number => typeof i === 'number' && Number.isInteger(i) && i >= 0 && i < 13 && i !== 6;
 
-function sow(s: State, pit: number): State {
+export function sow(s: State, pit: number): State {
   const seat = s.turn;
   const board = [...s.board];
   const mine = store(seat);
@@ -49,8 +49,32 @@ function sow(s: State, pit: number): State {
   };
 }
 
+/** 판 점수: 저장고 차이 + 내 쪽에 남은 씨앗(끝나면 내 것이 됨)을 조금. 끝난 판은 승패가 우선 */
+function evaluate(s: State, seat: number) {
+  const me = s.board[store(seat)];
+  const them = s.board[store(1 - seat)];
+  if (s.over) return Math.sign(me - them) * 10000 + (me - them);
+  const side = (who: number) => pits(who).reduce((a, i) => a + s.board[i], 0);
+  return (me - them) * 4 + (side(seat) - side(1 - seat));
+}
+
+/** 봇: 알파베타로 몇 수 앞까지 (한 번 더 두는 수도 그대로 이어서 읽음). 쉬움 1수 · 보통 3수 · 어려움 6수 · 아주 어려움 10수 */
+export const bot = searchBot<State, State, Move>({
+  state: (v) => v,
+  moves: (s) => pits(s.turn).filter((i) => s.board[i] > 0).map((pit) => ({ type: 'sow' as const, pit, revision: s.revision })),
+  play: (s, m) => sow(s, m.pit),
+  turn: (s) => s.turn,
+  done: (s) => s.over,
+  evaluate,
+  // 저장고에 끝나는(한 번 더) 수부터
+  order: (s, ms) => [...ms].sort((a, b) => Number((b.pit + s.board[b.pit]) % 13 === store(s.turn)) - Number((a.pit + s.board[a.pit]) % 13 === store(s.turn))),
+  depth: { easy: 1, normal: 3, hard: 6, expert: 10 },
+  budget: { expert: 150000 },
+});
+
 export const game: GameModule<Config, State, Move, State> = {
   id: 'kalah', players: { min: 2, max: 2 }, defaultConfig: {},
+  bot, botLevels: ['easy', 'normal', 'hard', 'expert'],
   sanitizeConfig: () => ({}),
   validateConfig: (_, players) => players === 2 ? [] : ['칼라는 두 명이 해요'],
   lobbySummary: () => ({ text: '2명 · 구멍 6개씩 · 씨앗 48개', warnings: [], info: {} }),

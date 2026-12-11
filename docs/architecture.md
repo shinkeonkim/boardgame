@@ -35,4 +35,20 @@ RollingUpdate(maxSurge 1, maxUnavailable 0) + 상태 넘겨받기:
 
 ## 배포 단위
 
-서브 프로젝트(포털, 각 게임)마다 이미지 `ghcr.io/shinkeonkim/boardgame-<target>`, `deploy/`(kustomize), `release-<target>.yml`, ArgoCD Application, 네임스페이스, 네트워크 정책이 따로다. 공통 패키지(`packages/**`)가 바뀌면 모두 다시 배포된다.
+서브 프로젝트(포털, 각 게임)마다 이미지 `ghcr.io/shinkeonkim/boardgame-<target>`, `deploy/`(kustomize), ArgoCD Application, 네임스페이스, 네트워크 정책이 따로다. 게임마다 파드·방(`MAX_ROOMS`)·무중단 넘겨주기가 따로인 것은 그대로다.
+
+릴리스 워크플로는 하나다(`.github/workflows/release.yml`, GENERAL-116):
+
+1. **plan** — `npm test` 한 번 → `scripts/release/plan.mjs`가 모든 서브 프로젝트를 번들하고, 번들(`out/<target>`)의 sha256이 지난 배포 기록(`<deploy>/bundle.sha256`)과 다른 것만 고른다.
+2. **image** — 고른 것만 `scripts/release/runtime.Dockerfile`로 얇은 이미지를 만들어 푸시한다(병렬, 번들은 plan의 것을 그대로).
+3. **bump** — `scripts/release/bump.mjs`가 고른 것의 `newTag`와 `bundle.sha256`을 고치고 **커밋 하나**로 올린다 → ArgoCD가 바뀐 게임만 롤아웃.
+
+| 바꾼 것 | 예전 | 지금 |
+| --- | --- | --- |
+| 게임 하나의 코드 | 그 게임 1개 | 그 게임 1개 |
+| 주석·테스트·문서만 | `packages/**`면 41개 전부 | 0개 (번들이 같음) |
+| 공통 패키지 코드 | 41개 워크플로·41번 `npm test`·deploy 커밋 41개 | 번들이 바뀐 것만, `npm test` 1번, deploy 커밋 1개 |
+| 짧은 사이에 여러 번 병합 | 병합마다 전부 | 도는 동안 들어온 것은 마지막 하나로 합쳐 한 번 더 (concurrency `release`) |
+
+손으로 돌리기: Actions › release › Run workflow (`only: kalah,hex` 또는 `all`). 로컬에서 미리 보기: `node scripts/release/plan.mjs`.
+새 게임은 `deploy/`만 있으면 저절로 배포 대상이 된다(워크플로 파일을 만들지 않는다). `bundle.sha256`이 없는 서브 프로젝트는 처음 한 번 배포된다.

@@ -100,7 +100,7 @@ export function createGameServer(opts: GameServerOptions) {
     const bySize: Record<number, number> = {};
     let withPassword = 0;
     let listed = 0;
-    const bots = { easy: 0, normal: 0, hard: 0 };
+    const bots = { easy: 0, normal: 0, hard: 0, expert: 0 };
     let longest = 0;
     for (const room of rooms.rooms.values()) {
       if (room.paused && !room.match) state.paused++;
