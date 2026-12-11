@@ -80,3 +80,45 @@ export function duel(game: AnyGameModule, config: unknown, a: BotLevel, b: BotLe
   }
   return wins / games;
 }
+
+/**
+ * 실시간 게임(지난 시간으로 판단하는 게임, 예: 침묵의 숫자)을 가상 시계로 끝까지 둔다.
+ * 서버(rooms.ts stepBots)처럼 틱(botPaceMs)마다 시계를 넘기고, 지금 둘 수 있는 봇 모두에게 좌석 순서대로 묻는다.
+ * 그동안 Date.now 를 가상 시계로 바꿔 끼우고, 끝나면 되돌린다 (playOut 은 시계가 멈춰 있어 이런 게임이 끝나지 않음).
+ */
+export function playOutRealtime(game: AnyGameModule, config: unknown, levels: BotLevel[], seed = 1, maxTicks = 200000): PlayOutResult {
+  const realNow = Date.now;
+  let clock = 1_000_000;
+  Date.now = () => clock;
+  try {
+    const rng = seeded(seed);
+    const match = game.newMatch(config, levels.length, rng);
+    const actorsOf = (m: unknown) => (game.actors ? game.actors(m) : [game.turn(m)]);
+    let ticks = 0;
+    let moves = 0;
+    let illegal = 0;
+    while (game.status(match) !== 'match-over') {
+      if (ticks++ >= maxTicks) throw new Error(`playOutRealtime: ${maxTicks}틱 안에 끝나지 않음`);
+      if (game.status(match) === 'round-over') {
+        clock += 3000;
+        game.startNextRound(match, rng);
+        continue;
+      }
+      const [lo, hi] = game.botPaceMs?.(match) ?? [700, 1600];
+      clock += Math.round(lo + rng() * (hi - lo));
+      for (const seat of actorsOf(match)) {
+        if (game.status(match) !== 'playing' || !actorsOf(match).includes(seat)) continue;
+        try {
+          game.applyMove(match, seat, game.bot!.choose({ view: game.viewFor(match, seat), seat, level: levels[seat], rng }));
+        } catch {
+          illegal++;
+          game.applyMove(match, seat, game.autoMove(match, seat));
+        }
+        moves++;
+      }
+    }
+    return { totals: game.totals(match), illegal, moves, match };
+  } finally {
+    Date.now = realNow;
+  }
+}

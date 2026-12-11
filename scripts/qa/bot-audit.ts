@@ -5,7 +5,7 @@
 import { readdirSync, readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { duel, playOut, seeded, type BotLevel } from '@bg/core';
+import { duel, playOut, playOutRealtime, seeded, type BotLevel } from '@bg/core';
 import { isSpy } from '../../games/secret-mission/engine/src/config';
 const REALTIME = new Set(['silent-count']);
 /**
@@ -68,7 +68,22 @@ for (const id of ids) {
     console.log(`✓ ${id.padEnd(18)} 숨은 팀 ${h.players}인 (상대 편은 보통) ` + h.sides.map((sd) => `${sd} 승률 쉬움 ${Math.round(res[sd].easy * 100)}% 보통 ${Math.round(res[sd].normal * 100)}% 어려움 ${Math.round(res[sd].hard * 100)}%`).join(' · '));
     continue;
   }
-  if (REALTIME.has(id)) { row.realtime = true; row.ms = Date.now() - t0; rows.push(row); console.log(`- ${id}: 실시간 게임 — 시계 없는 playOut으로는 잴 수 없음 (봇은 게임 단위 테스트로 확인)`); continue; }
+  // 실시간 게임: 서버처럼 「틱(botPaceMs)마다 카드를 쥔 봇 모두에게 물음」을 가상 시계로 돌린다 (Date.now 를 바꿔 끼움)
+  if (REALTIME.has(id)) {
+    row.realtime = true;
+    const avg = {} as Record<BotLevel, number>;
+    const runs = Math.max(N, 30);
+    for (const level of ['easy', 'normal', 'hard'] as BotLevel[]) {
+      let sum = 0;
+      for (let i = 0; i < runs; i++) sum += playOutRealtime(game, game.defaultConfig, Array(players).fill(level), 700 + i).totals[0];
+      avg[level] = sum / runs;
+    }
+    row.avg = avg;
+    row.coop = true;
+    row.ms = Date.now() - t0; rows.push(row);
+    console.log(`✓ ${id.padEnd(18)} 실시간·협력 ${players}인 (가상 시계) 평균 깬 단계 쉬움 ${avg.easy.toFixed(2)} 보통 ${avg.normal.toFixed(2)} 어려움 ${avg.hard.toFixed(2)}`);
+    continue;
+  }
   if (kind === 'none') { row.ms = Date.now() - t0; rows.push(row); console.log(`- ${id}: 봇 없음 (bots: false)`); continue; }
   const config = game.defaultConfig;
   try {
@@ -144,3 +159,4 @@ function sideRate(game: any, config: unknown, h: (typeof HIDDEN_TEAMS)[string], 
   }
   return won / n;
 }
+
