@@ -14,4 +14,4 @@ labels:
 images:
 - name: ghcr.io/shinkeonkim/boardgame-kalah
   newName: ghcr.io/shinkeonkim/boardgame-kalah
-  newTag: sha-309aef1
+  newTag: sha-952b22c
