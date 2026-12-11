@@ -7,6 +7,12 @@ const T = (n: number | null, color: 0 | 1, revealed = false) => ({ n, color, rev
 export const guide: GuideDef = {
   subtitle: '숫자 금고 · 순서로 추리하기',
   icon: <Logo size={28} />,
+  summary: [
+    "다른 사람의 가려진 숫자 타일을 맞혀 모두 공개시키고, 마지막까지 남으면 이겨요.",
+    "타일은 늘 왼쪽부터 작은 숫자 순서로 놓여요. 남에게는 색만 보여요.",
+    "내 차례: 타일 한 장을 가져온 뒤, 남의 가려진 타일 하나를 골라 숫자를 말해요.",
+    "맞히면 그 타일이 공개되고 더 맞힐 수 있어요. 틀리면 방금 가져온 내 타일을 공개하고 차례가 끝나요.",
+  ],
   sections: [
     {
       id: 'goal',

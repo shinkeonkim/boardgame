@@ -18,6 +18,12 @@ const clue = (o: Partial<{ value: number | null; colors: number[]; notColors: nu
 export const guide: GuideDef = {
   subtitle: '불꽃 신호 · 함께 만드는 불꽃놀이',
   icon: <Logo size={28} />,
+  summary: [
+    "모두 한 팀이에요. 색마다 1부터 5까지 순서대로 카드를 쏘아 올려 점수(최대 25점)를 높여요.",
+    "내 카드는 나만 못 봐요. 다른 사람 카드는 모두 보여요.",
+    "내 차례에는 셋 중 하나: 힌트 주기(색이나 숫자 하나) · 카드 쏘아 올리기 · 카드 버리기(힌트 토큰 회복).",
+    "순서가 틀린 카드를 쏘면 실수 표시가 늘어요. 3번 틀리면 그대로 끝나요.",
+  ],
   sections: [
     {
       id: 'goal',

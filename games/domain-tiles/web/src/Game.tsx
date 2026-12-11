@@ -1,7 +1,7 @@
 import type { RoomView } from '@bg/core';
 import { GameConfig, GameView, LogEntry, Slot } from '@bg/domain-tiles-engine';
 import { SeatDot, seatColor } from '@bg/ui';
-import { GameScreenProps, ResultSheet, SeatList, SideNote, TableBanner, TableEmotes, TableLayout, TableTopBar, Ticker, rankOf, useLogSounds, useNarrow, usePeek, useTable } from '@bg/web';
+import { GameScreenProps, ResultSheet, SeatList, TableBanner, TableEmotes, TableLayout, TableTopBar, Ticker, rankOf, useLogSounds, useNarrow, usePeek, useTable, RulesNote } from '@bg/web';
 import { KingdomBoard } from './Kingdom';
 import { DominoView, TERRAIN } from './theme';
 
@@ -123,14 +123,11 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
               children: seat === me ? null : <KingdomBoard kingdom={k} size={c.size} cell={narrow ? 14 : 18} small />,
             }))}
           />
-          <SideNote title="규칙">
-            <div>고른 도미노는 성이나 같은 땅에 한 칸 이상 닿게 놓아요</div>
-            <div>왕국은 {c.size}×{c.size} 를 넘을 수 없어요 · 놓을 곳이 없으면 버려요</div>
-            <div>점수: 같은 땅 구역마다 칸 수 × 왕관 수</div>
-            <div>번호가 작은 도미노를 고르면 다음에 먼저 둬요</div>
+          <RulesNote>
+            <div>이번 왕국 크기: {c.size}×{c.size}</div>
             {c.middle && <div>성이 왕국 한가운데면 +10</div>}
             {c.harmony && <div>왕국을 꽉 채우면(버린 것 없이) +5</div>}
-          </SideNote>
+          </RulesNote>
         </>
       }
       overlay={

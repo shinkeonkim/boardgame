@@ -5,6 +5,12 @@ import { Logo } from './theme';
 export const guide: GuideDef = {
   subtitle: '하트 · 점수를 피하는 트릭 게임',
   icon: <Logo size={28} />,
+  summary: [
+    "점수를 피하는 게임이에요. 누가 목표 점수(기본 100점)에 닿으면 끝나고, 점수가 가장 낮은 사람이 이겨요.",
+    "돌아가며 한 장씩 내고, 처음 낸 무늬 중 가장 높은 카드를 낸 사람이 트릭(그 한 바퀴의 카드)을 가져가요.",
+    "처음 낸 무늬가 손에 있으면 꼭 그 무늬를 내요. 없으면 아무 카드나 버릴 수 있어요.",
+    "가져간 하트는 1장에 1점, 스페이드 Q는 13점이에요. 판을 시작할 때 카드 3장을 옆 사람에게 건네요.",
+  ],
   sections: [
     {
       id: 'goal',
@@ -15,8 +21,8 @@ export const guide: GuideDef = {
             트릭을 가져가면 그 안의 <b>하트는 1점</b>, <b>스페이드 Q 는 13점</b>이에요. 점수는 <b>적을수록 좋아요</b>. 누가 목표 점수(기본 100점)에 닿으면 끝나고, 가장 낮은 사람이 이겨요.
           </p>
           <div className="g-row center">
-            <PlayingCard card={{ id: 'a', suit: 1, rank: 7 }} size="sm" />
-            <PlayingCard card={{ id: 'b', suit: 0, rank: 12 }} size="sm" />
+            <PlayingCard card={{ id: "a", suit: 1, rank: 7 }} />
+            <PlayingCard card={{ id: "b", suit: 0, rank: 12 }} />
           </div>
         </>
       ),
@@ -53,6 +59,33 @@ export const guide: GuideDef = {
         <p>
           하트 13장과 스페이드 Q 를 <b>혼자 모두</b> 먹으면, 나는 0점이고 다른 사람이 모두 26점을 받아요. 위험하지만 한 방이에요.
         </p>
+      ),
+    },
+    {
+      id: 'score',
+      title: '점수 계산 예시',
+      content: (
+        <>
+          <p>한 판이 끝나면 내가 가져간 카드 중 하트와 스페이드 Q만 세요.</p>
+          <p className="muted small">예: 하트 4장 + 스페이드 Q를 가져갔다면 4 + 13 = 17점이 더해져요. 하트를 하나도 안 가져갔다면 0점이에요.</p>
+        </>
+      ),
+    },
+    {
+      id: 'players',
+      title: '3·5·6명일 때',
+      content: <p>모두 같은 장수를 받도록 낮은 카드를 빼요: 3명은 ♦2, 5명은 ♦2·♣2, 6명은 ♦2·♣2·♦3·♣3. 뺀 카드는 게임 화면 「규칙」 칸에 보여요. 건네는 방향은 왼쪽 → 오른쪽 → (짝수 인원이면 맞은편) → 안 건넴 순서로 돌아가요.</p>,
+    },
+    {
+      id: 'settings',
+      title: '방장 설정',
+      content: (
+        <ul className="g-list">
+          <li>목표 점수 30~150점</li>
+          <li>3장 건네기 켜고 끄기, 문 쏘기 켜고 끄기</li>
+          <li>다이아 J −10: 다이아 J를 가져가면 10점을 빼 줘요</li>
+          <li>차례 제한시간</li>
+        </ul>
       ),
     },
   ],

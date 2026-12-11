@@ -137,7 +137,8 @@ scripts/  local.mjs(운영과 같은 경로 게이트웨이) · bundle.mjs(이�
 **게임 방법**(`guide.tsx` + `guide-entry.tsx`): 같은 내용이 **게임 안 모달**과 **포털 게임 상세 페이지(카드 안에 펼침)** 두 곳에 나온다.
 `guide-entry.tsx`는 `import './game.css'; export { guide } from './guide';`(+ 카드 SVG defs 같은 `Globals`)만 — 포털이 이것만 필요할 때 불러온다(소켓 없음).
 그래서 guide.tsx는 `@bg/web/guide-kit`(Clip·GuideSection)만 import하고 `@bg/web` 본체(소켓)를 import하지 않는다.
-구성: 8~10개 섹션(목표·구성·차례·특수 규칙·금지·점수·끝·3~4인·설정·화면 사용법). 그림은 **실제 게임 컴포넌트로** 작게 그리고(카드·돌·보드), 점수 예시는 엔진 함수로 계산해 틀릴 수 없게. 짧은 영상은 `<Clip src="guide/move.mp4">` (파일은 `web/public/guide/`, `npm run media`가 만든다).
+글쓰기 기준은 `docs/ux-writing.md` 6절(게임 설명 쓰는 법). `summary`(한눈에 보기 3~5줄: 목표 → 내 차례 → 특별한 규칙 → 끝·점수)는 필수 — 포털·게임 방법 모달·대기실·게임 화면 「규칙」 칸(`<RulesNote />`)이 모두 이 줄을 쓴다. 게임 화면에 규칙 요약을 따로 적지 말고 `RulesNote`를 쓰고, 그 판 설정에 따라 달라지는 줄만 children으로 덧붙인다(`apps/portal/src/guides.test.ts`가 검사).
+구성: 5~9개 섹션(목표·준비·내 차례·특별한 규칙·점수(예시 포함)·끝·인원별·방장 설정·화면 사용법), 가르치는 순서대로. 그림은 **실제 게임 컴포넌트로** 작게 그리고(카드·돌·보드), 점수 예시는 엔진 함수로 계산해 틀릴 수 없게. 짧은 영상은 `<Clip src="guide/move.mp4">` (파일은 `web/public/guide/`, `npm run media`가 만든다).
 
 **meta.ts**: 포털 카드·검색·상세에 쓰인다 (players, minutes, weight, tags, accent, icon SVG, highlights, customizable). 태그는 `TAG_LABELS`에 있는 것을 우선 쓰고 새 태그면 거기에 한국어 이름을 추가.
 

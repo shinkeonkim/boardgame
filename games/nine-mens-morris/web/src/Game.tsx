@@ -1,6 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { POINTS, type Config, type Move, type View } from '@bg/nine-mens-morris-engine';
-import { ResultSheet, SeatList, SideNote, TableBanner, TableEmotes, TableLayout, TableTopBar, useChangeSound, usePeek, useTable, type GameScreenProps } from '@bg/web';
+import { ResultSheet, SeatList, TableBanner, TableEmotes, TableLayout, TableTopBar, useChangeSound, usePeek, useTable, type GameScreenProps, RulesNote } from '@bg/web';
 
 const colors = ['초록', '아이보리'];
 const arrows: Record<string, [number, number]> = {
@@ -86,12 +86,7 @@ export function Game({ view, act, notify, onLeave, emotes, onEmote }: GameScreen
     </>}
     side={<>
       <SeatList t={t} view={view} emotes={emotes} rows={counts.map((count, i) => ({ seat: i, badge: colors[i], score: `${count}개` }))} />
-      <SideNote title="규칙">
-        <div>각자 돌 9개를 번갈아 빈 교차점에 놓고, 다 놓으면 선을 따라 이웃한 빈 점으로 옮겨요</div>
-        <div>한 줄에 내 돌 3개(밀)를 만들면 상대 돌 하나를 가져와요 (밀에 든 돌은 다른 돌이 없을 때만)</div>
-        <div>돌이 3개 남으면 아무 빈 점으로 날아갈 수 있어요</div>
-        <div>상대 돌이 2개가 되거나 움직일 수 없으면 이겨요</div>
-      </SideNote>
+      <RulesNote />
     </>}
     overlay={!playing && (peek
       ? <button type="button" className="btn primary peek-btn" onClick={() => setPeek(false)}>결과 보기</button>

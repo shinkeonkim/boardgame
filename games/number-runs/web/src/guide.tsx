@@ -15,6 +15,12 @@ const Row = ({ tiles }: { tiles: { id: string; n: number; color: number }[] }) =
 export const guide: GuideDef = {
   subtitle: '숫자 잇기 · 줄과 무리로 손 비우기',
   icon: <Logo size={28} />,
+  summary: [
+    "손에 든 타일을 모두 테이블에 내려놓으면 이겨요.",
+    "타일은 묶음으로만 내요: 줄(같은 색 연속 3장 이상) 또는 무리(같은 숫자 다른 색 3~4장).",
+    "처음 낼 때는 내 타일만으로 합 30 이상을 내야 해요. 낼 게 없으면 한 장 가져와요.",
+    "처음 등록 뒤에는 테이블의 묶음을 나누고 합쳐 내 타일이 들어갈 자리를 만들 수 있어요.",
+  ],
   sections: [
     {
       id: 'goal',

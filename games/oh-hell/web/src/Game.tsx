@@ -1,6 +1,6 @@
 import { rank, type Config, type View } from '@bg/oh-hell-engine';
 import { SUITS, SUIT_NAMES, SeatDot, cardName, seatColor } from '@bg/ui';
-import { FanHand, OppSeat, ResultSheet, SeatList, SeatRing, SideNote, TableBanner, TableEmotes, TableLayout, TableTopBar, TrickFelt, emotesBySeat, rankOf, useChangeSound, usePeek, useTable, type GameScreenProps } from '@bg/web';
+import { FanHand, OppSeat, ResultSheet, SeatList, SeatRing, TableBanner, TableEmotes, TableLayout, TableTopBar, TrickFelt, emotesBySeat, rankOf, useChangeSound, usePeek, useTable, type GameScreenProps, RulesNote } from '@bg/web';
 
 /** 예측과 지금까지 가져간 묶음 (맞으면 초록, 넘치면 빨강) */
 function BidTag({ bid, taken, live }: { bid: number | null; taken: number; live: boolean }) {
@@ -74,12 +74,7 @@ export function Game({ view, act, notify, onLeave, emotes, onEmote }: GameScreen
         seat, accent: seatColor(seat), badge: seat === g.dealer ? '딜러' : undefined, score: `${g.scores[seat]}점`, scoreLabel: '누적 점수',
         children: <span className="muted small">손패 {count}장 · 예측 {g.bids[seat] ?? '—'} · 획득 {g.taken[seat]}</span>,
       }))} />
-      <SideNote title="규칙">
-        <div>판마다 가져갈 묶음 수를 미리 예측해요</div>
-        <div>처음 나온 무늬가 있으면 그 무늬를 내요 · 으뜸 무늬가 가장 강해요</div>
-        <div>예측을 정확히 맞히면 10점 + 가져간 묶음 수, 틀리면 0점</div>
-        <div>마지막에 예측하는 딜러는 합계를 그 판 묶음 수와 같게 만들 수 없어요</div>
-      </SideNote>
+      <RulesNote />
     </>}
     overlay={!playing && (peek
       ? <button className="btn primary peek-btn" onClick={() => setPeek(false)}>결과 보기</button>

@@ -20,6 +20,8 @@ import { fitZoom } from './fit';
 export { fitZoom };
 import type { Act } from './client';
 import { GuideButton } from './Guide';
+import { GuideSummary } from './guide-kit';
+import { useGameClient } from './App';
 import { CloseRoomButton, StopGameButton } from './Lobby';
 import { sound } from './sound';
 import type { Fx } from './fx';
@@ -595,6 +597,21 @@ export function SideNote({ title, className = '', children }: { title: ReactNode
       </summary>
       <div className="side-note-body">{children}</div>
     </details>
+  );
+}
+
+/**
+ * 게임 화면 옆 「규칙」 칸: 게임 방법의 한눈에 보기(guide.summary)를 그대로 보여 주고, 전체 설명으로 바로 가는 버튼을 단다.
+ * 포털·게임 방법 모달과 같은 줄을 쓰므로 설명이 어긋나지 않는다. children은 이 방 설정에 따른 덧붙임(예: 목표 점수).
+ */
+export function RulesNote({ children, className = '' }: { children?: ReactNode; className?: string }) {
+  const { guide } = useGameClient();
+  return (
+    <SideNote title="규칙" className={`rules-note ${className}`}>
+      <GuideSummary summary={guide.summary} compact />
+      {children && <div className="rules-note-extra">{children}</div>}
+      <GuideButton className="btn ghost tiny rules-note-more" label="게임 방법 전체 보기" />
+    </SideNote>
   );
 }
 

@@ -38,7 +38,7 @@ export function GuideModal({ onClose }: { onClose: () => void }) {
           <Icon name="x" />
         </button>
       </header>
-      <GuideSections sections={guide.sections} scrollable />
+      <GuideSections sections={guide.sections} summary={guide.summary} scrollable />
     </Modal>
   );
 }

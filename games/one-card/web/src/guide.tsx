@@ -6,6 +6,12 @@ const C = (suit: number, rank: number) => ({ id: `${suit}-${rank}`, suit, rank }
 export const guide: GuideDef = {
   subtitle: '원카드 · 무늬나 숫자를 맞춰 먼저 다 내기',
   icon: <Logo size={28} />,
+  summary: [
+    "손에 든 카드를 가장 먼저 다 내면 이겨요.",
+    "버린 카드와 무늬나 숫자가 같은 카드를 한 장 내요. 낼 카드가 없으면 한 장 가져와요.",
+    "2·A·조커는 공격이에요. 더 센 공격으로 막아 넘기거나, 쌓인 장수만큼 가져와요.",
+    "한 장 남으면 「원카드!」를 외쳐요. 남이 먼저 「잡았다!」를 누르면 벌칙으로 카드를 받아요.",
+  ],
   sections: [
     {
       id: 'goal',
@@ -25,10 +31,10 @@ export const guide: GuideDef = {
       content: (
         <>
           <div className="g-row center">
-            <PlayingCard card={C(1, 9)} size="sm" />
+            <PlayingCard card={C(1, 9)} />
             <span>→</span>
-            <PlayingCard card={C(1, 4)} size="sm" />
-            <PlayingCard card={C(3, 9)} size="sm" />
+            <PlayingCard card={C(1, 4)} />
+            <PlayingCard card={C(3, 9)} />
           </div>
           <p>하트 9 위에는 하트(무늬) 또는 9(숫자). 낼 카드가 없으면 더미에서 1장 가져오고 차례가 넘어가요.</p>
         </>
@@ -40,10 +46,10 @@ export const guide: GuideDef = {
       content: (
         <>
           <div className="g-row center">
-            <PlayingCard card={C(2, 2)} size="sm" />
-            <PlayingCard card={C(1, 1)} size="sm" />
-            <PlayingCard card={C(0, 1)} size="sm" />
-            <PlayingCard card={{ id: 'J1', suit: -1, rank: 1 }} size="sm" />
+            <PlayingCard card={C(2, 2)} />
+            <PlayingCard card={C(1, 1)} />
+            <PlayingCard card={C(0, 1)} />
+            <PlayingCard card={{ id: 'J1', suit: -1, rank: 1 }} />
           </div>
           <ul className="g-list">
             <li>2 → 다음 사람 +2장 · A → +3 · ♠A → +5 · 흑백 조커 +5 · 컬러 조커 +7.</li>
@@ -58,10 +64,10 @@ export const guide: GuideDef = {
       content: (
         <>
           <div className="g-row center">
-            <PlayingCard card={C(0, 7)} size="sm" />
-            <PlayingCard card={C(1, 11)} size="sm" />
-            <PlayingCard card={C(2, 12)} size="sm" />
-            <PlayingCard card={C(3, 13)} size="sm" />
+            <PlayingCard card={C(0, 7)} />
+            <PlayingCard card={C(1, 11)} />
+            <PlayingCard card={C(2, 12)} />
+            <PlayingCard card={C(3, 13)} />
           </div>
           <ul className="g-list">
             <li>7: 무늬 바꾸기 · J: 다음 사람 건너뛰기 · Q: 방향 바꾸기 · K: 한 장 더.</li>

@@ -5,6 +5,12 @@ import { DevCardView, GEM_INFO, GemToken, Logo, NobleView } from './theme';
 export const guide: GuideDef = {
   subtitle: '보석 상단 · 보석으로 카드를, 카드로 더 많은 카드를',
   icon: <Logo size={28} />,
+  summary: [
+    "개발 카드를 사서 15점에 먼저 닿으면(그 바퀴까지 마치고) 점수가 가장 높은 사람이 이겨요.",
+    "내 차례에는 넷 중 하나: 다른 색 보석 3개 가져오기 · 같은 색 보석 2개 가져오기 · 카드 예약하기 · 카드 사기.",
+    "산 카드는 그 색 보석 하나처럼 늘 할인해 줘요. 카드를 살수록 더 비싼 카드를 쉽게 사요.",
+    "보석은 10개까지만 들 수 있어요. 예약하면 황금(어떤 색으로든 쓰는 보석)을 받아요.",
+  ],
   sections: [
     {
       id: 'goal',

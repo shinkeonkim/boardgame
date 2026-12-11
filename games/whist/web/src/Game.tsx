@@ -1,6 +1,6 @@
 import { teamOf, type Config, type View } from '@bg/whist-engine';
 import { SUITS, SUIT_NAMES, SeatDot, cardName, seatColor } from '@bg/ui';
-import { FanHand, OppSeat, ResultSheet, SeatList, SeatRing, SideNote, TableBanner, TableEmotes, TableLayout, TableTopBar, TrickFelt, emotesBySeat, useChangeSound, usePeek, useTable, type GameScreenProps } from '@bg/web';
+import { FanHand, OppSeat, ResultSheet, SeatList, SeatRing, TableBanner, TableEmotes, TableLayout, TableTopBar, TrickFelt, emotesBySeat, useChangeSound, usePeek, useTable, type GameScreenProps, RulesNote } from '@bg/web';
 
 const teams = ['가 팀', '나 팀'];
 const order = (rank: number) => (rank === 1 ? 14 : rank);
@@ -53,12 +53,9 @@ export function Game({ view, act, notify, onLeave, emotes, onEmote }: GameScreen
       <SeatList t={t} view={view} emotes={emotes} rows={g.counts.map((count, seat) => ({
         seat, accent: seatColor(teamOf(seat)), badge: teamTag(seat), score: `${count}장`, scoreLabel: '남은 카드',
       }))} />
-      <SideNote title="규칙">
-        <div>맞은편 사람과 한 팀이에요</div>
-        <div>처음 나온 무늬가 있으면 그 무늬를 내요</div>
-        <div>으뜸패가 가장 강하고, 없으면 처음 무늬 중 높은 카드가 가져가요</div>
-        <div>13묶음 중 6묶음을 넘긴 만큼 팀 점수를 얻어요 · {g.config.target}점이면 끝나요</div>
-      </SideNote>
+      <RulesNote>
+        <div>이번 게임은 {g.config.target}점에 먼저 닿는 팀이 이겨요</div>
+      </RulesNote>
     </>}
     overlay={g.status !== 'playing' && (peek
       ? <button className="btn primary peek-btn" onClick={() => setPeek(false)}>결과 보기</button>

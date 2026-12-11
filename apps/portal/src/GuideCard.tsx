@@ -26,7 +26,7 @@ export function GuideCard({ game }: { game: GameMeta }) {
       {mod ? (
         <AssetBaseContext.Provider value={`/${game.id}`}>
           {mod.Globals && <mod.Globals />}
-          <GuideSections sections={mod.guide.sections} stickyTop={57} />
+          <GuideSections sections={mod.guide.sections} summary={mod.guide.summary} stickyTop={57} />
         </AssetBaseContext.Provider>
       ) : (
         <p className="muted">게임 방법을 불러오고 있어요…</p>

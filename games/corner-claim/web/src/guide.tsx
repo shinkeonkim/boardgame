@@ -19,6 +19,12 @@ const Mini = ({ cells, mark }: { cells: [number, number, number][]; mark?: [numb
 export const guide: GuideDef = {
   subtitle: '모서리 땅따먹기 · 모서리로만 이어 가기',
   icon: <Logo size={28} />,
+  summary: [
+    "조각을 최대한 많이 판에 놓아, 끝났을 때 손에 남은 칸이 가장 적으면 이겨요.",
+    "첫 조각은 내 귀퉁이(★ 칸)를 덮도록 놓아요.",
+    "그다음부터 새 조각은 내 색 조각과 꼭짓점(모서리)으로만 닿아야 해요. 내 색과 변이 닿으면 안 돼요.",
+    "놓을 곳이 없으면 그 색은 끝나요. 남은 칸 1칸당 −1점, 다 놓으면 +15점이에요.",
+  ],
   sections: [
     {
       id: 'goal',

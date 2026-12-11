@@ -7,6 +7,12 @@ const C = (suit: number, rank: number) => ({ id: `${suit}-${rank}`, suit, rank }
 export const guide: GuideDef = {
   subtitle: '홀덤 · 손패 2장과 바닥 5장으로 겨루는 칩 게임',
   icon: <Logo size={28} />,
+  summary: [
+    "칩을 모두 따거나 마지막까지 남으면 이겨요. 돈이 오가지 않는 친목용 칩 게임이에요.",
+    "내 카드 2장 + 바닥에 깔리는 공용 카드 5장 중 가장 좋은 5장으로 족보를 겨뤄요.",
+    "바닥 카드가 깔릴 때마다 돌아가며 체크(넘기기)·콜(따라 내기)·레이즈(올리기)·접기 중 하나를 골라요.",
+    "모두 접게 만들거나, 끝까지 남아 패를 공개했을 때 가장 좋은 패면 팟(모인 칩)을 가져가요.",
+  ],
   sections: [
     {
       id: 'goal',
@@ -50,7 +56,7 @@ export const guide: GuideDef = {
         <>
           <div className="g-row center">
             {[C(0, 1), C(0, 13), C(0, 12), C(0, 11), C(0, 10)].map((x) => (
-              <PlayingCard key={x.id} card={x} size="sm" />
+              <PlayingCard key={x.id} card={x} />
             ))}
           </div>
           <ul className="g-list">

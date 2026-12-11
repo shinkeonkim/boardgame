@@ -2,7 +2,7 @@ import { FormEvent, useEffect, useRef, useState } from 'react';
 import type { RoomView } from '@bg/core';
 import { GameConfig, GameView, LogEntry } from '@bg/sketch-quiz-engine';
 import { SeatDot, seatColor, Icon, iconize } from '@bg/ui';
-import { GameScreenProps, ResultSheet, SeatList, SideNote, TableBanner, TableEmotes, TableLayout, TableTopBar, rankOf, useLogSounds, usePeek, useTable } from '@bg/web';
+import { GameScreenProps, ResultSheet, SeatList, TableBanner, TableEmotes, TableLayout, TableTopBar, rankOf, useLogSounds, usePeek, useTable, RulesNote } from '@bg/web';
 import { Board } from './Board';
 
 type View = RoomView<GameView, GameConfig>;
@@ -178,12 +178,7 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
               badge: seat === g.drawer && g.status === 'playing' ? <span className="tag"><Icon name="pencil" /> 그리는 중</span> : g.solved.includes(seat) ? <span className="tag ready">정답 <Icon name="check" /></span> : null,
             }))}
           />
-          <SideNote title="규칙" className="sq-ref">
-            <div>· 차례대로 한 명이 단어를 그리고, 나머지가 맞혀요</div>
-            <div>· 먼저 맞힐수록 점수가 커요 (10 · 8 · 6 · 5 · 4 · 3…)</div>
-            <div>· 그린 사람은 맞힌 사람마다 +3, 모두 맞히면 +2 더</div>
-            <div>· 글자·숫자를 쓰면 반칙이에요</div>
-          </SideNote>
+          <RulesNote className="sq-ref" />
         </>
       }
       overlay={

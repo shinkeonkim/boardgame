@@ -1,7 +1,7 @@
 import type { RoomView } from '@bg/core';
 import { GameConfig, GameView, LogEntry } from '@bg/five-stones-engine';
 import { ConfirmButton, seatColor } from '@bg/ui';
-import { GameScreenProps, ResultSheet, SeatList, SideNote, TableBanner, TableEmotes, TableLayout, TableTopBar, Ticker, rankOf, useLogSounds, usePeek, useTable } from '@bg/web';
+import { GameScreenProps, ResultSheet, SeatList, TableBanner, TableEmotes, TableLayout, TableTopBar, Ticker, rankOf, useLogSounds, usePeek, useTable, RulesNote } from '@bg/web';
 import { Board } from './Board';
 import { StoneView, stoneName } from './theme';
 
@@ -97,12 +97,10 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
           {me >= 0 && g.status === 'playing' && (
             <ConfirmButton small label="돌 던지기 (기권)" warning="이번 판을 지게 돼요" onConfirm={() => act('move', { move: { type: 'resign' } })} />
           )}
-          <SideNote title="규칙">
-            <div>흑이 먼저, 번갈아 한 수씩</div>
-            <div>가로·세로·대각선으로 다섯을 먼저 이으면 승리</div>
+          <RulesNote>
             <div>{c.exactFive ? '여섯 이상(장목)은 이긴 것으로 치지 않아요' : '여섯 이상 이어도 이겨요'}</div>
             {c.rounds > 1 && <div>판마다 흑백을 바꿔요 · {c.rounds}판 중 과반</div>}
-          </SideNote>
+          </RulesNote>
         </>
       }
       overlay={

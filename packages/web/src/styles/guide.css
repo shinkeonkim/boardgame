@@ -172,11 +172,15 @@
   vertical-align: -3px;
 }
 .g-clip {
-  margin: 14px 0 6px;
+  margin: 14px auto 6px;
+  /* 영상은 1440×900 — 넓은 포털 화면에서 늘어나 흐려지지 않게 폭을 묶는다 */
+  max-width: 760px;
 }
 .g-clip video {
   display: block;
   width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
   border-radius: 12px;
   border: 1px solid var(--line);
   background: #000;
@@ -205,3 +209,61 @@
   color: var(--muted);
 }
 
+
+/* 한눈에 보기 (GuideDef.summary) — 포털·모달·대기실·게임 화면이 같은 줄을 쓴다 */
+.g-summary {
+  list-style: none;
+  counter-reset: gs;
+  margin: 0;
+  padding: 14px 16px;
+  display: grid;
+  gap: 8px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.g-summary li {
+  counter-increment: gs;
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 8px;
+  align-items: start;
+}
+.g-summary li::before {
+  content: counter(gs);
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink, #fff);
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+.g-summary.compact {
+  padding: 0;
+  background: none;
+  border: 0;
+  gap: 6px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+.g-summary.compact li {
+  grid-template-columns: 18px 1fr;
+  gap: 6px;
+}
+.g-summary.compact li::before {
+  width: 18px;
+  height: 18px;
+  font-size: 0.68rem;
+}
+.g-summary-wrap {
+  padding: 0 0 4px;
+}
+.g-summary-wrap h3 {
+  margin: 0 0 8px;
+}

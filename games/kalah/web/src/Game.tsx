@@ -1,5 +1,5 @@
 import { game, pits, store, type Config, type State } from '@bg/kalah-engine';
-import { ResultSheet, SeatList, SideNote, TableBanner, TableEmotes, TableLayout, TableTopBar, Ticker, rankOf, useChangeSound, usePeek, useTable, type GameScreenProps } from '@bg/web';
+import { ResultSheet, SeatList, RulesNote, TableBanner, TableEmotes, TableLayout, TableTopBar, Ticker, rankOf, useChangeSound, usePeek, useTable, type GameScreenProps } from '@bg/web';
 
 const BEADS = ['#2f8f6f', '#3a7fd1', '#d0533a', '#e0a43a', '#7a5bc7', '#2aa0a8'];
 /** 씨앗(유리구슬)을 구멍 안에 흩어 놓는 자리: 가운데부터 바깥으로 도는 고정 무늬 (새로 그려도 같은 자리) */
@@ -80,12 +80,7 @@ export function Game({ view, act, notify, onLeave, emotes, onEmote }: GameScreen
     </>}
     side={<>
       <SeatList t={t} view={view} emotes={emotes} rows={totals.map((n, seat) => ({ seat, score: `저장고 ${n}개` }))} />
-      <SideNote title="규칙">
-        <div>내 쪽 구멍 하나의 씨앗을 모두 집어 오른쪽으로 한 개씩 뿌려요 (상대 저장고는 건너뛰어요)</div>
-        <div>마지막 씨앗이 내 저장고에 들어가면 한 번 더 둬요</div>
-        <div>마지막 씨앗이 내 쪽 빈 구멍에 떨어지면 맞은편 씨앗과 함께 가져와요</div>
-        <div>한쪽 구멍이 모두 비면 끝, 남은 씨앗은 그쪽 사람 저장고로 · 많이 모은 사람이 이겨요</div>
-      </SideNote>
+      <RulesNote />
     </>}
     overlay={g.over && (peek
       ? <button type="button" className="btn primary peek-btn" onClick={() => setPeek(false)}>결과 보기</button>
