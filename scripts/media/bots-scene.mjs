@@ -41,6 +41,7 @@ const GAMES = {
   sevens: { bots: 4, secs: 18, cover: 12 },
   cuckoo: { bots: 6, secs: 18, cover: 8 },
   kalah: { bots: 2, secs: 16, cover: 10 },
+  'go-nine': { bots: 2, secs: 18, cover: 14 },
   'nine-mens-morris': { bots: 2, secs: 18, cover: 14 },
   hex: { bots: 2, secs: 16, cover: 11 },
   'dot-boxes': { bots: 2, secs: 18, cover: 14 },
@@ -135,10 +136,10 @@ try {
     // 표지 (포털 카드) · 게임 방법 영상 · README용 GIF
     const covers = join(ROOT, 'apps/portal/public/covers');
     mkdirSync(covers, { recursive: true });
-    await run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(conf.cover), '-i', clipPath(id, 'play'), '-frames:v', '1', '-vf', 'scale=1280:-1', '-q:v', '3', join(covers, `${id}-play.jpg`)]);
+    await run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(conf.cover), '-i', clipPath(id, 'play'), '-frames:v', '1', '-vf', 'scale=1920:-1:flags=lanczos', '-q:v', '3', join(covers, `${id}-play.jpg`)]);
     const guide = join(ROOT, `games/${id}/web/public/guide`);
     mkdirSync(guide, { recursive: true });
-    await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', clipPath(id, 'play'), '-vf', 'scale=960:-2:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', join(guide, 'play.mp4')]);
+    await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', clipPath(id, 'play'), '-vf', 'scale=1440:-2:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', join(guide, 'play.mp4')]);
     await gif(id, 'play', 720, 8, 1);
     console.log(`  ✓ ${id}: ${existsSync(join(covers, `${id}-play.jpg`)) ? "게임 화면" : "게임 화면 없음"} · 영상 · GIF`);
   }

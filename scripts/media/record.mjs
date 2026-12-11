@@ -78,7 +78,7 @@ for (const t of targets) {
     if (!existsSync(clipPath(t, n)) || (only.length && !only.includes(n))) continue;
     const dir = join(ROOT, `games/${t}/web/public/guide`);
     mkdirSync(dir, { recursive: true });
-    await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', clipPath(t, n), '-vf', 'scale=960:-2:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', join(dir, `${out}.mp4`)]);
+    await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', clipPath(t, n), '-vf', 'scale=1440:-2:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', join(dir, `${out}.mp4`)]);
   }
 }
 console.log('done', readdirSync(MEDIA));

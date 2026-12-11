@@ -9,6 +9,8 @@ import { createServer, request } from 'node:http';
 import { connect } from 'node:net';
 
 const PORT = Number(process.env.PORT ?? 8080);
+// 다른 작업 폴더의 로컬 게이트웨이와 함께 띄울 때: 내부 포트(3000·3101~·9460~)를 PORT_OFFSET만큼 옮긴다
+const OFF = Number(process.env.PORT_OFFSET ?? 0);
 const games = readdirSync('games').filter((id) => existsSync(`games/${id}/server/dist/server.cjs`));
 const routes = new Map();
 const children = [];
@@ -21,17 +23,17 @@ function start(name, script, env) {
 }
 
 // 관리자 페이지(/admin): 로컬에서는 Cloudflare Access 없이(ADMIN_DEV), 게임 서버 내부 포트는 9461부터
-const adminUrls = Object.fromEntries(games.map((id, i) => [id, `http://localhost:${9461 + i}`]));
-start('portal', 'apps/portal/dist-server/server.cjs', { PORT: '3000', STATIC_DIR: 'apps/portal/dist', METRICS_PORT: '9460', ADMIN_DEV: '1', ADMIN_GAME_URLS: JSON.stringify(adminUrls) });
+const adminUrls = Object.fromEntries(games.map((id, i) => [id, `http://localhost:${9461 + OFF + i}`]));
+start('portal', 'apps/portal/dist-server/server.cjs', { PORT: String(3000 + OFF), STATIC_DIR: 'apps/portal/dist', METRICS_PORT: String(9460 + OFF), ADMIN_DEV: '1', ADMIN_GAME_URLS: JSON.stringify(adminUrls) });
 games.forEach((id, i) => {
-  const port = 3101 + i;
+  const port = 3101 + OFF + i;
   routes.set(id, port);
-  start(id, `games/${id}/server/dist/server.cjs`, { PORT: String(port), STATIC_DIR: `games/${id}/web/dist`, MAX_ROOMS: '50', METRICS_PORT: String(9461 + i) });
+  start(id, `games/${id}/server/dist/server.cjs`, { PORT: String(port), STATIC_DIR: `games/${id}/web/dist`, MAX_ROOMS: '50', METRICS_PORT: String(9461 + OFF + i) });
 });
 
 const target = (url) => {
   const first = (url ?? '/').split('/')[1]?.split('?')[0];
-  return routes.get(first) ?? 3000;
+  return routes.get(first) ?? 3000 + OFF;
 };
 
 const gw = createServer((req, res) => {
