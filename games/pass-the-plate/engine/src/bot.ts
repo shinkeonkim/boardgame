@@ -54,6 +54,38 @@ function value(t: Played[], dish: Dish, left: number, v: GameView, level: string
   }
 }
 
+/**
+ * 어려움: 손패는 돌고 돌아 다시 온다 → 지금 손에 같은 요리가 더 있으면 세트를 채울 가능성이 크다.
+ * (사람이 n명이면 n−1명이 한 장씩 가져간 뒤 돌아오므로, 남는 장수 ≈ 같은 요리 수 − (n−1)/2 로 어림)
+ */
+function setValue(t: Played[], dish: Dish, left: number, v: GameView, hand: Dish[]): number | null {
+  const n = (d: Dish) => t.filter((p) => p.dish === d).length;
+  const loss = (v.players - 1) / 2;
+  const more = (d: Dish) => Math.max(0, hand.filter((x) => x === d).length - 1 - loss);
+  const comesBack = left > v.players;
+  switch (dish) {
+    case 'tempura': {
+      if (n('tempura') % 2 === 1) return 5;
+      return comesBack && more('tempura') >= 1 ? 3.6 : left >= 2 ? 1.6 : 0.1;
+    }
+    case 'sashimi': {
+      const k = n('sashimi') % 3;
+      if (k === 2) return 10;
+      const m = more('sashimi');
+      if (k === 1) return comesBack && m >= 1 ? 6.5 : left > v.players * 2 ? 2.5 : 0.2;
+      return comesBack && m >= 2 ? 5 : left > v.players * 3 ? 1.6 : 0.1;
+    }
+    case 'wasabi': {
+      const nigiri = hand.filter((d) => d === 'squid' || d === 'salmon').length;
+      return comesBack && nigiri - loss >= 1 ? 4.5 : left >= 4 ? 2 : 0;
+    }
+    case 'chopsticks':
+      return left >= 5 && v.players >= 3 ? 2 : 0.5;
+    default:
+      return null;
+  }
+}
+
 /** 다음 사람이 이 카드를 얼마나 원할지 (가로채기) */
 function denial(v: GameView, dish: Dish, left: number): number {
   const next = (v.me + v.dir + v.players) % v.players;
@@ -68,7 +100,9 @@ export const plateBot: Bot<GameView, Move> = {
     const v = ctx.view;
     const t = v.tableaus[v.me] ?? [];
     const left = v.hand.length;
-    const val = (d: Dish) => value(t, d, left, v, ctx.level) + (ctx.level === 'hard' ? denial(v, d, left) : 0);
+    const hard = ctx.level === 'hard' || ctx.level === 'expert';
+    const dishes = v.hand.map((c) => c.dish);
+    const val = (d: Dish) => (hard ? setValue(t, d, left, v, dishes) ?? value(t, d, left, v, 'hard') : value(t, d, left, v, ctx.level)) + (hard ? denial(v, d, left) : 0);
     const scored: Scored<Move>[] = v.hand.map((c) => ({ move: { type: 'pick', cardId: c.id }, score: val(c.dish) }));
     if (v.canChopsticks && ctx.level !== 'easy') {
       const ranked = [...v.hand].sort((a, b) => val(b.dish) - val(a.dish));

@@ -55,6 +55,35 @@ function anyMove(v: GameView, rng: () => number): Move {
   return out[Math.floor(rng() * out.length)];
 }
 
+/**
+ * 어려움: 모르는 자리 중 숫자 n이 나올 확률이 가장 큰 곳 (남은 카드 수로 계산).
+ *  남은 카드 = 숫자마다 3장 − 내 손패 − 가져간 셋 − 기억나는 카드.
+ *  손패는 정렬돼 있으니 남의 low 끝 = 그 손에서 가장 작은 수 → P(최소 = n) ≈ F(≥n)^h − F(>n)^h, high 끝은 반대.
+ */
+function bestGuess(v: GameView, mem: Map<string, number>, n: number): { move: Move; p: number } | null {
+  const left = Array(13).fill(3);
+  left[0] = 0;
+  for (const c of v.hand) left[c.n]--;
+  for (const t of v.trios) for (const x of t) left[x] -= 3;
+  const inPlay = new Set<string>([...v.middle.filter((x): x is string => !!x), ...v.hands.flatMap((h) => [h.lowId, h.highId, ...h.openIds].filter((x): x is string => !!x))]);
+  for (const [id, x] of mem) if (inPlay.has(id) && !v.hand.some((c) => c.id === id)) left[x]--;
+  const pool = left.reduce((a, b) => a + Math.max(0, b), 0);
+  if (!pool || left[n] <= 0) return null;
+  const frac = (pred: (x: number) => boolean) => left.reduce((a, c, x) => a + (pred(x) ? Math.max(0, c) : 0), 0) / pool;
+  const cands: { move: Move; p: number }[] = [];
+  v.hands.forEach((h, s) => {
+    if (s === v.me) return;
+    const size = Math.max(1, h.count - h.openIds.length);
+    if (h.lowId && !mem.has(h.lowId)) cands.push({ move: { type: 'reveal', seat: s, end: 'low' }, p: frac((x) => x >= n) ** size - frac((x) => x > n) ** size });
+    if (h.highId && h.highId !== h.lowId && !mem.has(h.highId)) cands.push({ move: { type: 'reveal', seat: s, end: 'high' }, p: frac((x) => x <= n) ** size - frac((x) => x < n) ** size });
+  });
+  v.middle.forEach((id, idx) => {
+    if (id && !v.flips.some((f) => f.id === id) && !mem.has(id)) cands.push({ move: { type: 'reveal', seat: -1, idx }, p: left[n] / pool });
+  });
+  if (!cands.length) return null;
+  return cands.reduce((a, b) => (b.p > a.p ? b : a));
+}
+
 export const trioBot: Bot<GameView, Move> = {
   thinkMs: [700, 1500],
   choose(ctx: BotContext<GameView>): Move {
@@ -64,7 +93,10 @@ export const trioBot: Bot<GameView, Move> = {
       const scored: Scored<Move>[] = [];
       for (let n = 1; n <= 12; n++) {
         const r = reach(v, mem, n);
-        if (r.first) scored.push({ move: r.first, score: r.count * 10 + (n === 7 && v.config.sevenWins ? 3 : 0) + ctx.rng() });
+        if (!r.first) continue;
+        // 어려움: 아는 장수가 모자라면, 모자란 장을 찾을 확률까지 (같은 장수면 남은 걸 찾기 쉬운 숫자부터)
+        const extra = (ctx.level === 'hard' || ctx.level === 'expert') && r.count < 3 ? (bestGuess(v, mem, n)?.p ?? 0) * 8 : 0;
+        scored.push({ move: r.first, score: r.count * 10 + extra + (n === 7 && v.config.sevenWins ? 3 : 0) + ctx.rng() });
       }
       if (!scored.length) return anyMove(v, ctx.rng);
       return pickByLevel(scored, ctx.level, ctx.rng);
@@ -72,6 +104,10 @@ export const trioBot: Bot<GameView, Move> = {
     const n = v.flips[0].n;
     const r = reach(v, mem, n);
     if (r.first) return r.first;
+    if (ctx.level === 'hard' || ctx.level === 'expert') {
+      const g = bestGuess(v, mem, n);
+      if (g) return g.move;
+    }
     // 모르면 걸어 보기: 작은 숫자는 남의 low, 큰 숫자는 high, 아니면 모르는 가운데
     const end = n <= 6 ? 'low' : 'high';
     const others = v.hands.map((h, s) => ({ h, s })).filter(({ h, s }) => s !== v.me && (end === 'low' ? h.lowId : h.highId) && !mem.has((end === 'low' ? h.lowId : h.highId)!));

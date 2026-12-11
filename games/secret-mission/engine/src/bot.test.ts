@@ -13,7 +13,7 @@ describe('봇', () => {
     }
   });
   it('어려운 요원들이 쉬운 요원들보다 자주 이긴다 (첩자는 보통)', () => {
-    const rate = (agentLevel: 'easy' | 'hard') => {
+    const rate = (agentLevel: 'easy' | 'normal' | 'hard') => {
       let won = 0;
       const N = 120;
       for (let k = 0; k < N; k++) {
@@ -33,6 +33,9 @@ describe('봇', () => {
     };
     const hard = rate('hard');
     const easy = rate('easy');
+    // GENERAL-120: 어려움 요원은 가능한 첩자 배치를 모두 따져 추론 → 보통보다도 자주 이김
+    const normal = rate('normal');
+    expect(hard).toBeGreaterThan(normal);
     console.log('secret-mission 요원 승률 어려움', hard, '쉬움', easy);
     expect(hard).toBeGreaterThan(easy);
   });
