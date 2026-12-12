@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { game, roundScores, type Config, type State } from '@bg/dot-boxes-engine';
 import { seatColor } from '@bg/ui';
-import { ResultSheet, SeatList, SideNote, TableBanner, TableEmotes, TableLayout, TableTopBar, rankOf, useChangeSound, usePeek, useTable, type GameScreenProps } from '@bg/web';
+import { ResultSheet, SeatList, TableBanner, TableEmotes, TableLayout, TableTopBar, rankOf, useChangeSound, usePeek, useTable, type GameScreenProps, RulesNote } from '@bg/web';
 
 function adjacentBoxes(edge: number | null | undefined, n: number): number[] {
   if (edge == null || edge < 0) return [];
@@ -69,11 +69,7 @@ export function Game({ view, act, notify, onLeave, emotes, onEmote }: GameScreen
     </>}
     side={<>
       <SeatList t={t} view={view} emotes={emotes} rows={scores.map((score, seat) => ({ seat, accent: seatColor(seat), score: `${score}개` }))} />
-      <SideNote title="규칙">
-        <div>번갈아 이웃한 두 점 사이에 선을 하나씩 그어요</div>
-        <div>상자의 네 번째 선을 그으면 그 상자를 가지고 한 번 더 그어요</div>
-        <div>상자가 모두 차면 끝 · 상자를 많이 가진 사람이 이겨요</div>
-      </SideNote>
+      <RulesNote />
     </>}
     overlay={g.status !== 'playing' && (peek
       ? <button className="btn primary peek-btn" onClick={() => setPeek(false)}>결과 보기</button>

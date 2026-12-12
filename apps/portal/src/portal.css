@@ -33,6 +33,7 @@
   flex: 1;
 }
 .ph-nav a {
+  white-space: nowrap;
   padding: 7px 12px;
   border-radius: var(--r-md);
   color: var(--muted);
@@ -310,7 +311,8 @@ a.chip {
 }
 .game-art {
   position: relative;
-  aspect-ratio: 16 / 10;
+  /* 표지(covers/<id>.jpg)는 1280×720 — 같은 16:9로 두어 잘리지 않게 */
+  aspect-ratio: 16 / 9;
   background: linear-gradient(135deg, color-mix(in srgb, var(--accent-game) 70%, #000), color-mix(in srgb, var(--accent-game) 35%, var(--panel)));
   display: grid;
   place-items: center;
@@ -406,31 +408,110 @@ a.chip {
   min-width: min(100%, 320px);
   max-width: 520px;
 }
-.search-body {
+/* 필터: 결과 위 가로 막대 (인원·시간·난이도·봇 한 줄 + 특징 묶음, 「종류」 말고는 접어 둠) */
+.filter-bar {
   display: grid;
-  gap: var(--sp-4);
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
 }
-@media (min-width: 900px) {
-  .search-body {
-    grid-template-columns: 280px minmax(0, 1fr);
-    align-items: start;
-  }
-  .filters {
-    position: sticky;
-    top: 72px;
-  }
-}
-.filters {
+.f-main {
   display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
+  flex-wrap: wrap;
+  gap: var(--sp-3) var(--sp-5, 28px);
+  align-items: end;
 }
-.f-group h3 {
-  margin: 0 0 var(--sp-2);
+.f-group h3,
+.f-tags h3 {
+  margin: 0 0 6px;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  color: var(--muted);
 }
 .f-group .segmented {
-  display: grid;
-  width: 100%;
+  display: inline-grid;
+  grid-auto-flow: column;
+}
+.f-tags {
+  padding-top: var(--sp-3);
+  border-top: 1px dashed var(--line);
+}
+.f-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.f-chip:disabled {
+  opacity: 0.4;
+}
+.f-count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.f-bots {
+  padding: 7px 14px;
+}
+.f-more {
+  justify-self: start;
+}
+.results-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.search-top p {
+  margin: 4px 0 0;
+}
+@media (max-width: 760px) {
+  .f-main {
+    display: grid;
+  }
+  .f-group .segmented {
+    display: grid;
+    width: 100%;
+  }
+}
+
+/* 게임 찾기 목록: 촘촘한 카드 (넓은 화면 3~4열) */
+.game-grid.compact {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 268px), 1fr));
+  gap: var(--sp-3);
+}
+.game-card.compact .gc-body {
+  gap: 8px;
+  padding: 12px 14px 14px;
+}
+.game-card.compact .gc-title h3 {
+  font-size: 1rem;
+}
+.gc-sub {
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.game-card.compact .gc-tagline {
+  font-size: 0.86rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: calc(0.86rem * 1.5 * 2);
+}
+.game-card.compact .game-stats {
+  font-size: 0.78rem;
+  gap: 4px 10px;
+}
+.game-card.compact .gc-actions .btn {
+  padding-block: 7px;
+  font-size: 0.88rem;
 }
 .results-head {
   display: flex;
@@ -636,6 +717,10 @@ a.chip {
 .game-shot img {
   display: block;
   width: 100%;
+  /* width·height 속성은 비율 힌트로만 (고정 높이로 찌그러지지 않게) */
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
   border-radius: 12px;
   border: 1px solid var(--line);
   box-shadow: var(--shadow);
@@ -994,4 +1079,31 @@ a.chip {
 }
 .me-clear {
   text-align: center;
+}
+.game-card.compact .gc-title > div {
+  min-width: 0;
+}
+.game-card.compact .gc-title h3 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.game-card.compact .game-stats li {
+  white-space: nowrap;
+}
+/* 좁은 화면: 조건은 「조건 고르기」로 접고 펼친다 */
+.f-toggle {
+  display: none;
+}
+@media (max-width: 760px) {
+  .f-toggle {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: var(--sp-3);
+  }
+  .filter-bar.closed {
+    display: none;
+  }
 }

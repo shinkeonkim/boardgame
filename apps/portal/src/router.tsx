@@ -2,10 +2,12 @@ import { AnchorHTMLAttributes, MouseEvent, useEffect, useState } from 'react';
 
 /** 아주 작은 라우터: pushState + popstate. 게임 페이지(/<id>/)는 다른 앱이므로 일반 링크로 이동 */
 const listeners = new Set<() => void>();
-export function navigate(to: string) {
-  history.pushState(null, '', to);
+/** replace: 기록을 쌓지 않고 바꾼다 (필터처럼 같은 화면 안의 변화 — 스크롤도 그대로 둔다) */
+export function navigate(to: string, { replace = false }: { replace?: boolean } = {}) {
+  if (replace) history.replaceState(null, '', to);
+  else history.pushState(null, '', to);
   listeners.forEach((l) => l());
-  scrollTo({ top: 0 });
+  if (!replace) scrollTo({ top: 0 });
 }
 export function useRoute() {
   const [loc, setLoc] = useState({ path: location.pathname, search: location.search });

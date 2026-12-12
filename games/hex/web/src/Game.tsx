@@ -1,6 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { canSwap, colorOf, game, type Config, type State } from '@bg/hex-engine';
-import { ResultSheet, SeatList, SideNote, TableBanner, TableEmotes, TableLayout, TableTopBar, rankOf, useChangeSound, usePeek, useTable, type GameScreenProps } from '@bg/web';
+import { ResultSheet, SeatList, TableBanner, TableEmotes, TableLayout, TableTopBar, rankOf, useChangeSound, usePeek, useTable, type GameScreenProps, RulesNote } from '@bg/web';
 
 const names = ['주황', '파랑'];
 const goals = ['위아래', '좌우'];
@@ -79,11 +79,7 @@ export function Game({ view, act, notify, onLeave, emotes, onEmote }: GameScreen
       <SeatList t={t} view={view} emotes={emotes} rows={totals.map((wins, seat) => ({
         seat, badge: <span className="hex-badge" data-color={colorOf(g, seat)}>{names[colorOf(g, seat)]}</span>, score: `${wins}승`,
       }))} />
-      <SideNote title="규칙">
-        <div>번갈아 빈 칸에 내 색 돌을 하나씩 놓아요</div>
-        <div>주황은 위아래, 파랑은 좌우 같은 색 가장자리를 내 돌로 이으면 이겨요 (비기는 일은 없어요)</div>
-        <div>두 번째 사람은 첫 수 대신 첫 돌의 진영을 가져올 수 있어요</div>
-      </SideNote>
+      <RulesNote />
     </>}
     overlay={g.status !== 'playing' && (peek
       ? <button className="btn primary peek-btn" onClick={() => setPeek(false)}>결과 보기</button>

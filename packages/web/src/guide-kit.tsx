@@ -14,7 +14,24 @@ export interface GuideSection {
 export interface GuideDef {
   subtitle: string;
   icon: ReactNode;
+  /**
+   * 한눈에 보기: 처음 하는 사람이 이것만 읽어도 첫 차례를 둘 수 있게 3~5줄 (목표 → 내 차례 → 끝·점수).
+   * 포털 상세 페이지 · 게임 방법 모달 머리 · 대기실 · 게임 화면 「규칙」 칸이 모두 이 줄을 그대로 쓴다 (설명이 서로 어긋나지 않게).
+   */
+  summary: string[];
   sections: GuideSection[];
+}
+
+/** 한눈에 보기 (번호 목록). compact면 게임 화면 옆 칸처럼 좁은 곳용 */
+export function GuideSummary({ summary, compact }: { summary: string[]; compact?: boolean }) {
+  if (!summary.length) return null;
+  return (
+    <ol className={`g-summary ${compact ? 'compact' : ''}`} aria-label="한눈에 보기">
+      {summary.map((line, i) => (
+        <li key={i}>{line}</li>
+      ))}
+    </ol>
+  );
 }
 
 /** 영상 등 게임 정적 파일의 주소 앞부분 (게임 안: Vite base, 포털: `/<게임id>`) */
@@ -37,7 +54,9 @@ export function Clip({ src, caption }: { src: string; caption: string }) {
  * 목차 칩 + 섹션 본문. 스크롤하면 목차가 따라 강조된다.
  * scrollRoot가 없으면(포털 페이지처럼) 창 스크롤 기준, stickyNav면 목차가 위에 붙어 있다.
  */
-export function GuideSections({ sections, scrollable, stickyTop }: { sections: GuideSection[]; scrollable?: boolean; stickyTop?: number }) {
+export function GuideSections({ sections: own, summary, scrollable, stickyTop }: { sections: GuideSection[]; summary?: string[]; scrollable?: boolean; stickyTop?: number }) {
+  // 한눈에 보기가 있으면 맨 앞 섹션으로 (목차 첫 칩)
+  const sections = summary?.length ? [{ id: 'summary', title: '한눈에 보기', content: <GuideSummary summary={summary} /> }, ...own] : own;
   const [active, setActive] = useState(sections[0]?.id);
   const body = useRef<HTMLDivElement>(null);
   useEffect(() => {

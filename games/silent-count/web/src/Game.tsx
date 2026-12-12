@@ -1,7 +1,7 @@
 import type { RoomView } from '@bg/core';
 import { GameConfig, GameView, LogEntry } from '@bg/silent-count-engine';
 import { CardBack, EmoteBubble, Icon, SeatDot, seatColor } from '@bg/ui';
-import { GameScreenProps, ResultSheet, SeatList, SideNote, TableBanner, TableEmotes, TableLayout, TableTopBar, Ticker, emotesBySeat, useLogSounds, usePeek, useTable, SeatRing } from '@bg/web';
+import { GameScreenProps, ResultSheet, SeatList, TableBanner, TableEmotes, TableLayout, TableTopBar, Ticker, emotesBySeat, useLogSounds, usePeek, useTable, SeatRing, RulesNote } from '@bg/web';
 import { Lives, NumCard, Stars } from './theme';
 
 type View = RoomView<GameView, GameConfig>;
@@ -158,13 +158,7 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
               children: <span className="small muted">카드 {n}장{g.starVotes[seat] ? ' · 수리검 쓰자' : ''}</span>,
             }))}
           />
-          <SideNote title="규칙">
-            <div>차례가 없어요 — 누구든 아무 때나 가장 낮은 카드를 내요</div>
-            <div>모두의 카드가 작은 순서로 나와야 해요</div>
-            <div>어긋나면 생명 -1, 더 작은 카드는 모두 버려요</div>
-            <div>수리검: 카드를 가진 사람이 모두 「쓰자」면 각자 가장 낮은 카드를 버려요</div>
-            <div>숫자를 말이나 손짓으로 알려 주면 안 돼요</div>
-          </SideNote>
+          <RulesNote />
         </>
       }
       overlay={

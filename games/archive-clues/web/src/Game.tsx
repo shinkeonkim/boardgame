@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { BOXES, ROLES, SLOTS, type Config, type Move, type View } from '@bg/archive-clues-engine';
 import { seatColor } from '@bg/ui';
-import { SeatList, SideNote, TableBanner, TableEmotes, TableLayout, TableTopBar, useChangeSound, usePeek, useTable, type GameScreenProps } from '@bg/web';
+import { SeatList, TableBanner, TableEmotes, TableLayout, TableTopBar, useChangeSound, usePeek, useTable, type GameScreenProps, RulesNote } from '@bg/web';
 
 const kinds = { original: '원본', summary: '요약' } as const;
 type Submission = (move: Move) => void;
@@ -86,11 +86,7 @@ export function Game({ view, act, notify, onLeave, emotes, onEmote }: GameScreen
         seat, accent: seatColor(seat), badge: ROLES[role], score: publishing
           ? done.has(seat) ? '공개함' : '대기' : g.voted[seat] ? '지목함' : '대기',
       }))} />
-      <SideNote title="규칙">
-        <div>여덟 상자 중 전시 기록이 든 상자 하나를 모두 함께 찾아요</div>
-        <div>차례마다 내 단서 둘 중 하나를 공개해요. 원본은 방 전체에서 {SLOTS}번만, 요약은 상자 하나를 지워요</div>
-        <div>공개가 끝나면 한 사람씩 몰래 지목해요. 정답 표가 {g.required}표 이상이면 성공이에요</div>
-      </SideNote>
+      <RulesNote />
     </>}
     overlay={!playing && result && (peek
       ? <button type="button" className="btn primary peek-btn" onClick={() => setPeek(false)}>결과 보기</button>

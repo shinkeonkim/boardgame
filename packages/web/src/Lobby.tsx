@@ -6,6 +6,7 @@ import { useGameClient } from './App';
 import type { Act } from './client';
 import { SwitchGame } from './switch-game';
 import { GuideButton } from './Guide';
+import { GuideSummary } from './guide-kit';
 import { BASE, store } from './runtime';
 import { rulesLink } from './rules-link';
 import { markLobbyLeft } from './deal-fx';
@@ -169,6 +170,10 @@ export function Lobby({ view, act, onLeave, emotes, onEmote }: { view: RoomView;
           <div className="config-head">
             <h2>규칙 {!isHost && <span className="muted small">방장만 바꿀 수 있어요</span>}</h2>
             <ShareRulesButton config={(view.config ?? {}) as object} />
+          </div>
+          <div className="lobby-summary">
+            <GuideSummary summary={client.guide.summary} compact />
+            <GuideButton className="btn ghost tiny" label="게임 방법 전체 보기" />
           </div>
           <ConfigPanel view={view} config={view.config} isHost={isHost} set={(patch) => isHost && act('config', { config: patch })} />
         </section>

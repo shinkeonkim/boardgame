@@ -347,4 +347,11 @@ function sections(): GuideSection[] {
   ];
 }
 
-export const guide = { subtitle: '2~4명 · 약 20~30분', icon: <CrownIcon size={26} />, sections: sections() };
+export const guide = { subtitle: '2~4명 · 약 20~30분', icon: <CrownIcon size={26} />, summary: [
+    "보드의 이어진 내 돌 영역을 크게 만들어 점수를 가장 많이 내면 이겨요. 영역마다 칸 수의 제곱이 점수예요.",
+    "왕관 하나를 모두가 함께 움직여요. 내 차례에는 이동 카드(방향 + 거리)를 내서 왕관을 옮기고, 도착한 빈 칸에 내 돌을 놓아요.",
+    "카드를 내는 대신 카드 1장을 가져올 수도 있어요 (손패 5장까지).",
+    "도착한 칸에 상대 돌이 있으면 기사 카드 1장을 함께 써서 그 돌을 내 색으로 뒤집어요.",
+    "공용 돌을 모두 쓰거나, 아무도 왕관을 못 움직이면 끝나요.",
+  ],
+  sections: sections() };

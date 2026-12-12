@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { MAX_BID, MIN_BID, RANKS, teamOf, type Config, type Move, type View } from '@bg/twenty-nine-engine';
 import { SUITS, SUIT_NAMES, SeatDot, seatColor } from '@bg/ui';
-import { FanHand, OppSeat, ResultSheet, SeatList, SeatRing, SideNote, TableBanner, TableEmotes, TableLayout, TableTopBar, TrickFelt, emotesBySeat, rankOf, useChangeSound, usePeek, useTable, type GameScreenProps } from '@bg/web';
+import { FanHand, OppSeat, ResultSheet, SeatList, SeatRing, TableBanner, TableEmotes, TableLayout, TableTopBar, TrickFelt, emotesBySeat, rankOf, useChangeSound, usePeek, useTable, type GameScreenProps, RulesNote } from '@bg/web';
 
 const teams = ['가 팀', '나 팀'];
 const hints = { bid: '입찰하거나 넘겨요', trump: '으뜸패 무늬를 고르면 네 장을 더 받아요', play: '같은 무늬가 있으면 그 무늬를 내요' };
@@ -81,12 +81,7 @@ export function Game({ view, act, notify, onLeave, emotes, onEmote }: GameScreen
       <SeatList t={t} view={view} emotes={emotes} rows={g.counts.map((count, seat) => ({
         seat, accent: seatColor(teamOf(seat)), badge: teams[teamOf(seat)], score: `${count}장`, scoreLabel: '남은 카드',
       }))} />
-      <SideNote title="규칙">
-        <div>맞은편 사람과 한 팀이에요. 카드 세기: J 3 · 9 2 · A 1 · 10 1</div>
-        <div>가장 높게 입찰한 사람이 으뜸패를 몰래 골라요</div>
-        <div>같은 무늬가 없으면 으뜸패를 공개한 뒤 카드를 내요 · 마지막 묶음은 +1점</div>
-        <div>입찰 팀이 입찰 점수 이상을 모으면 경기 점수 +1, 못 모으면 -1</div>
-      </SideNote>
+      <RulesNote />
     </>}
     overlay={g.status !== 'playing' && (peek
       ? <button className="btn primary peek-btn" onClick={() => setPeek(false)}>결과 보기</button>

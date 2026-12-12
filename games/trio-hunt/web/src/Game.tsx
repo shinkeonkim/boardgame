@@ -1,7 +1,7 @@
 import type { RoomView } from '@bg/core';
 import { Flip, GameConfig, GameView, LogEntry, Move } from '@bg/trio-hunt-engine';
 import { EmoteBubble, SeatDot, seatColor, Icon, iconize } from '@bg/ui';
-import { GameScreenProps, ResultSheet, SideNote, TableBanner, TableEmotes, TableLayout, TableTopBar, Ticker, emotesBySeat, rankOf, useLogSounds, usePeek, useTable, useDealFx, SeatRing } from '@bg/web';
+import { GameScreenProps, ResultSheet, TableBanner, TableEmotes, TableLayout, TableTopBar, Ticker, emotesBySeat, rankOf, useLogSounds, usePeek, useTable, useDealFx, SeatRing, RulesNote } from '@bg/web';
 import { TrioCard } from './theme';
 
 type View = RoomView<GameView, GameConfig>;
@@ -178,12 +178,7 @@ export function Game({ view, act, onLeave, notify, emotes, onEmote }: GameScreen
           <section className="panel small th-goal">
             <b>목표</b> 세트 {c.goal}개{c.sevenWins ? ' · 또는 7 세 장이면 바로 승리' : ''}
           </section>
-          <SideNote title="규칙" className="th-ref">
-            <div>· 내 차례에 계속 뒤집어요: 누군가(나 포함)의 가장 작은 카드나 가장 큰 카드, 또는 가운데 카드</div>
-            <div>· 같은 숫자면 계속, 세 장이 모이면 세트를 가져가요</div>
-            <div>· 다른 숫자가 나오면 차례 끝 — 다시 덮여요 (기억!)</div>
-            <div>· 손패는 작은 숫자부터 정렬돼 있어요</div>
-          </SideNote>
+          <RulesNote className="th-ref" />
         </>
       }
       overlay={

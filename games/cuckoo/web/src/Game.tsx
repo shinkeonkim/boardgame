@@ -1,6 +1,6 @@
 import { STARTING_LIVES, type game, type Move, type View } from '@bg/cuckoo-engine';
 import { CardBack, EmoteBubble, PlayingCard, SeatDot, seatColor } from '@bg/ui';
-import { ResultSheet, SeatList, SideNote, TableBanner, TableEmotes, TableLayout, TableTopBar, Ticker, emotesBySeat, rankOf, useChangeSound, usePeek, useTable, type GameScreenProps } from '@bg/web';
+import { ResultSheet, SeatList, TableBanner, TableEmotes, TableLayout, TableTopBar, Ticker, emotesBySeat, rankOf, useChangeSound, usePeek, useTable, type GameScreenProps, RulesNote } from '@bg/web';
 
 type Config = typeof game.defaultConfig;
 const ranks = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
@@ -76,12 +76,7 @@ export function Game({ view, act, notify, onLeave, emotes, onEmote }: GameScreen
       <SeatList t={t} view={view} emotes={emotes} rows={g.lives.map((life, seat) => ({
         seat, accent: seatColor(seat), badge: seat === g.dealer ? '딜러' : undefined, score: life ? `생명 ${life}` : '탈락',
       }))} />
-      <SideNote title="규칙">
-        <div>한 사람에 카드 한 장. 차례에 다음 사람과 바꾸거나 그대로 지켜요</div>
-        <div>바꿀 카드가 K면 바꿀 수 없고 그 K가 공개돼요. 딜러는 덱에서 바꿔요</div>
-        <div>모두 두면 공개해서 가장 낮은 카드인 사람이 생명을 1개 잃어요</div>
-        <div>생명 {STARTING_LIVES}개를 다 잃으면 탈락, 마지막까지 남으면 이겨요</div>
-      </SideNote>
+      <RulesNote />
     </>}
     overlay={!playing && (peek
       ? <button type="button" className="btn primary peek-btn" onClick={() => setPeek(false)}>결과 보기</button>

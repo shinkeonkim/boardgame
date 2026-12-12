@@ -5,6 +5,12 @@ import { Logo, RoleCard, TokenCard } from './theme';
 export const guide: GuideDef = {
   subtitle: '비밀 원정대 · 숨은 첩자 찾기',
   icon: <Logo size={28} />,
+  summary: [
+    "요원은 원정 5번 중 3번을 성공시키면, 첩자는 3번을 실패시키면 이겨요.",
+    "모두 비밀 역할을 받아요. 첩자끼리는 서로 알지만, 요원은 누가 첩자인지 몰라요.",
+    "대장이 원정대를 고르면 모두 찬성·반대 투표를 해요. 과반이 찬성하면 원정을 떠나요.",
+    "원정대원은 몰래 성공·실패 카드를 내요. 실패가 한 장이라도 섞이면 원정은 실패예요 (요원은 성공만 낼 수 있어요).",
+  ],
   sections: [
     {
       id: 'goal',

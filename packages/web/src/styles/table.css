@@ -924,3 +924,19 @@
 .stone.blue {
   background: radial-gradient(circle at 34% 30%, #a9d2ff 0, #3a7fd1 42%, #1d4f8e 100%);
 }
+
+/* 게임 화면 「규칙」 칸 (RulesNote): 한눈에 보기 + 덧붙임 + 전체 보기 */
+.rules-note .side-note-body {
+  gap: 8px;
+}
+.rules-note-extra {
+  display: grid;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.rules-note-more {
+  justify-self: start;
+}

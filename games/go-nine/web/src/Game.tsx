@@ -1,6 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { KOMI, SIZE, type Config, type Move, type View } from '@bg/go-nine-engine';
-import { ResultSheet, SeatList, SideNote, TableBanner, TableEmotes, TableLayout, TableTopBar, rankOf, useChangeSound, usePeek, useTable, type GameScreenProps } from '@bg/web';
+import { ResultSheet, SeatList, TableBanner, TableEmotes, TableLayout, TableTopBar, rankOf, useChangeSound, usePeek, useTable, type GameScreenProps, RulesNote } from '@bg/web';
 
 const colors = ['흑', '백'];
 const cols = 'ABCDEFGHJ';
@@ -89,11 +89,7 @@ export function Game({ view, act, notify, onLeave, emotes, onEmote }: GameScreen
         seat: i, badge: <span className="go-seat"><i className={`stone ${i === 0 ? 'black' : 'white'}`} aria-hidden /> {color}</span>,
         score: score ? `${totals[i]}점` : `잡은 돌 ${g.captures[i]}`,
       }))} />
-      <SideNote title="규칙">
-        <div>흑이 먼저, 번갈아 한 수씩 두거나 차례를 넘겨요</div>
-        <div>활로가 없어진 돌은 잡혀요. 자충수와 앞서 나온 판으로 되돌리는 수는 둘 수 없어요</div>
-        <div>둘 다 연달아 넘기면 계가해요: 살아 있는 돌 + 둘러싼 집, 백은 덤 {KOMI}점</div>
-      </SideNote>
+      <RulesNote />
     </>}
     overlay={g.phase === 'done' && score && (peek
       ? <button type="button" className="btn primary peek-btn" onClick={() => setPeek(false)}>결과 보기</button>

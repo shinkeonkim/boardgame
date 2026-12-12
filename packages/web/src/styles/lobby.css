@@ -315,3 +315,16 @@
 .league-table tr.lead td:first-child {
   color: #d4a017;
 }
+/* 대기실 「규칙」 칸 머리: 게임 방법 한눈에 보기 (guide.summary) */
+.lobby-summary {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 7%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line));
+}
+.lobby-summary .btn {
+  justify-self: start;
+}

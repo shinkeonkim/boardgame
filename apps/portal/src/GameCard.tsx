@@ -25,7 +25,7 @@ export function GameShot({ game }: { game: GameMeta }) {
   if (failed) return null;
   return (
     <figure className="game-shot">
-      <img src={`/covers/${game.id}-play.jpg`} width={1280} height={720} alt={`${game.title} 실제 게임 화면`} loading="lazy" onError={() => setFailed(true)} />
+      <img src={`/covers/${game.id}-play.jpg`} width={1920} height={1200} alt={`${game.title} 실제 게임 화면`} loading="lazy" onError={() => setFailed(true)} />
       <figcaption className="muted small">실제 게임 화면</figcaption>
     </figure>
   );
@@ -54,20 +54,25 @@ export function GameStats({ game }: { game: GameMeta }) {
   );
 }
 
-export function GameCard({ game }: { game: GameMeta }) {
+/**
+ * 게임 카드. compact(게임 찾기 목록)는 표지에 이미 제목이 그려져 있으니 제목을 한 줄로 줄이고,
+ * 태그는 빼고(필터가 대신함) 카드 전체를 눌러 자세히 보기로 간다.
+ */
+export function GameCard({ game, compact }: { game: GameMeta; compact?: boolean }) {
   return (
-    <article className="game-card" style={{ ['--accent-game' as string]: game.accent }}>
-      <Link href={`/games/${game.id}`} className="gc-link" aria-label={`${game.title} 자세히`}>
+    <article className={`game-card ${compact ? 'compact' : ''}`} style={{ ['--accent-game' as string]: game.accent }}>
+      <Link href={`/games/${game.id}`} className="gc-link" aria-label={`${game.title} 자세히 보기`}>
         <GameArt game={game} />
       </Link>
       <div className="gc-body">
         <div className="gc-title">
-          <GameIcon game={game} size={34} />
+          <GameIcon game={game} size={compact ? 28 : 34} />
           <div>
             <h3>
               <Link href={`/games/${game.id}`}>{game.title}</Link>
+              {compact && <span className="gc-sub muted"> {game.subtitle}</span>}
             </h3>
-            <span className="muted small">{game.subtitle}</span>
+            {!compact && <span className="muted small">{game.subtitle}</span>}
             {game.original && (
               <span className="gc-original" title={`${game.original.en} · ${game.original.by}`}>
                 원작 {game.original.ko}
@@ -78,13 +83,15 @@ export function GameCard({ game }: { game: GameMeta }) {
         </div>
         <p className="gc-tagline">{game.tagline}</p>
         <GameStats game={game} />
-        <div className="gc-tags">
-          {game.tags.slice(0, 4).map((t) => (
-            <Link key={t} href={`/games?tag=${t}`} className="chip small-chip">
-              #{TAG_LABELS[t] ?? t}
-            </Link>
-          ))}
-        </div>
+        {!compact && (
+          <div className="gc-tags">
+            {game.tags.slice(0, 4).map((t) => (
+              <Link key={t} href={`/games?tag=${t}`} className="chip small-chip">
+                #{TAG_LABELS[t] ?? t}
+              </Link>
+            ))}
+          </div>
+        )}
         <div className="gc-actions">
           {game.status === 'live' ? (
             <a className="btn primary" href={`/${game.id}/`}>

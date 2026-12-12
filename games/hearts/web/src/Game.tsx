@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { RoomView } from '@bg/core';
 import { Card, GameConfig, GameView, LogEntry, isQueenOfSpades } from '@bg/hearts-engine';
 import { CardBack, EmoteBubble, PlayingCard, SeatDot, cardName, seatColor } from '@bg/ui';
-import { GameScreenProps, ResultSheet, SeatList, SideNote, TableBanner, TableEmotes, TableLayout, TableTopBar, Ticker, emotesBySeat, rankOf, useLogSounds, usePeek, useTable, useStagedView, stageTrickEnd, SeatRing } from '@bg/web';
+import { GameScreenProps, ResultSheet, SeatList, TableBanner, TableEmotes, TableLayout, TableTopBar, Ticker, emotesBySeat, rankOf, useLogSounds, usePeek, useTable, useStagedView, stageTrickEnd, SeatRing, RulesNote } from '@bg/web';
 import { DIR_TEXT, TakenBadge } from './theme';
 
 type View = RoomView<GameView, GameConfig>;
@@ -219,14 +219,11 @@ export function Game({ view: raw, act, onLeave, notify, emotes, onEmote }: GameS
               ),
             }))}
           />
-          <SideNote title="규칙">
-            <div>처음 낸 무늬가 있으면 그 무늬를 내요</div>
-            <div>가장 높은 카드(A가 제일 높음)가 트릭을 가져가요</div>
-            <div>하트 1점 · 스페이드 Q 13점{c.jackBonus ? ' · 다이아 J -10' : ''} — 적을수록 좋아요</div>
-            <div>{c.target}점에 닿는 사람이 나오면 끝</div>
+          <RulesNote>
+            <div>이번 게임: {c.target}점에 닿는 사람이 나오면 끝{c.jackBonus ? ' · 다이아 J −10' : ''}</div>
             {c.shootMoon && <div>하트 13장 + 스페이드 Q 를 혼자 먹으면 나머지 +26 (문 쏘기)</div>}
             {g.removed.length > 0 && <div>인원에 맞춰 뺀 카드: {g.removed.map((x) => cardName(x)).join(', ')}</div>}
-          </SideNote>
+          </RulesNote>
         </>
       }
       overlay={

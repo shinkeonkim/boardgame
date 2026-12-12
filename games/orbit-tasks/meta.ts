@@ -13,7 +13,7 @@ export const meta: GameMeta = {
   players: { min: 3, max: 5, best: [4] },
   minutes: { min: 10, max: 40 },
   weight: 2,
-  tags: ['card', 'cooperative', 'hidden-info', 'deduction', 'bot-friendly'],
+  tags: ['card', 'trick-taking', 'cooperative', 'hidden-info', 'deduction', 'bot-friendly'],
   inspiredBy: 'The Crew (Thomas Sing) 메커니즘',
   original: { ko: '더 크루', en: 'The Crew', by: 'Thomas Sing' },
   accent: '#5b4fd0',

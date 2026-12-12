@@ -1,6 +1,6 @@
 import { sequence, type Config, type View } from '@bg/sevens-engine';
 import { PlayingCard, SUITS, SUIT_NAMES, SeatDot, cardName, isRed, seatColor } from '@bg/ui';
-import { FanHand, OppSeat, ResultSheet, SeatList, SeatRing, SideNote, TableBanner, TableEmotes, TableLayout, TableTopBar, Ticker, emotesBySeat, rankOf, useChangeSound, usePeek, useTable, type GameScreenProps } from '@bg/web';
+import { FanHand, OppSeat, ResultSheet, SeatList, SeatRing, TableBanner, TableEmotes, TableLayout, TableTopBar, Ticker, emotesBySeat, rankOf, useChangeSound, usePeek, useTable, type GameScreenProps, RulesNote } from '@bg/web';
 
 const ranks = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 
@@ -71,11 +71,7 @@ export function Game({ view, act, notify, onLeave, emotes, onEmote }: GameScreen
       <SeatList t={t} view={view} emotes={emotes} rows={g.counts.map((count, seat) => ({
         seat, accent: seatColor(seat), score: `${count}장`, scoreLabel: '남은 카드', badge: seat === g.dealer ? '딜러' : undefined,
       }))} />
-      <SideNote title="규칙">
-        <div>무늬마다 7부터 시작해 양쪽으로 한 장씩 이어 놓아요</div>
-        <div>놓을 수 있는 카드가 있으면 꼭 놓아야 하고, 없을 때만 넘겨요</div>
-        <div>손패를 가장 먼저 비운 사람이 이겨요</div>
-      </SideNote>
+      <RulesNote />
     </>}
     overlay={g.status !== 'playing' && (peek
       ? <button className="btn primary peek-btn" onClick={() => setPeek(false)}>결과 보기</button>

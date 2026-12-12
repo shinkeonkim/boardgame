@@ -14,6 +14,12 @@ const Card = ({ w, k, open }: { w: string; k: 'red' | 'blue' | 'neutral' | 'assa
 export const guide: GuideDef = {
   subtitle: '암호 작전 · 두 팀 단어 연상',
   icon: <Logo size={28} />,
+  summary: [
+    "두 팀이 겨뤄요. 보드의 단어 25개 중 우리 팀 단어를 먼저 모두 찾으면 이겨요.",
+    "팀장만 어느 단어가 어느 팀 것인지 알아요. 팀장은 「한 단어 + 숫자」로 힌트를 줘요 (예: 「바다 2」).",
+    "요원은 힌트를 보고 단어를 하나씩 골라요. 우리 팀 단어면 계속, 아니면 차례가 끝나요.",
+    "암살자 단어를 고르면 그 팀이 바로 져요.",
+  ],
   sections: [
     {
       id: 'goal',

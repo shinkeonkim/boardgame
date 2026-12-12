@@ -13,6 +13,12 @@ const Row = ({ cards, label }: { cards: [number, number][]; label: string }) => 
 export const guide: GuideDef = {
   subtitle: '깃발 전선 · 카드 대형으로 겨루는 진지전',
   icon: <Logo size={28} />,
+  summary: [
+    "두 사람 사이에 깃발 9개가 있어요. 깃발 5개, 또는 나란히 붙은 깃발 3개를 먼저 차지하면 이겨요.",
+    "내 차례: 손패 한 장을 깃발 하나의 내 쪽에 놓고, 카드 한 장을 뽑아요.",
+    "깃발마다 내 쪽에 3장이 모이면 대형이 돼요. 같은 색 연속 › 같은 숫자 › 같은 색 › 연속 › 아무거나 순으로 강해요.",
+    "상대가 남은 카드로 절대 이길 수 없으면 그 깃발을 차지해요 (화면이 자동으로 계산해요).",
+  ],
   sections: [
     {
       id: 'goal',

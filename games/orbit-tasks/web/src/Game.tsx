@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { RoomView } from '@bg/core';
 import { Card, GameConfig, GameView, LogEntry } from '@bg/orbit-tasks-engine';
 import { EmoteBubble, Icon, SeatDot, seatColor } from '@bg/ui';
-import { GameScreenProps, ResultSheet, SeatList, SideNote, TableBanner, TableEmotes, TableLayout, TableTopBar, Ticker, emotesBySeat, useLogSounds, usePeek, useTable, useStagedView, stageTrickEnd, SeatRing } from '@bg/web';
+import { GameScreenProps, ResultSheet, SeatList, SideNote, TableBanner, TableEmotes, TableLayout, TableTopBar, Ticker, emotesBySeat, useLogSounds, usePeek, useTable, useStagedView, stageTrickEnd, SeatRing, RulesNote } from '@bg/web';
 import { SIGNAL_TEXT, SignalMark, SpaceCard, cardName } from './theme';
 
 type View = RoomView<GameView, GameConfig>;
@@ -313,12 +313,9 @@ export function Game({ view: raw, act, onLeave, notify, emotes, onEmote }: GameS
               ))
             )}
           </SideNote>
-          <SideNote title="규칙">
-            <div>모두 한 팀 — 과제 카드는 맡은 사람이 가져가야 해요</div>
-            <div>처음 낸 색이 있으면 그 색을 내요 · 로켓은 으뜸</div>
-            <div>순서 번호가 붙은 과제는 1번부터 차례로</div>
+          <RulesNote>
             {c.signals && <div>임무마다 한 번, 트릭 사이에 카드 한 장을 「가장 높음·낮음·하나뿐」으로 알려요</div>}
-          </SideNote>
+          </RulesNote>
         </>
       }
       overlay={
