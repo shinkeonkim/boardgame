@@ -5,8 +5,20 @@
 import { readdirSync, readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { duel, playOut, type BotLevel } from '@bg/core';
+import { duel, playOut, playOutRealtime, seeded, type BotLevel } from '@bg/core';
+import { isSpy } from '../../games/secret-mission/engine/src/config';
 const REALTIME = new Set(['silent-count']);
+/**
+ * 숨은 팀 게임: 자리를 정하기 전엔 누가 어느 편인지 모른다 → 판을 만든 뒤 편마다 난이도를 정해 직접 둔다.
+ * 「이 편만 난이도를 바꾸고 상대 편은 보통」으로 두고, 그 편의 승률이 어려움 > 보통 > 쉬움인지 본다.
+ */
+const HIDDEN_TEAMS: Record<string, { players: number; sides: string[]; side(m: any, seat: number): string; winner(m: any): string | null }> = {
+  'secret-mission': {
+    players: 7, sides: ['agents', 'spies'],
+    side: (m, s) => (isSpy(m.roles[s]) ? 'spies' : 'agents'),
+    winner: (m) => m.winner,
+  },
+};
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);
@@ -17,7 +29,7 @@ const ids = args.length ? args : readdirSync(join(ROOT, 'games')).filter((g) => 
 
 type Row = {
   id: string; bots: 'none' | 'auto' | 'scored' | 'custom'; levelAware: boolean; players: number;
-  illegal: Record<BotLevel, number>; coop: boolean; teams?: boolean; realtime?: boolean; lowerWins: boolean;
+  illegal: Record<BotLevel, number>; coop: boolean; teams?: boolean; sides?: Record<string, Record<string, number>>; realtime?: boolean; lowerWins: boolean;
   hardVsEasy?: number; normalVsEasy?: number; hardVsNormal?: number; expertVsHard?: number; maxChooseMs?: Partial<Record<BotLevel, number>>;
   avg?: Record<BotLevel, number>; ms: number; note?: string;
 };
@@ -44,7 +56,34 @@ for (const id of ids) {
   const players = Math.max(2, game.players.min);
   const row: Row = { id, bots: kind, levelAware, players, illegal: { easy: 0, normal: 0, hard: 0 }, coop: false, lowerWins: !!game.lowerWins, ms: 0 };
   // 실제 시계로 기다리는 게임(뷰의 sinceMs = Date.now() - …)은 playOut(시계 없음)로 끝까지 둘 수 없다
-  if (REALTIME.has(id)) { row.realtime = true; row.ms = Date.now() - t0; rows.push(row); console.log(`- ${id}: 실시간 게임 — 시계 없는 playOut으로는 잴 수 없음 (봇은 게임 단위 테스트로 확인)`); continue; }
+  if (HIDDEN_TEAMS[id]) {
+    const h = HIDDEN_TEAMS[id];
+    const res: Record<string, Record<string, number>> = {};
+    for (const side of h.sides) {
+      res[side] = {};
+      for (const level of ['easy', 'normal', 'hard'] as BotLevel[]) res[side][level] = sideRate(game, game.defaultConfig, h, side, level, Math.max(N, 60));
+    }
+    row.sides = res;
+    row.ms = Date.now() - t0; rows.push(row);
+    console.log(`✓ ${id.padEnd(18)} 숨은 팀 ${h.players}인 (상대 편은 보통) ` + h.sides.map((sd) => `${sd} 승률 쉬움 ${Math.round(res[sd].easy * 100)}% 보통 ${Math.round(res[sd].normal * 100)}% 어려움 ${Math.round(res[sd].hard * 100)}%`).join(' · '));
+    continue;
+  }
+  // 실시간 게임: 서버처럼 「틱(botPaceMs)마다 카드를 쥔 봇 모두에게 물음」을 가상 시계로 돌린다 (Date.now 를 바꿔 끼움)
+  if (REALTIME.has(id)) {
+    row.realtime = true;
+    const avg = {} as Record<BotLevel, number>;
+    const runs = Math.max(N, 30);
+    for (const level of ['easy', 'normal', 'hard'] as BotLevel[]) {
+      let sum = 0;
+      for (let i = 0; i < runs; i++) sum += playOutRealtime(game, game.defaultConfig, Array(players).fill(level), 700 + i).totals[0];
+      avg[level] = sum / runs;
+    }
+    row.avg = avg;
+    row.coop = true;
+    row.ms = Date.now() - t0; rows.push(row);
+    console.log(`✓ ${id.padEnd(18)} 실시간·협력 ${players}인 (가상 시계) 평균 깬 단계 쉬움 ${avg.easy.toFixed(2)} 보통 ${avg.normal.toFixed(2)} 어려움 ${avg.hard.toFixed(2)}`);
+    continue;
+  }
   if (kind === 'none') { row.ms = Date.now() - t0; rows.push(row); console.log(`- ${id}: 봇 없음 (bots: false)`); continue; }
   const config = game.defaultConfig;
   try {
@@ -104,3 +143,20 @@ function teamDuel(game: any, config: unknown, a: BotLevel, b: BotLevel, n: numbe
   }
   return wins / n;
 }
+
+function sideRate(game: any, config: unknown, h: (typeof HIDDEN_TEAMS)[string], side: string, level: BotLevel, n: number) {
+  let won = 0;
+  for (let k = 0; k < n; k++) {
+    const rng = seeded(2000 + k);
+    const m = game.newMatch(config, h.players, rng);
+    for (let guard = 0; game.status(m) === 'playing' && guard < 2000; guard++) {
+      const seat = (game.actors ? game.actors(m) : [game.turn(m)])[0];
+      const lv = h.side(m, seat) === side ? level : 'normal';
+      let move = game.bot.choose({ view: game.viewFor(m, seat), seat, level: lv, rng });
+      try { game.applyMove(m, seat, move); } catch { move = game.autoMove(m, seat); game.applyMove(m, seat, move); }
+    }
+    if (h.winner(m) === side) won++;
+  }
+  return won / n;
+}
+

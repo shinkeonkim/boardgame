@@ -44,6 +44,42 @@ function combos(n: number, k: number, limit = 400): number[][] {
   return out;
 }
 
+/**
+ * 요원(어려움 이상) 추론: 첩자 배치로 가능한 경우를 모두 늘어놓고, 원정 결과와 맞는 것만 남긴다.
+ *  - 실패 카드가 f장 → 그 원정대에 첩자가 f명 이상 (아니면 그 경우는 버림)
+ *  - 성공한 원정의 첩자는 실패를 낼 수 있었는데 안 낸 셈 → 그 경우의 가능성을 낮춤
+ *  - 나는 요원, 내가 아는 첩자(예언자)는 첩자
+ * 반환: 경우들과 각 가능성 (없으면 null — 그때는 의심 점수만 씀)
+ */
+function worlds(v: GameView): { spies: Set<number>; w: number }[] | null {
+  const n = v.players;
+  const k = v.spyCount;
+  if (!k || k >= n) return null;
+  const out: { spies: Set<number>; w: number }[] = [];
+  for (const c of combos(n, k, 5000)) {
+    const spies = new Set(c);
+    if (v.me >= 0 && spies.has(v.me)) continue;
+    if (v.known.some((x, i) => x === 'spy' && !spies.has(i))) continue;
+    let w = 1;
+    for (const h of v.history) {
+      if (h.fails === null) continue;
+      const on = h.team.filter((t) => spies.has(t)).length;
+      if (on < h.fails) { w = 0; break; }
+      if (h.fails === 0) w *= Math.pow(0.35, on);
+      // 실패한 원정을 고른 대장이 첩자면 그럴 만함
+      else if (spies.has(h.leader)) w *= 1.3;
+    }
+    if (w > 0) out.push({ spies, w });
+  }
+  return out.length ? out : null;
+}
+const cleanChance = (ws: { spies: Set<number>; w: number }[], team: number[]) => {
+  let clean = 0;
+  let all = 0;
+  for (const x of ws) { all += x.w; if (!team.some((t) => x.spies.has(t))) clean += x.w; }
+  return all ? clean / all : 0;
+};
+
 export const missionBot: Bot<GameView, Move> = {
   thinkMs: [900, 2400],
   choose(ctx: BotContext<GameView>): Move {
@@ -54,6 +90,7 @@ export const missionBot: Bot<GameView, Move> = {
     const mates = v.known.flatMap((k, i) => (k === 'spy' && spy ? [i] : []));
     const spySet = new Set(spy ? [me, ...mates] : v.known.flatMap((k, i) => (k === 'spy' ? [i] : [])));
     const hammer = v.rejects >= v.config.rejectLimit - 1;
+    const ws = !spy && (ctx.level === 'hard' || ctx.level === 'expert') ? worlds(v) : null;
     switch (v.phase) {
       case 'team': {
         const scored: Scored<Move>[] = combos(v.players, v.teamSize).map((team) => {
@@ -62,7 +99,8 @@ export const missionBot: Bot<GameView, Move> = {
             const n = team.filter((s) => spySet.has(s)).length;
             score += n === 1 ? 10 : n === 0 ? -10 : -4 * n;
             score -= team.reduce((a, s) => a + (spySet.has(s) ? 0 : Math.max(0, sus[s])), 0);
-          } else score -= team.reduce((a, s) => a + Math.max(-1, sus[s]), 0);
+          } else if (ws) score += cleanChance(ws, team) * 20;
+          else score -= team.reduce((a, s) => a + Math.max(-1, sus[s]), 0);
           return { move: { type: 'team', seats: team }, score };
         });
         return pickByLevel(scored, ctx.level, ctx.rng);
@@ -78,7 +116,12 @@ export const missionBot: Bot<GameView, Move> = {
           const risk = team.reduce((a, s) => a + (s === me ? 0 : Math.max(0, sus[s])), 0);
           const withMe = team.includes(me);
           const trustedOnly = team.every((s) => s === me || sus[s] < -0.5);
-          approve = hammer || (!team.some((s) => spySet.has(s)) && (withMe ? risk < 0.9 : trustedOnly || (ctx.level === 'easy' && risk < 1)));
+          if (ws) {
+            // 이 원정대가 깨끗할 확률이 다른 어떤 원정대보다 크게 뒤지지 않으면 찬성 (부결이 쌓이면 첩자 승이라 너무 까다롭지 않게)
+            const here = cleanChance(ws, team);
+            const best = Math.max(...combos(v.players, team.length).map((t) => cleanChance(ws, t)));
+            approve = hammer || here >= best * 0.8 || (v.rejects >= v.config.rejectLimit - 2 && here >= best * 0.5);
+          } else approve = hammer || (!team.some((s) => spySet.has(s)) && (withMe ? risk < 0.9 : trustedOnly || (ctx.level === 'easy' && risk < 1)));
         }
         const scored: Scored<Move>[] = [
           { move: { type: 'vote', approve }, score: 1 },
