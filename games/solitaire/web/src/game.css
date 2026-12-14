@@ -166,6 +166,9 @@
 .sl-card {
   border-radius: calc(var(--cw) * 0.1);
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 .sl-card.can {
   cursor: grab;
@@ -209,6 +212,7 @@
   z-index: 1000;
   pointer-events: none;
   width: var(--gw);
+  will-change: transform;
 }
 .sl-ghost-card {
   position: absolute;
