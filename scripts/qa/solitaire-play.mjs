@@ -18,14 +18,19 @@ const open = async (opts = {}) => {
 const felt = (page) => page.locator('.sl-felt').innerHTML();
 const shot = (page, name) => shots && page.screenshot({ path: `${shots}/solitaire-${name}.png` });
 
-/** 움직일 수 있는 카드를 눌러 고르고, 빛나는 곳을 눌러 옮긴다. 놓을 곳이 없으면 더미를 넘긴다. 판이 바뀌었는지 돌려준다 */
+/**
+ * 움직일 수 있는 카드를 키보드(Enter)로 골라 빛나는 곳을 찾고, how 에 따라 옮긴다 —
+ * tap: 카드를 한 번 누르기(바로 갈 곳으로) · drag: 끌어다 놓기 · key: 놓을 곳에서 Enter.
+ * 놓을 곳이 없으면 더미를 넘긴다. 옮긴 방법(또는 판이 바뀌었는지)을 돌려준다
+ */
 const seen = new Set();
-async function step(page, { drag = false } = {}) {
+async function step(page, how = 'tap') {
   const before = await felt(page);
   const labels = await page.locator('main .sl-card.can').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
   for (const name of labels) {
     const card = page.locator(`main .sl-card[aria-label="${name}"]`).first();
-    await card.click({ position: { x: 10, y: 10 } });
+    await card.focus();
+    await page.keyboard.press('Enter');
     // 기초 더미가 빛나면 그쪽 먼저 (줄 사이를 왔다 갔다 하지 않게), 이미 옮겨 본 카드는 줄로 다시 옮기지 않는다
     const found = page.locator('.sl-found.target').first();
     const label = name;
@@ -36,24 +41,39 @@ async function step(page, { drag = false } = {}) {
       continue;
     }
     seen.add(label);
-    if (drag) {
+    if (how === 'tap') {
+      await page.keyboard.press('Escape');
+      await card.click({ position: { x: 10, y: 10 } });
+      assert.equal(await page.locator('.sl-card.picked').count(), 0, '한 번 누르기는 카드를 고르지 않는다');
+      const moved = await page.waitForFunction((old) => document.querySelector('.sl-felt')?.innerHTML !== old, before, { timeout: 1500 }).then(() => true, () => false);
+      if (moved) return 'tap';
+      // 줄 맨 아래의 K는 누르기로 다른 빈 줄에 옮기지 않는다 (놓을 곳은 빈 줄뿐) — 이유를 알려 주는지
+      assert.match(name, / K$/, `${name}: 누르기로 옮겨지지 않았다`);
+      assert.ok((await page.locator('body').textContent()).includes('이 카드를 놓을 곳이 없어요'), 'K를 못 옮기면 이유를 알려 준다');
+      continue;
+    }
+    if (how === 'drag') {
       const id = await card.getAttribute('aria-label');
       const zone = await target.evaluate((el) => el.getAttribute('data-drop'));
       const a = await card.boundingBox();
       const b = await target.boundingBox();
+      await page.keyboard.press('Escape');
       await page.mouse.move(a.x + 10, a.y + 10);
       await page.mouse.down();
       await page.mouse.move(a.x + 40, a.y + 40, { steps: 4 });
       assert.equal(await page.locator('body > .sl-ghost').count(), 1, '끌면 손에 든 카드가 보인다');
+      assert.equal(await page.locator('.sl-card.picked').count(), 0, '끄는 동안 카드를 고른 표시가 없다');
       await page.mouse.move(b.x + b.width / 2, b.y + Math.min(b.height / 2, 60), { steps: 6 });
       await page.mouse.up();
       // 끌어다 놓기 성공 = 손에 든 카드가 사라지고, 서버가 받아 그 카드가 놓은 곳(data-drop)에 들어감
       await page.waitForFunction(([label, z]) => [...document.querySelectorAll(`[data-drop="${z}"] .sl-card`)].some((c) => c.getAttribute('aria-label') === label), [id, zone], { timeout: 5000 });
       assert.equal(await page.locator('body > .sl-ghost').count(), 0, '놓은 뒤 손에 든 카드가 남지 않는다');
       return 'drag';
-    } else await target.click({ position: { x: 8, y: 8 } });
+    }
+    await target.focus();
+    await page.keyboard.press('Enter');
     await page.waitForFunction((old) => document.querySelector('.sl-felt')?.innerHTML !== old, before, { timeout: 5000 });
-    return 'move';
+    return 'key';
   }
   // 고른 것 풀기 (빈 곳 누르기) 뒤 더미 넘기기
   const stock = page.locator('.sl-stock');
@@ -92,28 +112,28 @@ try {
   assert.equal(await solo.locator('.sl-pile').count(), 7);
   assert.equal((await solo.locator('.sl-count').textContent()).trim(), '24');
   await shot(solo, 'start');
-  // 안 되는 곳을 누르면 이유를 알려 준다
-  const anyCard = solo.locator('.sl-pile .sl-card:not(.down)').first();
-  await anyCard.click({ position: { x: 10, y: 10 } });
   let moved = 0;
-  let dragged = false;
+  const ways = { tap: 0, drag: 0, key: 0 };
   let idle = 0;
   for (let i = 0; i < 160 && idle < 30; i++) {
-    const ok = await step(solo, { drag: !dragged && i > 0 });
+    // 52장을 다 올리면 판이 바로 끝난다
+    if (await solo.getByRole('dialog', { name: '결과' }).count()) break;
+    const ok = await step(solo, ['tap', 'drag', 'key'][moved % 3]);
     if (ok) {
       moved++;
       idle = 0;
-      if (ok === 'drag') dragged = true;
+      if (ok in ways) ways[ok]++;
     } else idle++;
     if (i === 20) await shot(solo, 'mid');
   }
   assert.ok(moved >= 20, `혼자 한 판에서 ${moved}번만 움직였다`);
-  const placed = Number((await solo.locator('.turn-banner, [class*=banner]').first().textContent()).match(/(\d+)\/52/)?.[1] ?? 0);
-  await finish(solo);
+  const won = (await solo.getByRole('dialog', { name: '결과' }).count()) > 0;
+  const placed = won ? 52 : Number((await solo.locator('.turn-banner, [class*=banner]').first().textContent()).match(/(\d+)\/52/)?.[1] ?? 0);
+  if (!won) await finish(solo);
   await solo.getByRole('dialog', { name: '결과' }).waitFor();
   await shot(solo, 'result');
-  console.log(`혼자: ${moved}번 움직임 · 끌어다 놓기 ${dragged ? '확인' : '없음'} · 끝낼 때 ${placed}장 올림 → 결과 창`);
-  assert.ok(dragged, '끌어다 놓기를 한 번도 확인하지 못했다');
+  console.log(`혼자: ${moved}번 움직임 (한 번 누르기 ${ways.tap} · 끌어다 놓기 ${ways.drag} · 키보드 ${ways.key}) · ${won ? '52장 모두 올려 이김' : `끝낼 때 ${placed}장 올림`} → 결과 창`);
+  assert.ok(ways.tap && ways.drag && ways.key, `옮기는 방법을 다 확인하지 못했다 ${JSON.stringify(ways)}`);
   await solo.close();
 
   // 2) 2명 + 관전자: 같은 패, 서로의 판은 안 보임, 관전자는 판을 골라 본다
@@ -144,7 +164,7 @@ try {
   await spec.waitForFunction(() => document.querySelector('.sl-count')?.textContent?.trim() === '23');
   assert.equal(await spec.locator('main .sl-card.can').count(), 0, '관전자는 움직일 카드가 없다');
   for (let i = 0; i < 6; i++) await step(guest);
-  // 휴대폰은 실제 터치(tap)로: 더미 넘기기, 카드 두 번 탭해 보내기
+  // 휴대폰은 실제 터치(tap)로: 더미 넘기기, 카드 한 번 탭해 보내기
   const left = Number((await guest.locator('.sl-count').textContent()).trim());
   await guest.locator('.sl-stock').tap();
   if (left) await guest.waitForFunction((n) => Number(document.querySelector('.sl-count')?.textContent?.trim()) === n - 1, left);
@@ -154,13 +174,12 @@ try {
     const before = await felt(guest);
     const c = guest.locator(`main .sl-card[aria-label="${name}"]`).first();
     await c.tap({ position: { x: 8, y: 8 } });
-    if (!(await guest.locator('.sl-pile.target, .sl-found.target').count())) continue;
-    await c.tap({ position: { x: 8, y: 8 } });
-    await guest.waitForFunction((old) => document.querySelector('.sl-felt')?.innerHTML !== old, before);
+    if (!(await guest.waitForFunction((old) => document.querySelector('.sl-felt')?.innerHTML !== old, before, { timeout: 2000 }).then(() => true, () => false))) continue;
+    assert.equal(await guest.locator('.sl-card.picked').count(), 0, '탭은 카드를 고르지 않는다');
     tapped = true;
     break;
   }
-  console.log(`휴대폰 터치: 더미 넘기기 확인 · 두 번 탭 보내기 ${tapped ? '확인' : '(놓을 곳 없는 판이라 건너뜀)'}`);
+  console.log(`휴대폰 터치: 더미 넘기기 확인 · 한 번 탭 보내기 ${tapped ? '확인' : '(놓을 곳 없는 판이라 건너뜀)'}`);
   await shot(host, 'two-wide');
   await shot(guest, 'two-phone');
   await shot(spec, 'spectator');
