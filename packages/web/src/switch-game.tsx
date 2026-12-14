@@ -12,11 +12,22 @@ import { Icon } from '@bg/ui';
 import { store } from './runtime';
 import type { Act } from './client';
 
-// 게임 목록: 고르기 창을 열 때만 불러온다 (게임 화면 묶음을 키우지 않게)
-const loaders = import.meta.glob<GameMeta>('../../../games/*/meta.ts', { import: 'meta' });
-async function loadGames(): Promise<GameMeta[]> {
-  const all = await Promise.all(Object.values(loaders).map((f) => f()));
-  return all.filter((g) => g.status === 'live').sort((a, b) => a.title.localeCompare(b.title));
+/** 고르기 창에 쓰는 게임 정보 (포털이 빌드할 때 /catalog.json 으로 낸다 — apps/portal/scripts/prerender-lib.ts) */
+export type CatalogEntry = Pick<GameMeta, 'id' | 'title' | 'subtitle' | 'icon' | 'players' | 'tags'>;
+
+// 게임 목록은 고르기 창을 열 때 포털의 /catalog.json 에서 받는다.
+// 게임 화면 묶음에 다른 게임의 meta 를 넣지 않아야, 게임 하나를 더하거나 소개 글을 고쳐도
+// 그 게임과 포털만 다시 배포된다 (예전엔 meta 를 모두 묶어 41개가 한꺼번에 바뀌었다).
+// 포털 없이 게임 하나만 띄우는 vite 개발 서버에서만 예전처럼 meta 를 직접 읽는다 (빌드에선 빠진다).
+async function loadGames(): Promise<CatalogEntry[]> {
+  if (import.meta.env.DEV) {
+    const loaders = import.meta.glob<GameMeta>('../../../games/*/meta.ts', { import: 'meta' });
+    const all = await Promise.all(Object.values(loaders).map((f) => f()));
+    return all.filter((g) => g.status === 'live').sort((a, b) => a.title.localeCompare(b.title));
+  }
+  const res = await fetch('/catalog.json', { cache: 'no-cache' });
+  if (!res.ok) throw new Error(`catalog ${res.status}`);
+  return (await res.json()) as CatalogEntry[];
 }
 
 type Ack = { ok: true; code: string; token: string } | { ok: false; error: string };
@@ -44,7 +55,7 @@ async function createRoomOn(game: string, name: string, bots: string[]): Promise
 
 export function SwitchGame({ view, act, current }: { view: RoomView; act: Act; current: string }) {
   const [open, setOpen] = useState(false);
-  const [games, setGames] = useState<GameMeta[] | null>(null);
+  const [games, setGames] = useState<CatalogEntry[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const players = view.members.filter((m) => m.role === 'player');
@@ -55,7 +66,7 @@ export function SwitchGame({ view, act, current }: { view: RoomView; act: Act; c
     if (open && !games) loadGames().then(setGames, () => setErr('게임 목록을 불러오지 못했어요'));
   }, [open, games]);
 
-  const go = async (g: GameMeta) => {
+  const go = async (g: CatalogEntry) => {
     setBusy(g.id);
     setErr(null);
     try {

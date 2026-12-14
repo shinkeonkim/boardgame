@@ -7,6 +7,8 @@
 // 서브 프로젝트 = deploy/kustomization.yaml 이 있는 곳 (apps/portal, games/*). 새 게임은 deploy/ 만 있으면 저절로 들어온다.
 // 「바뀌었다」= 번들 결과(out/<target>: server.cjs + web/)의 sha256 이 <deploy-dir>/bundle.sha256 과 다름.
 // 그래서 packages/** 를 고쳐도 실제로 그 게임의 번들이 바뀐 경우에만 다시 배포된다 (테스트·문서·다른 게임만 쓰는 코드 변경은 배포 0건).
+// 그러려면 게임 번들에 다른 게임의 파일이 들어가면 안 된다: 게임 바꾸기 목록은 포털의 /catalog.json 을 받는다
+// (packages/web/src/bundle-isolation.test.ts 가 지킨다). 빌드 날짜처럼 매번 바뀌는 값도 번들에 넣지 않는다.
 //
 // 결과: out/release-plan.json  [{ target, deployDir, hash }]  (GitHub Actions 에선 outputs: targets · count 도)
 import { execFileSync } from 'node:child_process';
