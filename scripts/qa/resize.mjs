@@ -15,6 +15,7 @@ const seats = {
   'archive-clues': 10,
   'oh-hell': 4,
   'sevens': 4,
+  solitaire: 2,
   'whist': 4,
   'bluff-dice': 3, 'cipher-ops': 4, 'corner-claim': 4, 'court-intrigue': 3, 'crown-march': 2,
   'domain-tiles': 3, 'dot-boxes': 2, 'expedition-lines': 2, 'five-stones': 2, 'flag-line': 2, 'flare-signals': 3,

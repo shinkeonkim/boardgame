@@ -1,0 +1,294 @@
+/* 카드 너비는 판(.sl-felt) 기준으로 한 번 계산해 길이로 물려준다 — 등록하지 않으면 cq 단위가 쓰는 곳(줄 컨테이너) 기준으로 다시 계산된다 */
+@property --cw {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 60px;
+}
+@property --gap {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 8px;
+}
+
+/* 솔리테어: 위 줄(더미 · 넘긴 카드 · 기초 더미 넷) + 일곱 줄. 카드 너비는 판 크기에 맞춘다 */
+.sl-felt {
+  container-type: size;
+  grid-template-rows: auto minmax(0, 1fr);
+  place-items: stretch;
+  align-content: stretch;
+  width: 100%;
+  min-height: 300px;
+  padding: 12px;
+  gap: 12px;
+}
+.sl-felt > .sl-top,
+.sl-felt > .sl-tab {
+  /* 7칸 + 간격 6개가 가로에, 위 줄 카드 + 줄 카드 약 3.3장이 세로에 들어가는 너비 */
+  --gap: clamp(4px, 1.2cqw, 12px);
+  --cw: min(calc((100cqw - 6 * var(--gap)) / 7), calc(100cqh / 4.8), 108px);
+  --ch: calc(var(--cw) * 1.4);
+}
+.sl-top {
+  display: grid;
+  grid-template-columns: repeat(7, var(--cw));
+  justify-content: center;
+  gap: var(--gap);
+  align-items: start;
+}
+.sl-gap {
+  grid-column: 3;
+}
+.sl-slot {
+  position: relative;
+  width: var(--cw);
+  height: var(--ch);
+  border-radius: calc(var(--cw) * 0.1);
+  border: 2px dashed rgb(255 255 255 / 0.28);
+  display: grid;
+  place-items: center;
+}
+.sl-slot.empty {
+  border-style: dashed;
+}
+.sl-stock {
+  border-style: solid;
+  border-color: rgb(255 255 255 / 0.18);
+  cursor: pointer;
+}
+.sl-stock.can:hover,
+.sl-stock:focus-visible {
+  outline: 3px solid #f2c14e;
+  outline-offset: 2px;
+}
+.sl-stock .pc,
+.sl-card .pc,
+.sl-found .pc {
+  --w: var(--cw);
+}
+.sl-count {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fff8e7;
+  color: #1d1d1d;
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+}
+.sl-recycle {
+  font-size: calc(var(--cw) * 0.5);
+  color: rgb(255 255 255 / 0.85);
+}
+.sl-waste {
+  position: relative;
+  width: var(--cw);
+  height: var(--ch);
+}
+.sl-waste.draw3 {
+  width: calc(var(--cw) * 1.6);
+  grid-column: span 2;
+}
+.sl-waste .sl-card {
+  position: absolute;
+  top: 0;
+}
+.sl-waste.draw3 .sl-card:nth-last-child(2) {
+  left: calc(var(--cw) * 0.3);
+}
+.sl-waste.draw3 .sl-card:nth-last-child(1) {
+  left: calc(var(--cw) * 0.6);
+}
+.sl-waste.draw3 .sl-card:nth-last-child(3) {
+  left: 0;
+}
+.sl-waste.draw3 .sl-card:only-child {
+  left: 0;
+}
+.sl-waste.draw3 .sl-card:first-child:nth-last-child(2) {
+  left: 0;
+}
+.sl-waste.draw3 .sl-card:last-child:nth-child(2) {
+  left: calc(var(--cw) * 0.3);
+}
+.sl-waste.draw3 ~ .sl-gap {
+  display: none;
+}
+.sl-suit {
+  font-size: calc(var(--cw) * 0.5);
+  color: rgb(255 255 255 / 0.55);
+}
+.sl-suit.red {
+  color: rgb(255 179 168 / 0.75);
+}
+.sl-found .sl-card {
+  position: absolute;
+  inset: 0;
+}
+
+/* 일곱 줄: 뒤집힌 카드는 촘촘히(--od), 앞면은 줄이 길면 남은 높이에 맞춰 좁힌다(--ou) */
+.sl-tab {
+  container-type: size;
+  display: grid;
+  grid-template-columns: repeat(7, var(--cw));
+  justify-content: center;
+  gap: var(--gap);
+  min-height: 0;
+}
+.sl-pile {
+  position: relative;
+  min-height: var(--ch);
+  height: 100%;
+  border-radius: calc(var(--cw) * 0.1);
+  --od: calc(var(--cw) * 0.16);
+  --ou: min(calc(var(--cw) * 0.34), calc((100cqh - var(--ch) - var(--nd) * var(--od)) / var(--nu)));
+}
+.sl-pile .sl-card {
+  position: absolute;
+  left: 0;
+  top: calc(var(--dk) * var(--od) + var(--ku) * var(--ou));
+}
+.sl-empty-k {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: var(--ch);
+  display: grid;
+  place-items: center;
+  border: 2px dashed rgb(255 255 255 / 0.28);
+  border-radius: calc(var(--cw) * 0.1);
+  color: rgb(255 255 255 / 0.6);
+  font-weight: 800;
+  font-size: calc(var(--cw) * 0.36);
+}
+.sl-card {
+  border-radius: calc(var(--cw) * 0.1);
+  touch-action: none;
+}
+.sl-card.can {
+  cursor: grab;
+}
+.sl-card[role='button']:focus-visible {
+  outline: 3px solid #f2c14e;
+  outline-offset: 1px;
+}
+.sl-card.picked .pc {
+  outline: 3px solid #f2c14e;
+  outline-offset: 0;
+  box-shadow: 0 0 16px rgb(242 193 78 / 0.65);
+}
+.sl-card.lifted {
+  opacity: 0.35;
+}
+/* 고른 카드를 놓을 수 있는 곳 */
+.sl-pile.target,
+.sl-found.target {
+  cursor: pointer;
+  box-shadow: 0 0 0 3px #7ee0a3, 0 0 18px rgb(126 224 163 / 0.6);
+}
+.sl-pile.target:empty,
+.sl-pile.target .sl-empty-k {
+  border-color: #7ee0a3;
+}
+.sl-actions {
+  justify-content: center;
+  gap: 8px;
+}
+.sl-watch {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* 손에 든 카드 (문서 맨 위, 배율 밖) */
+.sl-ghost {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+  width: var(--gw);
+}
+.sl-ghost-card {
+  position: absolute;
+  left: 0;
+  top: calc(var(--i) * var(--gw) * 0.34);
+  filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.45));
+}
+.sl-ghost-card .pc {
+  --w: var(--gw);
+}
+
+/* 좌석 목록의 기초 더미 진행 막대 */
+.sl-mini {
+  display: flex;
+  gap: 4px;
+}
+.sl-mini i {
+  font-style: normal;
+  font-size: 12px;
+  width: 26px;
+  text-align: center;
+  border-radius: 4px;
+  color: var(--ink);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ok) 45%, transparent) calc(var(--p) * 100%), color-mix(in srgb, var(--line) 60%, transparent) 0);
+}
+.sl-mini i.red {
+  color: #c23a2e;
+}
+
+/* 첫 화면 시연 · 게임 방법 그림 */
+.sl-demo {
+  display: flex;
+  justify-content: center;
+}
+.sl-demo .pc {
+  --w: 64px;
+  margin-left: -18px;
+}
+.sl-guide-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.sl-guide-row .pc {
+  --w: 56px;
+}
+
+/* 표지 (/?cover) */
+.sl-cover {
+  display: grid;
+  gap: 14px;
+  padding: 16px 18px 22px;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 50% 35%, #2f7a55, #1d5239);
+  box-shadow: inset 0 0 0 4px #5a3a1a, 0 12px 26px rgb(0 0 0 / 0.45);
+}
+.sl-cover .pc {
+  --w: 58px;
+}
+.sl-cover-found {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.sl-cover-tab {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.sl-cover-pile {
+  display: grid;
+  grid-template-rows: none;
+}
+.sl-cover-pile > * + * {
+  margin-top: -62px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-card.picked .pc {
+    box-shadow: none;
+  }
+}
