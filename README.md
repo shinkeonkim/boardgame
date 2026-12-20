@@ -15,6 +15,7 @@
 | 게임 | 원작 | 인원 | 시간 | 봇 | 한 줄 소개 |
 |---|---|---|---|---|---|
 | [Bluff Dice · 허풍 주사위](https://boardgame.shinkeonkim.com/games/bluff-dice) | 라이어 다이스 | 2~8 | 15~25분 | ○ | 컵 속에 숨긴 주사위로 「몇 개 이상」을 걸고, 거짓말을 잡아내는 눈치 게임 |
+| [Bug Run · 벌레 몰이](https://boardgame.shinkeonkim.com/games/bug-run) | 라쿠카라차 | 2~4 | 10~20분 | ○ | 문을 돌려 돌아다니는 벌레를 내 함정으로 몰아요 |
 | [Yacht Dice · 요트 다이스](https://boardgame.shinkeonkim.com/games/yacht) | 요트 | 1~8 | 10~25분 | ○ | 주사위 5개를 세 번까지 굴려 족보 칸을 채우는 고전 주사위 게임 |
 
 **단어 · 그림**
@@ -29,6 +30,7 @@
 
 | 게임 | 원작 | 인원 | 시간 | 봇 | 한 줄 소개 |
 |---|---|---|---|---|---|
+| [Archive Clues · 사라진 기록](https://boardgame.shinkeonkim.com/games/archive-clues) | — | 10~12 | 10~25분 | ○ | 세 번의 원본 공개로 기록 상자를 찾아요 |
 | [Court Intrigue · 궁정 음모](https://boardgame.shinkeonkim.com/games/court-intrigue) | 쿠 | 2~6 | 10~20분 | ○ | 가진 척, 아닌 척 — 역할을 주장하고 거짓말을 도전으로 밝혀내는 허풍 게임 |
 | [Flare Signals · 불꽃 신호](https://boardgame.shinkeonkim.com/games/flare-signals) | 하나비 | 2~6 | 20~30분 | ○ | 내 카드만 못 보는 채로 힌트를 주고받으며 함께 불꽃놀이를 완성하는 협력 게임 |
 | [Hidden Thorn · 숨은 가시](https://boardgame.shinkeonkim.com/games/hidden-thorn) | 스컬 | 2~8 | 15~30분 | ○ | 장미 사이에 가시를 숨기고 「몇 장 뒤집을 수 있다」고 거는 순수 블러핑 게임 |
@@ -54,17 +56,28 @@
 
 | 게임 | 원작 | 인원 | 시간 | 봇 | 한 줄 소개 |
 |---|---|---|---|---|---|
+| [9×9 Go · 9×9 바둑](https://boardgame.shinkeonkim.com/games/go-nine) | — | 2 | 10~30분 | ○ | 돌을 이어 활로를 지키고 더 넓은 영역을 만들어요 |
+| [Cuckoo · 쿠쿠](https://boardgame.shinkeonkim.com/games/cuckoo) | — | 3~12 | 10~35분 | ○ | 카드 한 장으로 마지막까지 살아남아요 |
+| [Dot Boxes · 점과 상자](https://boardgame.shinkeonkim.com/games/dot-boxes) | — | 2 | 5~15분 | ○ | 점 사이에 선을 그어 상자를 모으는 두 사람의 눈치 싸움 |
 | [Expedition Lines · 탐험대](https://boardgame.shinkeonkim.com/games/expedition-lines) | 로스트 시티 | 2~4 | 15~30분 | ○ | 같은 색 카드를 작은 숫자부터 쌓아 탐험대를 키우는 카드 게임 |
 | [Five Stones · 오목](https://boardgame.shinkeonkim.com/games/five-stones) | 오목 | 2 | 5~20분 | ○ | 흑과 백이 번갈아 돌을 놓아 먼저 다섯 개를 한 줄로 잇는 고전 두뇌 게임 |
 | [Flag Line · 깃발 전선](https://boardgame.shinkeonkim.com/games/flag-line) | 배틀라인 | 2·4(팀) | 20~30분 | ○ | 아홉 깃발을 사이에 두고 3장 대형(쐐기·방진·대대…)으로 겨루는 2인 진지전 |
 | [Go Stop · 고스톱](https://boardgame.shinkeonkim.com/games/go-stop) | — | 2~3 | 10~20분 | ○ | 같은 달 화투를 맞춰 먹고, 점수가 나면 「고」로 더 갈지 「스톱」할지 고르는 2~3명 카드 게임 |
 | [Hearts · 하트](https://boardgame.shinkeonkim.com/games/hearts) | 하트 | 3~6 | 20~40분 | ○ | 하트와 스페이드 Q 를 피해 가며 트릭을 내주는 고전 카드 게임 — 점수가 낮을수록 이겨요 |
+| [Hex · 헥스](https://boardgame.shinkeonkim.com/games/hex) | — | 2 | 5~25분 | ○ | 육각 칸에 돌을 놓고 자기 진영의 두 변을 먼저 이어요 |
+| [Kalah · 칼라](https://boardgame.shinkeonkim.com/games/kalah) | — | 2 | 10~20분 | ○ | 씨앗을 한 알씩 옮겨 내 저장고를 채워요 |
+| [Nine Men’s Morris · 나인 멘스 모리스](https://boardgame.shinkeonkim.com/games/nine-mens-morris) | — | 2 | 10~25분 | ○ | 돌 세 개를 이어 상대 돌을 가져와요 |
+| [Oh Hell! · 오 헬!](https://boardgame.shinkeonkim.com/games/oh-hell) | — | 3~4 | 10~30분 | ○ | 예측한 수만큼 카드 묶음을 가져와요 |
 | [One Card · 원카드](https://boardgame.shinkeonkim.com/games/one-card) | 원카드 | 2~8 | 10~25분 | ○ | 무늬나 숫자를 맞춰 먼저 다 내는 카드 게임 — 공격 쌓기와 「원카드!」 외치기 |
 | [Pass the Plate · 접시 돌리기](https://boardgame.shinkeonkim.com/games/pass-the-plate) | 스시 고! | 2~8 | 15~20분 | ○ | 한 접시 고르고 나머지는 옆으로 — 동시에 고르며 세트를 모으는 회전 요리 게임 |
 | [Row Six · 여섯째 줄](https://boardgame.shinkeonkim.com/games/row-six) | 젝스님트 | 2~10 | 15~30분 | ○ | 모두 동시에 숫자 카드를 내고, 6번째가 되면 줄을 몽땅 떠안는 눈치 게임 |
+| [Sevens · 세븐스](https://boardgame.shinkeonkim.com/games/sevens) | — | 3~4 | 5~15분 | ○ | 네 무늬의 7부터 줄을 이어 손패를 먼저 비워요 |
 | [Silent Count · 침묵의 숫자](https://boardgame.shinkeonkim.com/games/silent-count) | 더 마인드 | 2~6 | 10~25분 | ○ | 말없이, 차례도 없이 — 모두의 카드를 작은 순서대로 내는 실시간 협력 게임 |
+| [Solitaire · 솔리테어](https://boardgame.shinkeonkim.com/games/solitaire) | 클론다이크 | 1~4 | 5~15분 | ○ | 일곱 줄의 카드를 풀어 네 무늬를 A부터 K까지 쌓아요 |
+| [Twenty-Nine · 스물아홉](https://boardgame.shinkeonkim.com/games/twenty-nine) | — | 4 | 15~40분 | ○ | 맞은편과 팀을 이루어 입찰하고 으뜸패로 점수를 모아요 |
+| [Whist · 휘스트](https://boardgame.shinkeonkim.com/games/whist) | — | 4 | 15~35분 | ○ | 맞은편과 한 팀이 되어 카드 묶음을 모아요 |
 
-모두 29종. 규칙 메커니즘은 고전 보드게임에서 빌려 왔고, 이름·그림·화면은 직접 만들었다 (원작 이름은 팬 제작 표시로만 쓴다).
+모두 42종. 규칙 메커니즘은 고전 보드게임에서 빌려 왔고, 이름·그림·화면은 직접 만들었다 (원작 이름은 팬 제작 표시로만 쓴다).
 
 <!-- games:end -->
 
@@ -90,20 +103,26 @@
 
 | | |
 |---|---|
-| **Bluff Dice · 허풍 주사위**<br><img src="docs/media/bluff-dice/gif/play.gif" alt="Bluff Dice 플레이" width="420"> | **Cipher Ops · 암호 작전**<br><img src="docs/media/cipher-ops/gif/play.gif" alt="Cipher Ops 플레이" width="420"> |
-| **Corner Claim · 모서리 땅따먹기**<br><img src="docs/media/corner-claim/gif/play.gif" alt="Corner Claim 플레이" width="420"> | **Court Intrigue · 궁정 음모**<br><img src="docs/media/court-intrigue/gif/play.gif" alt="Court Intrigue 플레이" width="420"> |
-| **Domain Tiles · 영지 도미노**<br><img src="docs/media/domain-tiles/gif/play.gif" alt="Domain Tiles 플레이" width="420"> | **Five Stones · 오목**<br><img src="docs/media/five-stones/gif/play.gif" alt="Five Stones 플레이" width="420"> |
-| **Flag Line · 깃발 전선**<br><img src="docs/media/flag-line/gif/play.gif" alt="Flag Line 플레이" width="420"> | **Flare Signals · 불꽃 신호**<br><img src="docs/media/flare-signals/gif/play.gif" alt="Flare Signals 플레이" width="420"> |
-| **Gem Guild · 보석 상단**<br><img src="docs/media/gem-guild/gif/play.gif" alt="Gem Guild 플레이" width="420"> | **Go Stop · 고스톱**<br><img src="docs/media/go-stop/gif/play.gif" alt="Go Stop 플레이" width="420"> |
-| **Hearts · 하트**<br><img src="docs/media/hearts/gif/play.gif" alt="Hearts 플레이" width="420"> | **Hidden Thorn · 숨은 가시**<br><img src="docs/media/hidden-thorn/gif/play.gif" alt="Hidden Thorn 플레이" width="420"> |
-| **Hold'em · 홀덤**<br><img src="docs/media/holdem/gif/play.gif" alt="Hold'em 플레이" width="420"> | **Number Runs · 숫자 잇기**<br><img src="docs/media/number-runs/gif/play.gif" alt="Number Runs 플레이" width="420"> |
-| **Number Vault · 숫자 금고**<br><img src="docs/media/number-vault/gif/play.gif" alt="Number Vault 플레이" width="420"> | **One Card · 원카드**<br><img src="docs/media/one-card/gif/play.gif" alt="One Card 플레이" width="420"> |
-| **One Word · 한 단어**<br><img src="docs/media/one-word/gif/play.gif" alt="One Word 플레이" width="420"> | **Orbit Tasks · 궤도 임무**<br><img src="docs/media/orbit-tasks/gif/play.gif" alt="Orbit Tasks 플레이" width="420"> |
-| **Pass the Plate · 접시 돌리기**<br><img src="docs/media/pass-the-plate/gif/play.gif" alt="Pass the Plate 플레이" width="420"> | **Row Six · 여섯째 줄**<br><img src="docs/media/row-six/gif/play.gif" alt="Row Six 플레이" width="420"> |
-| **Sealed Letter · 비밀 편지**<br><img src="docs/media/sealed-letter/gif/play.gif" alt="Sealed Letter 플레이" width="420"> | **Secret Mission · 비밀 원정대**<br><img src="docs/media/secret-mission/gif/play.gif" alt="Secret Mission 플레이" width="420"> |
+| **9×9 Go · 9×9 바둑**<br><img src="docs/media/go-nine/gif/play.gif" alt="9×9 Go 플레이" width="420"> | **Archive Clues · 사라진 기록**<br><img src="docs/media/archive-clues/gif/play.gif" alt="Archive Clues 플레이" width="420"> |
+| **Bluff Dice · 허풍 주사위**<br><img src="docs/media/bluff-dice/gif/play.gif" alt="Bluff Dice 플레이" width="420"> | **Bug Run · 벌레 몰이**<br><img src="docs/media/bug-run/gif/play.gif" alt="Bug Run 플레이" width="420"> |
+| **Cipher Ops · 암호 작전**<br><img src="docs/media/cipher-ops/gif/play.gif" alt="Cipher Ops 플레이" width="420"> | **Corner Claim · 모서리 땅따먹기**<br><img src="docs/media/corner-claim/gif/play.gif" alt="Corner Claim 플레이" width="420"> |
+| **Court Intrigue · 궁정 음모**<br><img src="docs/media/court-intrigue/gif/play.gif" alt="Court Intrigue 플레이" width="420"> | **Cuckoo · 쿠쿠**<br><img src="docs/media/cuckoo/gif/play.gif" alt="Cuckoo 플레이" width="420"> |
+| **Domain Tiles · 영지 도미노**<br><img src="docs/media/domain-tiles/gif/play.gif" alt="Domain Tiles 플레이" width="420"> | **Dot Boxes · 점과 상자**<br><img src="docs/media/dot-boxes/gif/play.gif" alt="Dot Boxes 플레이" width="420"> |
+| **Five Stones · 오목**<br><img src="docs/media/five-stones/gif/play.gif" alt="Five Stones 플레이" width="420"> | **Flag Line · 깃발 전선**<br><img src="docs/media/flag-line/gif/play.gif" alt="Flag Line 플레이" width="420"> |
+| **Flare Signals · 불꽃 신호**<br><img src="docs/media/flare-signals/gif/play.gif" alt="Flare Signals 플레이" width="420"> | **Gem Guild · 보석 상단**<br><img src="docs/media/gem-guild/gif/play.gif" alt="Gem Guild 플레이" width="420"> |
+| **Go Stop · 고스톱**<br><img src="docs/media/go-stop/gif/play.gif" alt="Go Stop 플레이" width="420"> | **Hearts · 하트**<br><img src="docs/media/hearts/gif/play.gif" alt="Hearts 플레이" width="420"> |
+| **Hex · 헥스**<br><img src="docs/media/hex/gif/play.gif" alt="Hex 플레이" width="420"> | **Hidden Thorn · 숨은 가시**<br><img src="docs/media/hidden-thorn/gif/play.gif" alt="Hidden Thorn 플레이" width="420"> |
+| **Hold'em · 홀덤**<br><img src="docs/media/holdem/gif/play.gif" alt="Hold'em 플레이" width="420"> | **Kalah · 칼라**<br><img src="docs/media/kalah/gif/play.gif" alt="Kalah 플레이" width="420"> |
+| **Nine Men’s Morris · 나인 멘스 모리스**<br><img src="docs/media/nine-mens-morris/gif/play.gif" alt="Nine Men’s Morris 플레이" width="420"> | **Number Runs · 숫자 잇기**<br><img src="docs/media/number-runs/gif/play.gif" alt="Number Runs 플레이" width="420"> |
+| **Number Vault · 숫자 금고**<br><img src="docs/media/number-vault/gif/play.gif" alt="Number Vault 플레이" width="420"> | **Oh Hell! · 오 헬!**<br><img src="docs/media/oh-hell/gif/play.gif" alt="Oh Hell! 플레이" width="420"> |
+| **One Card · 원카드**<br><img src="docs/media/one-card/gif/play.gif" alt="One Card 플레이" width="420"> | **One Word · 한 단어**<br><img src="docs/media/one-word/gif/play.gif" alt="One Word 플레이" width="420"> |
+| **Orbit Tasks · 궤도 임무**<br><img src="docs/media/orbit-tasks/gif/play.gif" alt="Orbit Tasks 플레이" width="420"> | **Pass the Plate · 접시 돌리기**<br><img src="docs/media/pass-the-plate/gif/play.gif" alt="Pass the Plate 플레이" width="420"> |
+| **Row Six · 여섯째 줄**<br><img src="docs/media/row-six/gif/play.gif" alt="Row Six 플레이" width="420"> | **Sealed Letter · 비밀 편지**<br><img src="docs/media/sealed-letter/gif/play.gif" alt="Sealed Letter 플레이" width="420"> |
+| **Secret Mission · 비밀 원정대**<br><img src="docs/media/secret-mission/gif/play.gif" alt="Secret Mission 플레이" width="420"> | **Sevens · 세븐스**<br><img src="docs/media/sevens/gif/play.gif" alt="Sevens 플레이" width="420"> |
 | **Silent Count · 침묵의 숫자**<br><img src="docs/media/silent-count/gif/play.gif" alt="Silent Count 플레이" width="420"> | **Sketch Quiz · 그림 퀴즈**<br><img src="docs/media/sketch-quiz/gif/play.gif" alt="Sketch Quiz 플레이" width="420"> |
-| **Tile Atelier · 타일 공방**<br><img src="docs/media/tile-atelier/gif/play.gif" alt="Tile Atelier 플레이" width="420"> | **Trio Hunt · 셋 찾기**<br><img src="docs/media/trio-hunt/gif/play.gif" alt="Trio Hunt 플레이" width="420"> |
-| **Yacht Dice · 요트 다이스**<br><img src="docs/media/yacht/gif/play.gif" alt="Yacht Dice 플레이" width="420"> |  |
+| **Solitaire · 솔리테어**<br><img src="docs/media/solitaire/gif/play.gif" alt="Solitaire 플레이" width="420"> | **Tile Atelier · 타일 공방**<br><img src="docs/media/tile-atelier/gif/play.gif" alt="Tile Atelier 플레이" width="420"> |
+| **Trio Hunt · 셋 찾기**<br><img src="docs/media/trio-hunt/gif/play.gif" alt="Trio Hunt 플레이" width="420"> | **Twenty-Nine · 스물아홉**<br><img src="docs/media/twenty-nine/gif/play.gif" alt="Twenty-Nine 플레이" width="420"> |
+| **Whist · 휘스트**<br><img src="docs/media/whist/gif/play.gif" alt="Whist 플레이" width="420"> | **Yacht Dice · 요트 다이스**<br><img src="docs/media/yacht/gif/play.gif" alt="Yacht Dice 플레이" width="420"> |
 
 <!-- gallery:end -->
 

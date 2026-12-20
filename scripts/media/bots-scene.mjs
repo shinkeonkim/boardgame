@@ -43,6 +43,7 @@ const GAMES = {
   kalah: { bots: 2, secs: 16, cover: 10 },
   'go-nine': { bots: 2, secs: 18, cover: 14 },
   solitaire: { bots: 2, secs: 20, cover: 15 },
+  'bug-run': { bots: 4, secs: 20, cover: 14 },
   'nine-mens-morris': { bots: 2, secs: 18, cover: 14 },
   hex: { bots: 2, secs: 16, cover: 11 },
   'dot-boxes': { bots: 2, secs: 18, cover: 14 },
