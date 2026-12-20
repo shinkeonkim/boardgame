@@ -8,18 +8,33 @@ const at = (v: number) => v * C;
 const mid = (v: number) => v * C + C / 2;
 const ARM: [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
-/** 벌레 그림 (원작 그림이 아니라 새로 그린 작은 딱정벌레). 위쪽을 보고 있고, 방향은 바깥에서 돌린다 */
+/** 벌레 그림: 동글동글한 무당벌레 (새로 그린 그림). 위쪽을 보고 있고, 방향은 바깥에서 돌린다 */
 export function BugIcon({ size = 7.4 }: { size?: number }) {
   const s = size / 10;
   return <g className="br-bug-body" transform={`scale(${s})`}>
-    <g stroke="#3b2414" strokeWidth="0.9" strokeLinecap="round" fill="none">
-      <path d="M-3 -1.5 L-5.2 -3.4 M-3.2 1 L-5.6 1 M-3 3.2 L-5 5.4 M3 -1.5 L5.2 -3.4 M3.2 1 L5.6 1 M3 3.2 L5 5.4" />
-      <path d="M-1.2 -4.6 Q-2.4 -7 -3.6 -7.4 M1.2 -4.6 Q2.4 -7 3.6 -7.4" />
+    {/* 짧고 동그란 다리 · 더듬이 */}
+    <g stroke="#3a2a2a" strokeWidth="0.8" strokeLinecap="round" fill="none">
+      <path d="M-3.9 -0.4 L-5 -1.2 M-4.1 1.8 L-5.3 2.2 M-3.6 3.9 L-4.6 4.9 M3.9 -0.4 L5 -1.2 M4.1 1.8 L5.3 2.2 M3.6 3.9 L4.6 4.9" />
+      <path d="M-0.9 -4.6 Q-1.6 -6.2 -2.6 -6.6 M0.9 -4.6 Q1.6 -6.2 2.6 -6.6" />
     </g>
-    <ellipse cx="0" cy="1.2" rx="3.6" ry="4.6" fill="#7a4a24" stroke="#3b2414" strokeWidth="0.6" />
-    <path d="M0 -3 V5.6" stroke="#3b2414" strokeWidth="0.5" />
-    <ellipse cx="-1.3" cy="0.2" rx="0.9" ry="1.6" fill="#c08a52" opacity="0.7" />
-    <circle cx="0" cy="-3.9" r="1.9" fill="#4d2e16" stroke="#3b2414" strokeWidth="0.5" />
+    <circle cx="-2.7" cy="-6.6" r="0.75" fill="#3a2a2a" />
+    <circle cx="2.7" cy="-6.6" r="0.75" fill="#3a2a2a" />
+    {/* 머리: 큰 눈 + 볼 */}
+    <circle cx="0" cy="-3.3" r="2.4" fill="#3a2a2a" />
+    <circle cx="-0.9" cy="-3.6" r="0.75" fill="#fff" />
+    <circle cx="0.9" cy="-3.6" r="0.75" fill="#fff" />
+    <circle cx="-0.75" cy="-3.5" r="0.35" fill="#3a2a2a" />
+    <circle cx="1.05" cy="-3.5" r="0.35" fill="#3a2a2a" />
+    {/* 둥근 빨간 등딱지 + 점 */}
+    <circle cx="0" cy="1.4" r="4.3" fill="#ef5b4c" stroke="#b8352b" strokeWidth="0.5" />
+    <path d="M0 -2.8 V5.6" stroke="#b8352b" strokeWidth="0.55" />
+    <g fill="#3a2a2a">
+      <circle cx="-2.1" cy="-0.1" r="0.8" />
+      <circle cx="2.1" cy="-0.1" r="0.8" />
+      <circle cx="-1.9" cy="3" r="0.95" />
+      <circle cx="1.9" cy="3" r="0.95" />
+    </g>
+    <ellipse cx="-1.9" cy="-1.3" rx="1.1" ry="0.6" fill="#fff" opacity="0.45" transform="rotate(-30 -1.9 -1.3)" />
   </g>;
 }
 
