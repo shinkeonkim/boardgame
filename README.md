@@ -2,7 +2,11 @@
 
 친구들과 **각자 휴대폰으로** 바로 즐기는 온라인 보드게임 모음. 방을 만들고 QR이나 링크를 보내면 모두 같은 판에 들어온다. 회원가입·설치 없음, 사람이 모자라면 봇과.
 
-**바로 플레이:** https://boardgame.shinkeonkim.com
+**게임 <!-- count:start -->42<!-- count:end -->종** · 1~12명 · 쉬움·보통·어려움 봇 · 라이트/다크 · 휴대폰·태블릿·PC
+
+**바로 플레이:** https://boardgame.shinkeonkim.com · [게임 찾기](https://boardgame.shinkeonkim.com/games) · [디자인 시스템](https://boardgame.shinkeonkim.com/design)
+
+[게임 목록](#게임) · [미리보기](#미리보기) · [공통 기능](#모든-게임에-공통인-것) · [구조](#구조) · [개발](#개발) · [새 게임 더하기](#새-게임-더하기) · [배포](#배포)
 
 <p align="center"><img src="docs/media/portal/home.png" alt="보드게임 테이블 홈" width="820"></p>
 
@@ -10,7 +14,7 @@
 
 <!-- games:start -->
 
-**주사위**
+**주사위** (3)
 
 | 게임 | 원작 | 인원 | 시간 | 봇 | 한 줄 소개 |
 |---|---|---|---|---|---|
@@ -18,7 +22,7 @@
 | [Bug Run · 벌레 몰이](https://boardgame.shinkeonkim.com/games/bug-run) | 라쿠카라차 | 2~4 | 10~20분 | ○ | 문을 돌려 돌아다니는 벌레를 내 함정으로 몰아요 |
 | [Yacht Dice · 요트 다이스](https://boardgame.shinkeonkim.com/games/yacht) | 요트 | 1~8 | 10~25분 | ○ | 주사위 5개를 세 번까지 굴려 족보 칸을 채우는 고전 주사위 게임 |
 
-**단어 · 그림**
+**단어 · 그림** (3)
 
 | 게임 | 원작 | 인원 | 시간 | 봇 | 한 줄 소개 |
 |---|---|---|---|---|---|
@@ -26,7 +30,7 @@
 | [One Word · 한 단어](https://boardgame.shinkeonkim.com/games/one-word) | 저스트 원 | 3~8 | 15~25분 | ○ | 겹치지 않는 힌트 한 단어로 함께 맞히는 협력 파티 게임 |
 | [Sketch Quiz · 그림 퀴즈](https://boardgame.shinkeonkim.com/games/sketch-quiz) | 픽셔너리 | 2~10 | 10~30분 | 사람끼리 | 한 명이 그리고 모두가 맞히는 실시간 그림 퀴즈 — 초성 힌트와 우리끼리 단어 |
 
-**블러핑 · 추리**
+**블러핑 · 추리** (10)
 
 | 게임 | 원작 | 인원 | 시간 | 봇 | 한 줄 소개 |
 |---|---|---|---|---|---|
@@ -41,32 +45,37 @@
 | [Secret Mission · 비밀 원정대](https://boardgame.shinkeonkim.com/games/secret-mission) | 레지스탕스 | 5~10 | 20~40분 | ○ | 숨은 첩자를 찾아라 — 원정대 투표와 몰래 낸 카드로 추리하는 5~10인 파티 게임 |
 | [Trio Hunt · 셋 찾기](https://boardgame.shinkeonkim.com/games/trio-hunt) | 트리오 | 3~6 | 10~20분 | ○ | 가장 작은 카드? 가장 큰 카드? 같은 숫자 세 장을 뒤집어 모으는 기억력 게임 |
 
-**전략 · 퍼즐**
-
-| 게임 | 원작 | 인원 | 시간 | 봇 | 한 줄 소개 |
-|---|---|---|---|---|---|
-| [Corner Claim · 모서리 땅따먹기](https://boardgame.shinkeonkim.com/games/corner-claim) | 블로커스 | 2~4 | 20~30분 | ○ | 내 조각끼리는 모서리로만 — 21개 조각을 펼쳐 판을 차지하는 공간 퍼즐 |
-| [Crown March · 왕관 행진](https://boardgame.shinkeonkim.com/games/crown-march) | 장미전쟁 | 2~4 | 20~30분 | ○ | 모두 함께 쓰는 왕관을 옮기며 내 땅을 넓히는 전략 게임 |
-| [Domain Tiles · 영지 도미노](https://boardgame.shinkeonkim.com/games/domain-tiles) | 킹도미노 | 2~4 | 15~25분 | ○ | 땅 도미노를 골라 5×5 왕국을 짓는 가벼운 타일 게임 — 같은 땅 크기 × 왕관이 점수 |
-| [Gem Guild · 보석 상단](https://boardgame.shinkeonkim.com/games/gem-guild) | 스플렌더 | 2~6 | 30~45분 | ○ | 보석으로 카드를 사고, 카드 보너스로 더 비싼 카드를 사는 엔진 만들기 게임 |
-| [Number Runs · 숫자 잇기](https://boardgame.shinkeonkim.com/games/number-runs) | 루미큐브 | 2~6 | 30~60분 | ○ | 같은 색 연속·같은 숫자로 묶어 내고, 테이블을 다시 짜 손을 비우는 숫자 타일 게임 |
-| [Tile Atelier · 타일 공방](https://boardgame.shinkeonkim.com/games/tile-atelier) | 아줄 | 2~4 | 30~45분 | ○ | 공장에서 한 색을 통째로 가져와 벽을 꾸미는, 이어 붙일수록 점수가 커지는 타일 게임 |
-
-**카드**
+**추상 전략** (10)
 
 | 게임 | 원작 | 인원 | 시간 | 봇 | 한 줄 소개 |
 |---|---|---|---|---|---|
 | [9×9 Go · 9×9 바둑](https://boardgame.shinkeonkim.com/games/go-nine) | — | 2 | 10~30분 | ○ | 돌을 이어 활로를 지키고 더 넓은 영역을 만들어요 |
-| [Cuckoo · 쿠쿠](https://boardgame.shinkeonkim.com/games/cuckoo) | — | 3~12 | 10~35분 | ○ | 카드 한 장으로 마지막까지 살아남아요 |
+| [Corner Claim · 모서리 땅따먹기](https://boardgame.shinkeonkim.com/games/corner-claim) | 블로커스 | 2~4 | 20~30분 | ○ | 내 조각끼리는 모서리로만 — 21개 조각을 펼쳐 판을 차지하는 공간 퍼즐 |
+| [Crown March · 왕관 행진](https://boardgame.shinkeonkim.com/games/crown-march) | 장미전쟁 | 2~4 | 20~30분 | ○ | 모두 함께 쓰는 왕관을 옮기며 내 땅을 넓히는 전략 게임 |
 | [Dot Boxes · 점과 상자](https://boardgame.shinkeonkim.com/games/dot-boxes) | — | 2 | 5~15분 | ○ | 점 사이에 선을 그어 상자를 모으는 두 사람의 눈치 싸움 |
-| [Expedition Lines · 탐험대](https://boardgame.shinkeonkim.com/games/expedition-lines) | 로스트 시티 | 2~4 | 15~30분 | ○ | 같은 색 카드를 작은 숫자부터 쌓아 탐험대를 키우는 카드 게임 |
 | [Five Stones · 오목](https://boardgame.shinkeonkim.com/games/five-stones) | 오목 | 2 | 5~20분 | ○ | 흑과 백이 번갈아 돌을 놓아 먼저 다섯 개를 한 줄로 잇는 고전 두뇌 게임 |
 | [Flag Line · 깃발 전선](https://boardgame.shinkeonkim.com/games/flag-line) | 배틀라인 | 2·4(팀) | 20~30분 | ○ | 아홉 깃발을 사이에 두고 3장 대형(쐐기·방진·대대…)으로 겨루는 2인 진지전 |
-| [Go Stop · 고스톱](https://boardgame.shinkeonkim.com/games/go-stop) | — | 2~3 | 10~20분 | ○ | 같은 달 화투를 맞춰 먹고, 점수가 나면 「고」로 더 갈지 「스톱」할지 고르는 2~3명 카드 게임 |
-| [Hearts · 하트](https://boardgame.shinkeonkim.com/games/hearts) | 하트 | 3~6 | 20~40분 | ○ | 하트와 스페이드 Q 를 피해 가며 트릭을 내주는 고전 카드 게임 — 점수가 낮을수록 이겨요 |
 | [Hex · 헥스](https://boardgame.shinkeonkim.com/games/hex) | — | 2 | 5~25분 | ○ | 육각 칸에 돌을 놓고 자기 진영의 두 변을 먼저 이어요 |
 | [Kalah · 칼라](https://boardgame.shinkeonkim.com/games/kalah) | — | 2 | 10~20분 | ○ | 씨앗을 한 알씩 옮겨 내 저장고를 채워요 |
 | [Nine Men’s Morris · 나인 멘스 모리스](https://boardgame.shinkeonkim.com/games/nine-mens-morris) | — | 2 | 10~25분 | ○ | 돌 세 개를 이어 상대 돌을 가져와요 |
+| [Tile Atelier · 타일 공방](https://boardgame.shinkeonkim.com/games/tile-atelier) | 아줄 | 2~4 | 30~45분 | ○ | 공장에서 한 색을 통째로 가져와 벽을 꾸미는, 이어 붙일수록 점수가 커지는 타일 게임 |
+
+**전략 · 퍼즐** (3)
+
+| 게임 | 원작 | 인원 | 시간 | 봇 | 한 줄 소개 |
+|---|---|---|---|---|---|
+| [Domain Tiles · 영지 도미노](https://boardgame.shinkeonkim.com/games/domain-tiles) | 킹도미노 | 2~4 | 15~25분 | ○ | 땅 도미노를 골라 5×5 왕국을 짓는 가벼운 타일 게임 — 같은 땅 크기 × 왕관이 점수 |
+| [Gem Guild · 보석 상단](https://boardgame.shinkeonkim.com/games/gem-guild) | 스플렌더 | 2~6 | 30~45분 | ○ | 보석으로 카드를 사고, 카드 보너스로 더 비싼 카드를 사는 엔진 만들기 게임 |
+| [Number Runs · 숫자 잇기](https://boardgame.shinkeonkim.com/games/number-runs) | 루미큐브 | 2~6 | 30~60분 | ○ | 같은 색 연속·같은 숫자로 묶어 내고, 테이블을 다시 짜 손을 비우는 숫자 타일 게임 |
+
+**카드** (13)
+
+| 게임 | 원작 | 인원 | 시간 | 봇 | 한 줄 소개 |
+|---|---|---|---|---|---|
+| [Cuckoo · 쿠쿠](https://boardgame.shinkeonkim.com/games/cuckoo) | — | 3~12 | 10~35분 | ○ | 카드 한 장으로 마지막까지 살아남아요 |
+| [Expedition Lines · 탐험대](https://boardgame.shinkeonkim.com/games/expedition-lines) | 로스트 시티 | 2~4 | 15~30분 | ○ | 같은 색 카드를 작은 숫자부터 쌓아 탐험대를 키우는 카드 게임 |
+| [Go Stop · 고스톱](https://boardgame.shinkeonkim.com/games/go-stop) | — | 2~3 | 10~20분 | ○ | 같은 달 화투를 맞춰 먹고, 점수가 나면 「고」로 더 갈지 「스톱」할지 고르는 2~3명 카드 게임 |
+| [Hearts · 하트](https://boardgame.shinkeonkim.com/games/hearts) | 하트 | 3~6 | 20~40분 | ○ | 하트와 스페이드 Q 를 피해 가며 트릭을 내주는 고전 카드 게임 — 점수가 낮을수록 이겨요 |
 | [Oh Hell! · 오 헬!](https://boardgame.shinkeonkim.com/games/oh-hell) | — | 3~4 | 10~30분 | ○ | 예측한 수만큼 카드 묶음을 가져와요 |
 | [One Card · 원카드](https://boardgame.shinkeonkim.com/games/one-card) | 원카드 | 2~8 | 10~25분 | ○ | 무늬나 숫자를 맞춰 먼저 다 내는 카드 게임 — 공격 쌓기와 「원카드!」 외치기 |
 | [Pass the Plate · 접시 돌리기](https://boardgame.shinkeonkim.com/games/pass-the-plate) | 스시 고! | 2~8 | 15~20분 | ○ | 한 접시 고르고 나머지는 옆으로 — 동시에 고르며 세트를 모으는 회전 요리 게임 |
@@ -81,7 +90,7 @@
 
 <!-- games:end -->
 
-> 표는 `node scripts/docs/readme-games.mjs`가 각 게임의 `meta.ts`에서 만든다. 게임을 추가하면 이 명령만 다시 돌리면 된다.
+> 표와 아래 미리보기, 맨 위 「게임 N종」은 `node scripts/docs/readme-games.mjs`가 각 게임의 `meta.ts`에서 만든다. 게임을 더하고 다시 돌리지 않으면 `npm test`(`apps/portal/src/readme.test.ts`)가 실패한다.
 
 ## 미리보기
 
@@ -149,12 +158,25 @@
 - 직접 그린 **SVG 아이콘**(테마 색을 그대로 따름), 카드·칩 키트(크림 테두리·광택·세리프 숫자·카지노 칩), 카드별 일러스트
 - **카드·칩 꾸미기**: 카드 뒷면 8종(+ 내 그림), 앞면 질감 5종, 칩 질감 5종. 모든 게임 공통, 이 기기에 저장
 - 움직임: 자리를 옮기는 카드는 미끄러지고(`data-flip`), 새 판마다 **카드를 섞고 나눠 주며**(`deal-fx`), 요트는 **물리 엔진으로 구르는 3D 주사위**, 로우 식스는 놓기·줄 가져가기를 한 장씩 **재생**
-- 끌어다 놓기(블록·카드·타일), 그림판(그림 퀴즈), 도구에 맞는 효과음 29종(WebAudio 합성), 차례 배너·알림음·진동·감정 표현
-- 게임 방법 모달(그림·영상), 게임마다 **원작 이름** 표시 (팬 제작 버전)
+- 끌어다 놓기(블록·카드·타일), 그림판(그림 퀴즈), 도구에 맞는 효과음 78종(게임마다 다른 내 차례 신호 22종 포함, 음원 없이 WebAudio 합성), 차례 배너·알림음·진동·감정 표현
+- 게임 방법 모달(한눈에 보기 · 그림 · 실제 플레이 영상), 게임 중에도 같은 요약을 보는 규칙 메모, 게임마다 **원작 이름** 표시 (팬 제작 버전)
+
+**찾기**
+- 포털 「게임 찾기」: 인원·시간·난이도·봇·종류 필터와 검색, 게임마다 소개·표지·실제 화면·바꿀 수 있는 규칙
+- 검색 엔진용 페이지 미리 그리기(제목·설명·JSON-LD·sitemap), 설치형 웹앱(PWA)
 
 **운영**
 - **모니터링**: Prometheus 지표 + Grafana 「보드게임 테이블」 대시보드·알림 (`docs/monitoring.md`)
 - **무중단 배포**: 롤링 업데이트 때 새 서버가 이전 서버의 방 상태를 넘겨받아 진행 중인 게임이 끊기지 않는다
+
+## 기술
+
+| 영역 | 쓰는 것 |
+|---|---|
+| 화면 | React 18 · TypeScript · Vite 5 · CSS(컨테이너 쿼리 · 디자인 토큰) |
+| 실시간 | Socket.IO (게임마다 Node 서버 하나, 방 상태는 메모리 + 배포 때 넘겨주기) |
+| 테스트 | Vitest(엔진 · 봇 대전 · 퍼즈 · 방 흐름) · Playwright(E2E · 화면 QA · 녹화) |
+| 운영 | 서브 프로젝트별 컨테이너 → Kubernetes(kustomize) · Argo CD · Traefik · Cloudflare Tunnel · Prometheus/Grafana |
 
 ## 구조
 
@@ -166,6 +188,8 @@ packages/web      게임 웹 키트 (첫 화면·초대·로비·재접속·테�
 games/<id>/       engine · server · web · meta.ts · deploy/   ← 게임마다 따로 배포
 apps/portal/      홈 · 게임 찾기 · 상세 · /design · deploy/
 tests/e2e/        브라우저 E2E (끌어다 놓기 · 게임 바꾸기)
+scripts/          local(게이트웨이) · new-game(뼈대) · bundle · release(배포 계획) · qa(화면 검사) · media(녹화) · docs(README 표)
+docs/             설계 · 게임별 규칙 조사 · QA 기록 · 녹화(media/)
 ```
 
 자세히: [`docs/architecture.md`](docs/architecture.md) · 디자인 시스템: [`packages/ui/README.md`](packages/ui/README.md) ·
@@ -196,9 +220,26 @@ node scripts/docs/readme-games.mjs           # README 게임 표·미리보기 �
 
 E2E는 서버를 스스로 띄운다. 이미 띄운 서버를 쓰려면 `E2E_ORIGIN=http://localhost:8080`. 실패하면 그 장면을 `out/e2e/`에 남긴다.
 
+화면 검사 스크립트는 기본으로 `http://localhost:8099` 를 본다 (`QA_ORIGIN` 으로 바꿈). 여러 폴더(worktree)에서 게이트웨이를 함께 띄울 때는 `PORT=8199 PORT_OFFSET=1000 npm run local` 처럼 포트를 밀어 둔다.
+
 게임 하나만 개발 서버로: `npm run dev -w @bg/<id>-server` + `npm run dev -w @bg/<id>-web`.
+
+## 새 게임 더하기
+
+자세한 절차와 노하우는 [`.claude/skills/new-boardgame/SKILL.md`](.claude/skills/new-boardgame/SKILL.md). 줄이면:
+
+1. `node scripts/new-game.mjs <id> "<Title>" "<한국어 제목>"` → `npm install` (패키지·포트·배포 파일 뼈대)
+2. `games/<id>/engine` 규칙 + 봇 + 테스트, `web/src` 화면·`guide.tsx`(게임 방법)·`cover.tsx`, `meta.ts`(포털 카드·검색), `docs/games/<id>/` 규칙 근거
+3. `npm test` · `npm run typecheck` · 화면 검사(`scripts/qa/*`에 게임 등록) · `npm run media -- <id>`(표지·영상·GIF)
+4. `node scripts/docs/readme-games.mjs` 로 이 README 의 게임 표를 다시 만든다 (`npm test` 가 낡은 표를 잡는다)
+5. 머지하면 release 가 이미지를 올리고, oh-my-homelab 에 `helm-charts/apps/boardgame-<id>.yaml` · `network-policies/boardgame-<id>/` PR 을 머지하면 운영 경로가 열린다
 
 ## 배포
 
-- 릴리스 워크플로 하나(`release.yml`)가 번들이 바뀐 서브 프로젝트만 골라 `ghcr.io/shinkeonkim/boardgame-<target>:sha-xxxx` → `<dir>/deploy/kustomization.yaml` 태그·`bundle.sha256` 갱신을 커밋 하나로 → ArgoCD(oh-my-homelab `helm-charts/apps/boardgame-<target>.yaml`). 자세한 것은 [docs/architecture.md](docs/architecture.md#배포-단위).
+- **배포 단위는 서브 프로젝트**(포털 1개 + 게임마다 1개). main 에 머지하면 릴리스 워크플로 하나(`.github/workflows/release.yml`)가 돈다:
+  1. **plan** — 테스트 한 번, 모든 서브 프로젝트를 번들하고 번들 sha256 이 지난 배포(`<dir>/deploy/bundle.sha256`)와 **다른 것만** 고른다 (`scripts/release/plan.mjs`)
+  2. **image** — 고른 것만 `ghcr.io/shinkeonkim/boardgame-<target>:sha-xxxx` 로 빌드·푸시 (병렬)
+  3. **bump** — `kustomization.yaml` 태그와 `bundle.sha256` 을 커밋 하나로 → Argo CD(oh-my-homelab `helm-charts/apps/boardgame-<target>.yaml`)가 바뀐 것만 롤아웃
+- 문서·QA·녹화만 바꾼 머지는 워크플로가 돌지 않고, 테스트만 바꾼 머지는 번들이 같아 배포 0건이다. 모든 게임이 쓰는 `packages/*` 를 고치면 번들이 실제로 바뀌는 게임이 모두 나간다.
+- 손으로: Actions → release → Run workflow 에서 `only`(예: `kalah,hex`)나 `all`. 자세한 것은 [docs/architecture.md](docs/architecture.md#배포-단위).
 - 공개: Cloudflare Tunnel `boardgame.shinkeonkim.com` → Traefik이 경로로 나눔 (`/<게임id>` → 게임, 나머지 → 포털). 게임을 추가해도 터널은 그대로.

@@ -135,11 +135,23 @@ export function prerender(games: GameMeta[], distDir: string) {
     write(distDir, rel, page(template, { title: `${title} · ${SITE.name}`, description: SITE.description, path: `/${rel.split('/')[0]}`, robots: 'noindex, nofollow' }, ''));
   }
 
-  // 사이트맵: 포털 페이지 + 각 게임 앱 첫 화면
-  const today = new Date().toISOString().slice(0, 10);
+  // 게임 바꾸기 창의 목록 (packages/web/src/switch-game.tsx 가 받는다). 게임 화면 묶음에 넣지 않으려고 포털이 낸다
+  write(
+    distDir,
+    'catalog.json',
+    JSON.stringify(
+      [...live]
+        .sort((a, b) => a.title.localeCompare(b.title))
+        .map(({ id, title, subtitle, icon, players, tags }) => ({ id, title, subtitle, icon, players, tags })),
+    ),
+  );
+
+  // 사이트맵: 포털 페이지 + 각 게임 앱 첫 화면.
+  // 홈·게임 찾기의 lastmod 는 빌드 날짜가 아니라 가장 최근에 더한 게임 날짜 — 날짜만 바뀐 빌드가 「바뀐 번들」로 잡혀 포털이 매번 다시 배포되지 않게
+  const latest = live.map((g) => g.addedAt).sort().at(-1) ?? '2026-01-01';
   const urls: { loc: string; lastmod: string; priority: string; changefreq: string }[] = [
-    { loc: abs('/'), lastmod: today, priority: '1.0', changefreq: 'weekly' },
-    { loc: abs('/games'), lastmod: today, priority: '0.9', changefreq: 'weekly' },
+    { loc: abs('/'), lastmod: latest, priority: '1.0', changefreq: 'weekly' },
+    { loc: abs('/games'), lastmod: latest, priority: '0.9', changefreq: 'weekly' },
     ...live.flatMap((g) => [
       { loc: abs(`/games/${g.id}`), lastmod: g.addedAt, priority: '0.8', changefreq: 'monthly' },
       { loc: abs(`/${g.id}/`), lastmod: g.addedAt, priority: '0.7', changefreq: 'monthly' },
