@@ -14,4 +14,4 @@ labels:
 images:
 - name: ghcr.io/shinkeonkim/boardgame-holdem
   newName: ghcr.io/shinkeonkim/boardgame-holdem
-  newTag: sha-d3f8275
+  newTag: sha-4a0ccc6
