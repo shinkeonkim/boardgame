@@ -1,0 +1,288 @@
+/* 벌레 몰이: 나무 판 위 8×8 칸, 귀퉁이 함정, 꼭짓점 돌림문 */
+.br-game,
+.br-board,
+.br-cover,
+.br-demo,
+.br-guide-board {
+  --br-floor: #e9d9b4;
+  --br-cell: #f3e7c9;
+  --br-cell-odd: #ead9b2;
+  --br-line: #c7ad7c;
+  --br-arm: #8a5a2b;
+  --br-arm-in: #c98c4f;
+  --br-hub: #f7eedd;
+  --br-hole: #1d130b;
+  --br-mine: #2f9e6a;
+  --br-bad: #d0533f;
+}
+.br-fit .br-frame {
+  padding: clamp(6px, 1.6cqmin, 14px);
+  box-sizing: border-box;
+  border-radius: 18px;
+}
+.br-board {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.br-floor {
+  fill: var(--br-floor);
+}
+.br-cell {
+  fill: var(--br-cell);
+}
+.br-cell.odd {
+  fill: var(--br-cell-odd);
+}
+.br-rim {
+  fill: none;
+  stroke: #6b4423;
+  stroke-width: 1.4;
+}
+/* 함정: 좌석 색 테두리 + 검은 구멍 + 토큰 수 */
+.br-trap-rim {
+  fill: color-mix(in srgb, var(--seat) 30%, var(--br-cell));
+  stroke: var(--seat);
+  stroke-width: 1.1;
+}
+.br-trap-hole {
+  fill: var(--br-hole);
+  stroke: color-mix(in srgb, var(--seat) 70%, #000);
+  stroke-width: 0.8;
+}
+.br-trap-count {
+  fill: #fff;
+  font-size: 4.2px;
+  font-weight: 800;
+}
+.br-trap.falling .br-trap-hole {
+  animation: br-gulp 0.66s ease-out;
+}
+@keyframes br-gulp {
+  50% {
+    r: 4.6;
+  }
+}
+.br-closed rect {
+  fill: #a98458;
+  stroke: #6b4423;
+  stroke-width: 0.8;
+}
+.br-closed path {
+  stroke: #6b4423;
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+/* 벌레 길 미리 보기 */
+.br-path polyline {
+  fill: none;
+  stroke: #5b3b1d;
+  stroke-width: 1;
+  stroke-dasharray: 1.6 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.35;
+}
+.br-path circle {
+  fill: #5b3b1d;
+  opacity: 0.35;
+}
+.br-path.strong polyline,
+.br-path.strong circle {
+  opacity: 0.85;
+  stroke-width: 1.4;
+}
+.br-path.mine polyline {
+  stroke: var(--br-mine);
+  stroke-width: 1.8;
+  opacity: 1;
+}
+.br-path.mine circle {
+  fill: var(--br-mine);
+  opacity: 1;
+}
+.br-path.theirs polyline {
+  stroke: var(--br-bad);
+  stroke-width: 1.8;
+  opacity: 1;
+}
+.br-path.theirs circle {
+  fill: var(--br-bad);
+  opacity: 1;
+}
+/* 함정으로 들어가는 길: 숫자를 가리지 않게 구멍 둘레에 고리 */
+.br-path circle.br-path-trap,
+.br-path.strong circle.br-path-trap,
+.br-path.mine circle.br-path-trap,
+.br-path.theirs circle.br-path-trap {
+  fill: none;
+  stroke: #5b3b1d;
+  stroke-width: 1.1;
+  stroke-dasharray: none;
+}
+.br-path.mine circle.br-path-trap { stroke: var(--br-mine); }
+.br-path.theirs circle.br-path-trap { stroke: var(--br-bad); }
+/* 돌림문 */
+.br-arm {
+  stroke: var(--br-arm);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.br-arm-in {
+  stroke: var(--br-arm-in);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+.br-gate-spin {
+  transition: transform 0.32s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.br-hub {
+  fill: var(--br-hub);
+  stroke: var(--br-arm);
+  stroke-width: 0.8;
+}
+.br-mark {
+  font-size: 3.3px;
+  font-weight: 900;
+}
+.br-mark[data-mark='circle'] { fill: #d6456a; }
+.br-mark[data-mark='triangle'] { fill: #2f86c4; }
+.br-mark[data-mark='square'] { fill: #4f9a2e; }
+.br-mark[data-mark='diamond'] { fill: #d98a12; }
+.br-gate-hit {
+  fill: transparent;
+}
+.br-gate[role='button'] {
+  cursor: pointer;
+  outline: none;
+}
+.br-gate-ring {
+  fill: rgb(255 255 255 / 0.35);
+  stroke: #f2c14e;
+  stroke-width: 0.9;
+}
+.br-gate.can .br-gate-ring {
+  animation: br-pulse 1.2s ease-in-out infinite;
+}
+.br-gate.picked .br-gate-ring {
+  fill: rgb(242 193 78 / 0.45);
+  stroke: #e08a00;
+  stroke-width: 1.3;
+}
+.br-gate[role='button']:focus-visible .br-gate-ring {
+  stroke: #1d6fd6;
+  stroke-width: 1.4;
+}
+@keyframes br-pulse {
+  50% {
+    stroke-opacity: 0.35;
+  }
+}
+/* 벌레: 칸 사이를 미끄러지듯 */
+.br-bug {
+  transition: transform 0.2s linear;
+}
+.br-bug.falling .br-bug-body {
+  animation: br-fall 0.6s ease-in forwards;
+}
+@keyframes br-fall {
+  to {
+    transform: scale(0.1) rotate(200deg);
+    opacity: 0;
+  }
+}
+/* 주사위 */
+.br-die {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #fffaf0;
+  color: #333;
+  border: 1px solid rgb(0 0 0 / 0.2);
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.25);
+  font-weight: 900;
+  font-size: 17px;
+}
+.br-die[data-face='circle'] { color: #d6456a; }
+.br-die[data-face='triangle'] { color: #2f86c4; }
+.br-die[data-face='square'] { color: #4f9a2e; }
+.br-die[data-face='diamond'] { color: #d98a12; }
+.br-die[data-face='any'] { color: #8a5cd0; }
+.br-die[data-face=''] { color: #999; }
+.br-actions {
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.br-actions .btn.on {
+  outline: 2px solid #f2c14e;
+}
+.br-pips {
+  display: flex;
+  gap: 3px;
+}
+.br-pips i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  opacity: 0.4;
+}
+.br-pips i.on {
+  background: currentColor;
+  opacity: 1;
+}
+/* 표지 · 첫 화면 · 게임 방법 */
+.br-cover {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 8%;
+  box-sizing: border-box;
+}
+.br-cover .br-board {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+}
+.br-demo-bug {
+  animation: br-wiggle 1.6s ease-in-out infinite;
+}
+@keyframes br-wiggle {
+  50% {
+    transform: rotate(14deg) translateY(-1px);
+  }
+}
+.br-guide-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 10px 0;
+}
+.br-guide-pair figure {
+  margin: 0;
+}
+.br-guide-pair figcaption {
+  font-size: 13px;
+  margin-top: 4px;
+}
+.br-guide-board {
+  border-radius: 12px;
+  padding: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .br-gate-spin,
+  .br-bug {
+    transition: none;
+  }
+  .br-gate.can .br-gate-ring,
+  .br-demo-bug {
+    animation: none;
+  }
+}
