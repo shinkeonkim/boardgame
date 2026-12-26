@@ -5,7 +5,8 @@ import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 
 const target = process.argv[2];
 if (!target) throw new Error('usage: node scripts/bundle.mjs <portal|game-id>');
-const run = (...args) => execFileSync('npm', args, { stdio: 'inherit' });
+// BUNDLE_PREBUILT=1: 이미 `npm run build` 한 결과를 모으기만 한다 (PR CI 의 배포 미리 보기)
+const run = (...args) => (process.env.BUNDLE_PREBUILT === '1' ? undefined : execFileSync('npm', args, { stdio: 'inherit' }));
 const out = `out/${target}`;
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });

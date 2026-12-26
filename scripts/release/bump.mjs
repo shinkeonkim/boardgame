@@ -2,7 +2,7 @@
 //   node scripts/release/bump.mjs sha-1234567
 // 이미지가 모두 올라간 뒤 한 번만 불리고, 워크플로가 결과를 커밋 하나로 남긴다 (예전: 서브 프로젝트마다 커밋 1개씩).
 // 앞선 릴리스가 이미 같은 번들을 배포했으면(bundle.sha256 이 같으면) 건너뛴다 — 같은 내용으로 파드를 다시 띄우지 않게.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { deployedHash } from './plan.mjs';
 
@@ -23,6 +23,13 @@ for (const { target, deployDir, hash } of plan) {
   writeFileSync(join(deployDir, 'bundle.sha256'), `${hash}\n`);
   bumped.push(target);
   console.log(`→ ${target} ${tag}`);
+}
+// 번들은 그대로인데 기록 형식만 바뀐 것(v1 → v2): 태그는 두고 bundle.sha256 만 고친다 → 파드 재시작 없음
+const rehash = existsSync('out/release-rehash.json') ? JSON.parse(readFileSync('out/release-rehash.json', 'utf8')) : [];
+for (const { target, deployDir, hash } of rehash) {
+  if (deployedHash(deployDir) === hash) continue;
+  writeFileSync(join(deployDir, 'bundle.sha256'), `${hash}\n`);
+  console.log(`  기록 형식만  ${target}`);
 }
 writeFileSync('out/release-bumped.txt', bumped.join(' '));
 console.log(`\n태그를 올린 서브 프로젝트 ${bumped.length}개`);

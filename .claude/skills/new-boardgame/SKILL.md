@@ -241,7 +241,8 @@ scripts/  local.mjs(운영과 같은 경로 게이트웨이) · bundle.mjs(이�
 ## 7. 배포 (서브 프로젝트마다 따로)
 
 1. `games/<id>/deploy/`를 기존 게임에서 복사해 이름만 바꾼다 (Namespace `boardgame-<id>`, Ingress path `/<id>`, handoff Service, `/readyz` 1초 프로브, RollingUpdate maxSurge 1 / maxUnavailable 0).
-2. 릴리스 워크플로는 만들지 않는다 — `.github/workflows/release.yml` 하나가 `deploy/kustomization.yaml` 이 있는 서브 프로젝트를 저절로 찾고, 번들이 바뀐 것만 배포한다(`node scripts/release/plan.mjs` 로 미리 보기). 이미지는 `ghcr.io/shinkeonkim/boardgame-<id>`. 첫 빌드 후 GitHub Packages에서 **Public**인지 확인(풀 시크릿 없음 — 익명 매니페스트 조회 200이면 OK).
+2. 릴리스 워크플로는 만들지 않는다 — **번들(server.cjs + web/)이 바뀐 서브 프로젝트만** 배포된다. 서버 번들은 주석·공백을 뺀 코드로 비교한다. `packages/server·core·web·ui`의 동작을 바꾸면 그 코드가 든 모든 게임이 다시 배포되니, PR CI의 Summary 「머지하면 배포될 서브 프로젝트」를 보고 PR에 적는다. 게임 번들에 다른 게임 파일이 들어가면 게임 하나만 바꿔도 전부 배포되므로 `bundle-isolation.test.ts`가 막는다.
+   - `.github/workflows/release.yml` 하나가 `deploy/kustomization.yaml` 이 있는 서브 프로젝트를 저절로 찾고, 번들이 바뀐 것만 배포한다(`node scripts/release/plan.mjs` 로 미리 보기). 이미지는 `ghcr.io/shinkeonkim/boardgame-<id>`. 첫 빌드 후 GitHub Packages에서 **Public**인지 확인(풀 시크릿 없음 — 익명 매니페스트 조회 200이면 OK).
 3. oh-my-homelab에 PR (사람이 merge, main 직접 push·kubectl apply 금지):
    - `helm-charts/apps/boardgame-<id>.yaml` (sources: 이 레포 `games/<id>/deploy` + `helm-charts/network-policies/boardgame-<id>`)
    - `helm-charts/network-policies/boardgame-<id>/networkpolicy.yaml`: ingress는 traefik 네임스페이스에서 8080, **같은 네임스페이스 파드끼리 9090(handoff)**, egress는 DNS + 같은 네임스페이스 9090.
