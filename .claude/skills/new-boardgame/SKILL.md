@@ -1,6 +1,6 @@
 ---
 name: new-boardgame
-description: 보드게임 플랫폼(boardgame 모노레포)에 새 게임을 추가하거나 기존 게임·공통 플랫폼(방 서버·디자인 시스템·포털·배포)을 고칠 때 따르는 절차와 노하우. "보드게임 추가", "새 게임 만들기", "○○ 보드게임을 온라인으로", "게임 규칙 조사", "3~4인 확장", "디자인 시스템", "포털", "무중단 배포", "시연 GIF" 같은 요청이면 먼저 읽는다.
+description: 보드게임 플랫폼(boardgame 모노레포)에 새 게임을 추가하거나 기존 게임·공통 플랫폼(방 서버·디자인 시스템·포털·배포)을 고칠 때 따르는 절차와 노하우. "보드게임 추가", "새 게임 만들기", "○○ 보드게임을 온라인으로", "게임 규칙 조사", "보드게임 분석", "실시간 게임", "3~4인 확장", "디자인 시스템", "포털", "무중단 배포", "시연 GIF" 같은 요청이면 먼저 읽는다.
 ---
 
 # 새 보드게임 추가 · 플랫폼 작업 가이드
@@ -61,6 +61,8 @@ scripts/  local.mjs(운영과 같은 경로 게이트웨이) · bundle.mjs(이�
 
 ## 1. 규칙 조사 (docs/games/<id>/01-rules.md)
 
+> **분석 절차는 [`analysis.md`](analysis.md)에 단계별로 있다** — 원작 분해표 → 「맛」 한 문장 → 정보 구조(`viewFor`) → 진행 구조(`turn`·`actors`·`timerSec`·`phaseKey`·`tick`) → 판이 끝나는지(`autoMove`) → 봇 시뮬레이션 측정(길이·상한 도달률·자리 공정성·난이도) → 인원 확장 계산 → 화면 흐름. 문서 틀도 거기 있다. 구현을 시작하기 전에 이 순서로 채운다.
+
 1. 사용자가 준 링크(나무위키·보드엠 등)를 web-fetch로 **세부 규칙 위주로** 읽게 한다: 구성물 수량, 준비, 차례 행동, 금지 조건, 덱 소진·재섞기, 종료 조건, 점수, 동점, 변형.
 2. 페이지에 없는 항목은 "확인 필요"로 표시하고 널리 알려진 원작 규칙으로 채운다. 위키 산수 오류도 있었다(장미전쟁 점수 예시) — 숫자는 직접 검산.
 3. 온라인에 맞게 **해석을 명시**: 예) 카드 방향은 보드 기준 절대 방향(물리적 좌석 방향 대신).
@@ -93,6 +95,13 @@ scripts/  local.mjs(운영과 같은 경로 게이트웨이) · bundle.mjs(이�
 - 동시 선택은 공개 전까지 `viewFor`에서 남의 선택을 `true`(골랐음)로만 보낸다.
 - **끼어들기 창**(도전·막기)은 단계(phase)로 만들고 `actors`에 반응할 사람들을 넣는다. `timerSec(match)`로 그 창에만 짧은 제한시간(예: 12초)을 두면, 설정에 턴 타이머가 없어도 시간이 지나 `autoMove`(=통과)로 넘어간다 (Court Intrigue).
 - 같은 팀 사람이 의논해야 하는 단계면 봇에 `deferToHumans: true` (Cipher Ops).
+
+## 3-1-1. 시간이 흐르는 게임 (`tickMs`·`tick`, boardgame#29)
+
+- 사람이 아무것도 안 해도 상태가 바뀌어야 하면(움직이는 말·모래시계) 차례제로 바꾸지 말고 `tickMs(match)`(0이면 멈춤)와 `tick(match)`을 쓴다. 서버가 그 간격으로 부르고, 접속자가 없거나 무중단 배포로 넘기는 동안은 멈춘다.
+- tick으로 바뀌는 값은 `phaseKey`에 넣지 않는다(차례 타이머가 tick마다 다시 시작된다). tick의 난수도 상태에 둔 시드로만, `viewFor`에서는 뺀다.
+- 끝이 보장되지 않으면 시간 상한(tick 수)을 둔다. 봇 시험장 `playOut`은 tick 게임이면 봇 생각 시간만큼 시간을 흘린다.
+- 화면은 tick 간격과 같은 길이로 미끄러지게 그리고, 입력은 한 번 누르기로 끝나게 한다(벌레 몰이).
 
 ## 3-2. 봇 (`games/<id>/engine/src/bot.ts`, 공통: `packages/core/src/bot.ts`)
 
@@ -328,7 +337,7 @@ scripts/  local.mjs(운영과 같은 경로 게이트웨이) · bundle.mjs(이�
 
 ## 11. 새 게임 체크리스트 (복사해서 쓰기)
 
-- [ ] docs/games/<id>/01-rules.md, 02-custom.md
+- [ ] docs/games/<id>/01-rules.md, 02-custom.md — `analysis.md` 틀로 (맛 한 문장 · 진행 장치 · autoMove 표 · 봇 측정값)
 - [ ] engine: config(LIMITS·CLASSIC·PRESETS·validate·sanitize) · game · view · module · bot · 테스트(단위+퍼즈+봇)
 - [ ] server/src/main.ts, package.json(이름 `@bg/<id>-server`)
 - [ ] web: client.tsx · ConfigPanel · Game · Demo · guide.tsx · guide-entry.tsx · game.css(토큰 3곳) · index.html · vite.config.ts(`gameViteConfig('<id>')`)
