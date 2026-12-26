@@ -5,6 +5,16 @@
 import type { BotLevel } from './bot';
 import type { AnyGameModule, Rng } from './module';
 
+/** 섞은 사본 (봇이 두는 순서를 좌석 순서로 고정하지 않으려고 — 서버 rooms.ts stepBots 와 같게) */
+function shuffleWith<T>(rng: Rng, xs: readonly T[]): T[] {
+  const a = [...xs];
+  for (let i = a.length - 1; i > 0; i--) {
+    const k = Math.floor(rng() * (i + 1));
+    [a[i], a[k]] = [a[k], a[i]];
+  }
+  return a;
+}
+
 export function seeded(seed: number): Rng {
   let a = seed >>> 0;
   return () => {
@@ -45,7 +55,8 @@ export function playOut(game: AnyGameModule, config: unknown, levels: BotLevel[]
       if (game.status(match) !== 'playing') continue;
     }
     const actors: number[] = game.actors?.(match) ?? [game.turn(match)];
-    for (const seat of actors) {
+    // 서버(rooms.ts stepBots)처럼 둘 수 있는 봇들의 순서를 섞는다 — 좌석 순서로 두면 「먼저 한 사람이 이기는」 순간을 늘 앞 좌석이 가져간다
+    for (const seat of shuffleWith(rng, actors)) {
       if (game.status(match) !== 'playing') break;
       const now: number[] = game.actors?.(match) ?? [game.turn(match)];
       if (!now.includes(seat)) continue;
@@ -112,7 +123,7 @@ export function playOutRealtime(game: AnyGameModule, config: unknown, levels: Bo
       }
       const [lo, hi] = game.botPaceMs?.(match) ?? [700, 1600];
       clock += Math.round(lo + rng() * (hi - lo));
-      for (const seat of actorsOf(match)) {
+      for (const seat of shuffleWith(rng, actorsOf(match))) {
         if (game.status(match) !== 'playing' || !actorsOf(match).includes(seat)) continue;
         try {
           game.applyMove(match, seat, game.bot!.choose({ view: game.viewFor(match, seat), seat, level: levels[seat], rng }));

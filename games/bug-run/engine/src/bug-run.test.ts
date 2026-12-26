@@ -89,9 +89,22 @@ describe('벌레 한 걸음 (마구 돌아다님)', () => {
   });
 });
 
+/** 시험용 판: 먼저 두는 사람은 무작위라, 차례 시험이 읽기 쉽게 0번부터 시작하게 둔다 */
 function fresh(players = 2, config = CLASSIC, seed = 1): State {
-  return game.newMatch(config, players, seeded(seed));
+  return { ...game.newMatch(config, players, seeded(seed)), turn: 0 };
 }
+
+describe('먼저 두는 사람', () => {
+  it('늘 0번(방장)이 아니라 판마다 무작위다 — 이어 하기도', () => {
+    for (const players of [2, 3, 4]) {
+      const firsts = new Set(Array.from({ length: 40 }, (_, i) => game.newMatch(CLASSIC, players, seeded(i + 1)).turn));
+      expect(firsts.size, `${players}명`).toBe(players);
+    }
+    const done = game.newMatch({ ...CLASSIC, rounds: 2 }, 3, seeded(1));
+    const next = new Set(Array.from({ length: 30 }, (_, i) => game.continueMatch(done, { ...CLASSIC, rounds: 2 }, seeded(i + 1)).turn));
+    expect(next.size).toBe(3);
+  });
+});
 
 describe('시간이 흐름 (tick)', () => {
   it('tick 마다 시계가 가고 벌레가 판 안에서 돌아다닌다 — 차례·타이머(n)는 그대로', () => {

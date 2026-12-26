@@ -104,6 +104,16 @@ type Listener = (room: Room) => void;
  * 방 생성/입장(암호·토큰 재접속·관전), 방장 권한·승계, 로비 설정, 시작/다음 판/로비 복귀,
  * 턴 타이머·대신 진행, 중지/이어하기, 감정 표현, 유휴 방 정리, 무중단 배포 스냅샷.
  */
+/** 배열을 섞은 사본 (봇이 두는 순서를 좌석 순서로 고정하지 않으려고) */
+function shuffled<T>(xs: readonly T[]): T[] {
+  const a = [...xs];
+  for (let i = a.length - 1; i > 0; i--) {
+    const k = Math.floor(rng() * (i + 1));
+    [a[i], a[k]] = [a[k], a[i]];
+  }
+  return a;
+}
+
 export class Rooms {
   rooms = new Map<string, Room>();
   readonly emotes: EmoteDef[];
@@ -375,7 +385,8 @@ export class Rooms {
     if (!match || this.game.status(match) !== 'playing') return;
     const before = this.snap(match);
     const botSeats = new Set(this.botActors(room, match));
-    for (const seat of before.actors) {
+    // 여럿이 함께 둘 수 있을 때(외치기·도전처럼 먼저 한 사람이 이기는 순간) 늘 좌석 순서로 두면 앞 좌석 봇만 이긴다 → 순서를 섞는다
+    for (const seat of shuffled(before.actors)) {
       if (!botSeats.has(seat)) continue;
       const bot = this.botAt(room, seat);
       if (!bot?.bot || this.game.status(match) !== 'playing' || !this.actors(match).includes(seat)) continue;

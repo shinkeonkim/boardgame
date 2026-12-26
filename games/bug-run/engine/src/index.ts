@@ -246,7 +246,9 @@ export const game: GameModule<Config, State, Move, View> = {
   tick,
   newMatch(c, players, rng) {
     if (players < 2 || players > 4) throw new MoveError('벌레 몰이는 2~4명이 해요');
-    return deal(c, players, Math.floor(rng() * 4294967296) >>> 0, [], 0);
+    // 먼저 두는 사람이 조금 유리하다(봇 300판, 차례 순서별 97/81/80) → 늘 방장(0번)이 먼저 두지 않게 고른다
+    const seed = Math.floor(rng() * 4294967296) >>> 0;
+    return deal(c, players, seed, [], Math.floor(rng() * players));
   },
   isMove(m): m is Move {
     if (!m || typeof m !== 'object' || !('type' in m)) return false;
@@ -263,6 +265,9 @@ export const game: GameModule<Config, State, Move, View> = {
     const first = last.indexOf(Math.min(...last));
     Object.assign(s, deal(s.config, s.players, Math.floor(rng() * 4294967296) >>> 0, s.history, Math.max(0, first)));
   },
-  continueMatch: (s, c, rng) => deal(c, s.players, Math.floor(rng() * 4294967296) >>> 0, [...s.history], 0),
+  continueMatch: (s, c, rng) => {
+    const seed = Math.floor(rng() * 4294967296) >>> 0;
+    return deal(c, s.players, seed, [...s.history], Math.floor(rng() * s.players));
+  },
   roundsDone: (s) => s.history.length,
 };
