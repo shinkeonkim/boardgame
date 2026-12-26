@@ -75,55 +75,6 @@
   stroke-width: 1;
   stroke-linecap: round;
 }
-/* 벌레 길 미리 보기 */
-.br-path polyline {
-  fill: none;
-  stroke: #5b3b1d;
-  stroke-width: 1;
-  stroke-dasharray: 1.6 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.35;
-}
-.br-path circle {
-  fill: #5b3b1d;
-  opacity: 0.35;
-}
-.br-path.strong polyline,
-.br-path.strong circle {
-  opacity: 0.85;
-  stroke-width: 1.4;
-}
-.br-path.mine polyline {
-  stroke: var(--br-mine);
-  stroke-width: 1.8;
-  opacity: 1;
-}
-.br-path.mine circle {
-  fill: var(--br-mine);
-  opacity: 1;
-}
-.br-path.theirs polyline {
-  stroke: var(--br-bad);
-  stroke-width: 1.8;
-  opacity: 1;
-}
-.br-path.theirs circle {
-  fill: var(--br-bad);
-  opacity: 1;
-}
-/* 함정으로 들어가는 길: 숫자를 가리지 않게 구멍 둘레에 고리 */
-.br-path circle.br-path-trap,
-.br-path.strong circle.br-path-trap,
-.br-path.mine circle.br-path-trap,
-.br-path.theirs circle.br-path-trap {
-  fill: none;
-  stroke: #5b3b1d;
-  stroke-width: 1.1;
-  stroke-dasharray: none;
-}
-.br-path.mine circle.br-path-trap { stroke: var(--br-mine); }
-.br-path.theirs circle.br-path-trap { stroke: var(--br-bad); }
 /* 돌림문 */
 .br-arm {
   stroke: var(--br-arm);
@@ -180,9 +131,23 @@
     stroke-opacity: 0.35;
   }
 }
-/* 벌레: 칸 사이를 미끄러지듯 */
+/* 벌레: tick 사이를 미끄러지듯 (간격은 화면이 stepMs 로 맞춤) · 걸을 때 꼼지락 */
 .br-bug {
-  transition: transform 0.2s linear;
+  transition: transform 0.4s linear;
+}
+.br-bug-turn {
+  transition: transform 0.18s ease-out;
+}
+.br-bug.walking .br-bug-wob {
+  animation: br-wob 0.36s ease-in-out infinite alternate;
+}
+@keyframes br-wob {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
 }
 .br-bug.falling .br-bug-body {
   animation: br-fall 0.6s ease-in forwards;
@@ -278,11 +243,19 @@
 
 @media (prefers-reduced-motion: reduce) {
   .br-gate-spin,
-  .br-bug {
+  .br-bug,
+  .br-bug-turn {
     transition: none;
+  }
+  .br-bug.walking .br-bug-wob {
+    animation: none;
   }
   .br-gate.can .br-gate-ring,
   .br-demo-bug {
     animation: none;
   }
+}
+.br-dir {
+  display: inline-flex;
+  gap: 6px;
 }

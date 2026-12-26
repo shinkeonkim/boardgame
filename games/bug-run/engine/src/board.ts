@@ -58,20 +58,15 @@ export function walls(gates: readonly Gate[]): Set<string> {
   return out;
 }
 
-export type Bug = { x: number; y: number; d: Dir; /** 옆으로 꺾을 때 먼저 해 볼 쪽: 1 오른쪽 · -1 왼쪽 */ pref: 1 | -1 };
+export type Bug = { x: number; y: number; d: Dir };
 export type Step = { x: number; y: number; d: Dir };
-export type Crawl = { path: Step[]; bug: Bug; /** 빠진 귀퉁이 (없으면 null) */ corner: number | null };
 
 export const cornerAt = (x: number, y: number) => CORNERS.findIndex(([cx, cy]) => cx === x && cy === y);
 
-/**
- * 벌레가 steps 칸 기어간다. owners[귀퉁이] = 함정 주인 좌석(-1이면 막힌 칸).
- * 앞이 막히면 pref 쪽 → 반대쪽 → 뒤 순서로 해 보고, 옆으로 꺾으면 다음 pref 를 바꾼다.
- * 열린 함정 칸에 들어가면 거기서 멈춘다.
- */
-export function crawl(gates: readonly Gate[], owners: readonly number[], start: Bug, steps: number): Crawl {
+/** 벌레가 (x, y)에서 d 쪽으로 한 칸 갈 수 있나: 판 밖·벽(문 날개)·막힌 귀퉁이는 못 간다 */
+export function opener(gates: readonly Gate[], owners: readonly number[]) {
   const wall = walls(gates);
-  const open = (x: number, y: number, d: Dir) => {
+  return (x: number, y: number, d: Dir) => {
     const nx = x + DX[d];
     const ny = y + DY[d];
     if (nx < 0 || ny < 0 || nx >= N || ny >= N) return false;
@@ -79,29 +74,31 @@ export function crawl(gates: readonly Gate[], owners: readonly number[], start: 
     const c = cornerAt(nx, ny);
     return c < 0 || owners[c] >= 0;
   };
-  let { x, y, d, pref } = start;
-  const path: Step[] = [];
-  for (let i = 0; i < steps; i++) {
-    const side = ((d + pref + 4) % 4) as Dir;
-    const other = ((d - pref + 4) % 4) as Dir;
-    const back = ((d + 2) % 4) as Dir;
-    const next = [d, side, other, back].find((c) => open(x, y, c));
-    if (next === undefined) {
-      path.push({ x, y, d });
-      continue;
-    }
-    if (next === side || next === other) pref = (pref === 1 ? -1 : 1);
-    d = next;
-    x += DX[d];
-    y += DY[d];
-    path.push({ x, y, d });
-    const c = cornerAt(x, y);
-    if (c >= 0) return { path, bug: { x, y, d, pref }, corner: c };
-  }
-  return { path, bug: { x, y, d, pref }, corner: null };
 }
 
-/** 문 하나를 dir(1 시계 · -1 반시계)로 90° 돌린 새 문 목록 */
+/** 벌레 성격: 앞이 열려 있으면 이만큼 곧장, 가끔 멈칫 */
+export const STRAIGHT = 0.6;
+export const PAUSE = 0.07;
+
+/**
+ * 벌레 한 걸음 (마구 돌아다님): 가끔 멈칫하고, 앞이 열려 있으면 대개 곧장 가지만 갈림길에서는 아무 쪽으로나 꺾는다.
+ * 앞·옆이 모두 막히면 돌아서고, 사방이 막히면 제자리. r 은 0~1 난수.
+ */
+export function stepBug(open: (x: number, y: number, d: Dir) => boolean, bug: Bug, r: () => number): { bug: Bug; corner: number | null } {
+  const { x, y, d } = bug;
+  if (r() < PAUSE) return { bug, corner: null };
+  const fwd = open(x, y, d);
+  const sides = ([(d + 1) % 4, (d + 3) % 4] as Dir[]).filter((c) => open(x, y, c));
+  let next: Dir | undefined;
+  if (fwd && (sides.length === 0 || r() < STRAIGHT)) next = d;
+  else if (sides.length) next = sides[Math.floor(r() * sides.length)];
+  else if (open(x, y, ((d + 2) % 4) as Dir)) next = ((d + 2) % 4) as Dir;
+  if (next === undefined) return { bug, corner: null };
+  const nb = { x: x + DX[next], y: y + DY[next], d: next };
+  const c = cornerAt(nb.x, nb.y);
+  return { bug: nb, corner: c >= 0 ? c : null };
+}
+
 export const rotated = (gates: readonly Gate[], i: number, dir: 1 | -1): Gate[] =>
   gates.map((g, k) => (k === i ? { ...g, rot: (g.rot + dir + 4) % 4 } : g));
 

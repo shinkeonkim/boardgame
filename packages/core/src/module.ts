@@ -67,6 +67,14 @@ export interface GameModule<Config extends object, Match, Move, View> {
    */
   botPaceMs?(match: Match): [number, number] | undefined;
 
+  /**
+   * 실시간으로 저절로 움직이는 게임(벌레 몰이의 벌레 등): 0보다 큰 값을 돌려주면 서버가 그 간격(ms)마다 tick 을 부른다.
+   * 아무도 수를 두지 않아도 판이 움직인다. 접속한 사람이 없는 동안·무중단 배포로 넘기는 동안에는 멈춘다.
+   * tick 은 차례·타이머와 상관없는 「시간이 흐름」이고, 판·차례가 바뀌면 평소처럼 타이머·봇이 이어진다.
+   */
+  tickMs?(match: Match): number;
+  tick?(match: Match): void;
+
   newMatch(config: Config, players: number, rng: Rng): Match;
   /** 서버로 들어온 임의의 값이 이 게임의 수인지 (모양만 검사, 규칙 검사는 applyMove) */
   isMove(x: unknown): x is Move;

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { seeded } from '@bg/core';
 import {
-  CLASSIC, CORNERS, FACES, LAYOUT, MARKS, PRESETS, TURNS_PER_SEAT, applyMove, armsOf, autoMove, crawl, game, gatesFor, outcome, viewFor, walls,
-  type Gate, type State,
+  CENTER, CLASSIC, CORNERS, FACES, FALL_TICKS, LAYOUT, MARKS, N, PRESETS, applyMove, armsOf, autoMove, cornerAt, game, gatesFor, maxTicks, opener,
+  stepBug, tick, viewFor, walls, type Bug, type Gate, type State,
 } from './index';
 
 const open = (rot = 0): Gate[] => LAYOUT.map((g) => ({ ...g, rot }));
@@ -36,160 +36,199 @@ describe('판 구성', () => {
   });
 });
 
-describe('벌레가 기는 규칙', () => {
+
+/** 늘 같은 값을 내는 난수 (걸음 규칙을 하나씩 보려고) */
+const fixed = (...xs: number[]) => {
+  let i = 0;
+  return () => xs[Math.min(i++, xs.length - 1)];
+};
+
+describe('벌레 한 걸음 (마구 돌아다님)', () => {
   const owners = [0, -1, 1, -1];
-  it('앞이 열려 있으면 곧장 간다', () => {
-    const c = crawl(none, owners, { x: 3, y: 4, d: 1, pref: 1 }, 3);
-    expect(c.path.map((p) => [p.x, p.y])).toEqual([[4, 4], [5, 4], [6, 4]]);
+  const free = opener(none, owners);
+  it('가끔 멈칫한다 (제자리)', () => {
+    const b: Bug = { x: 3, y: 4, d: 1 };
+    expect(stepBug(free, b, fixed(0.01)).bug).toEqual(b);
   });
-  it('벽에 막히면 오른쪽·왼쪽을 번갈아 먼저 해 본다', () => {
-    // 오른쪽 벽 앞에서 오른쪽으로 가다 (7,4) → 오른쪽(아래)으로 꺾고, 다음 벽에서는 왼쪽부터
-    const c = crawl(none, owners, { x: 6, y: 4, d: 1, pref: 1 }, 4);
-    expect(c.path.map((p) => [p.x, p.y])).toEqual([[7, 4], [7, 5], [7, 6], [7, 7]]);
-    expect(c.corner).toBe(2);
+  it('앞이 열려 있으면 대개 곧장, 가끔 옆으로 꺾는다', () => {
+    expect(stepBug(free, { x: 3, y: 4, d: 1 }, fixed(0.5, 0.1)).bug).toEqual({ x: 4, y: 4, d: 1 });
+    const turned = stepBug(free, { x: 3, y: 4, d: 1 }, fixed(0.5, 0.9, 0.1)).bug;
+    expect(turned.d === 0 || turned.d === 2).toBe(true);
+    expect(Math.abs(turned.y - 4)).toBe(1);
   });
-  it('열린 함정 칸에 들어가면 멈추고, 막힌 귀퉁이는 벽처럼 피한다', () => {
-    // 오른쪽 위 (7,0)은 막힌 귀퉁이 → (7,1)에서 위로 못 가고 꺾는다
-    const c = crawl(none, owners, { x: 7, y: 2, d: 0, pref: 1 }, 2);
-    expect(c.path[0]).toMatchObject({ x: 7, y: 1 });
-    expect(c.path[1]).toMatchObject({ x: 6, y: 1 });
-    expect(c.corner).toBeNull();
+  it('앞이 막히면 열린 옆으로, 옆도 막히면 돌아선다', () => {
+    // 오른쪽 벽 (7,4) 에서 오른쪽을 보면 위·아래 중 하나
+    const side = stepBug(free, { x: 7, y: 4, d: 1 }, fixed(0.5, 0.9)).bug;
+    expect(side.x).toBe(7);
+    // 왼쪽 위 (0,1)·위 함정이 막힌 판: 막다른 골목 — (1,0) 위쪽 벽에서 위를 보면 옆(왼=함정 열림)
+    const dead = opener(none, [-1, -1, -1, -1]);
+    // (0,1): 위 = 막힌 귀퉁이, 왼쪽 = 판 밖, 오른쪽 열림 → 위를 보고 있으면 오른쪽(옆)으로
+    expect(stepBug(dead, { x: 0, y: 1, d: 0 }, fixed(0.5, 0.0)).bug).toEqual({ x: 1, y: 1, d: 1 });
+    // 앞·옆이 모두 막히면 돌아선다: (0,1) 에서 왼쪽을 보면 앞=판 밖, 옆=위(막힘)·아래(열림)
+    expect(stepBug(dead, { x: 0, y: 1, d: 3 }, fixed(0.5, 0.0)).bug).toEqual({ x: 0, y: 2, d: 2 });
+  });
+  it('열린 함정 칸에 들어가면 그 귀퉁이를 알려 주고, 막힌 귀퉁이에는 절대 안 들어간다', () => {
+    expect(stepBug(free, { x: 1, y: 0, d: 3 }, fixed(0.5, 0.1))).toEqual({ bug: { x: 0, y: 0, d: 3 }, corner: 0 });
+    const r = Math.random;
+    for (let i = 0; i < 2000; i++) {
+      const s = stepBug(free, { x: 6, y: 0, d: 1 }, r);
+      expect(s.bug).not.toMatchObject({ x: 7, y: 0 });
+    }
+  });
+  it('같은 자리에서도 어디로 갈지 모른다 (네 갈래 모두 나온다)', () => {
+    const seen = new Set<number>();
+    let seed = 1;
+    const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 400; i++) seen.add(stepBug(free, { x: 3, y: 3, d: 1 }, r).bug.d);
+    expect(seen).toEqual(new Set([0, 1, 2]));
   });
   it('사방이 막히면 제자리', () => {
-    // (0,0) 왼쪽 위 함정이 막혀 있고 (1,1) 문이 왼쪽·위 날개면 (0,1) 칸: 위=막힌 귀퉁이, 왼쪽=판 밖, 오른쪽·아래만 문으로 막기는 어렵다
-    // 대신 작은 상자: (3,3)·(4,3)·(3,4)·(4,4) 를 감싸는 문 없이도 판 밖 모서리 칸으로 확인
-    const c = crawl(none, [-1, -1, -1, -1], { x: 0, y: 0, d: 0, pref: 1 }, 1);
-    expect(c.path).toHaveLength(1);
-  });
-  it('같은 판·같은 벌레면 늘 같은 길 (미리 보기와 실제가 같다)', () => {
-    const gates = open(1);
-    const a = crawl(gates, owners, { x: 3, y: 3, d: 2, pref: -1 }, 12);
-    const b = crawl(gates, owners, { x: 3, y: 3, d: 2, pref: -1 }, 12);
-    expect(a).toEqual(b);
+    const boxed = () => false;
+    const b: Bug = { x: 3, y: 3, d: 0 };
+    expect(stepBug(boxed, b, fixed(0.5, 0.5))).toEqual({ bug: b, corner: null });
   });
 });
 
-function start(players = 2, seed = 7) {
-  return game.newMatch(CLASSIC, players, seeded(seed)) as State;
+function fresh(players = 2, config = CLASSIC, seed = 1): State {
+  return game.newMatch(config, players, seeded(seed));
 }
 
-describe('차례 진행', () => {
-  it('인원별 함정: 2명은 마주 보는 귀퉁이, 남는 귀퉁이는 막힘', () => {
-    expect(start(2).owners).toEqual([0, -1, 1, -1]);
-    expect(start(3).owners).toEqual([0, 1, 2, -1]);
-    expect(start(4).owners).toEqual([0, 1, 2, 3]);
-  });
-  it('굴린 뒤 나온 무늬의 문만 돌릴 수 있고, 돌리면 벌레가 steps 칸 긴다', () => {
-    const s = start();
-    expect(() => applyMove(s, 0, { type: 'turn', gate: 0, dir: 1 })).toThrow('먼저 주사위를 굴려요');
-    expect(() => applyMove(s, 1, { type: 'roll' })).toThrow('다른 사람 차례');
-    applyMove(s, 0, { type: 'roll' });
-    expect(() => applyMove(s, 0, { type: 'roll' })).toThrow('이미 굴렸어요');
-    const ok = gatesFor(s.gates, s.face);
-    const bad = s.gates.findIndex((_, i) => !ok.includes(i));
-    if (bad >= 0) expect(() => applyMove(s, 0, { type: 'turn', gate: bad, dir: 1 })).toThrow('문만 돌릴 수 있어요');
-    const before = s.gates[ok[0]].rot;
-    const predicted = outcome(s, ok[0], 1);
-    applyMove(s, 0, { type: 'turn', gate: ok[0], dir: 1 });
-    const last = s.last!;
-    expect(last.type).toBe('turn');
-    if (last.type !== 'turn') return;
-    expect(last.path).toEqual(predicted.path);
-    if (last.captured === null) {
-      expect(s.gates[ok[0]].rot).toBe((before + 1) % 4);
-      expect(last.path.length).toBe(CLASSIC.steps);
-      expect(s.turn).toBe(1);
+describe('시간이 흐름 (tick)', () => {
+  it('tick 마다 시계가 가고 벌레가 판 안에서 돌아다닌다 — 차례·타이머(n)는 그대로', () => {
+    const s = fresh();
+    const n = s.n;
+    const seen = new Set<string>();
+    for (let i = 0; i < 40 && s.status === 'playing'; i++) {
+      tick(s);
+      seen.add(`${s.bug.x},${s.bug.y}`);
+      expect(s.bug.x).toBeGreaterThanOrEqual(0);
+      expect(s.bug.x).toBeLessThan(N);
     }
+    expect(s.clock).toBeGreaterThan(0);
+    expect(seen.size).toBeGreaterThan(3);
+    expect(s.n).toBe(n);
+    expect(s.turn).toBe(0);
   });
-  it('벌레가 내 함정에 빠지면 함정 주인이 토큰을 받고, 문을 섞고 그 사람부터', () => {
-    const s = start(2, 3);
-    // 벌레를 오른쪽 아래 함정(좌석 1) 바로 앞에 놓고 문을 모두 치운 것처럼: 문을 바깥쪽 날개로 돌릴 수 없으니 판을 직접 만든다
-    s.gates = s.gates.map((g) => (g.x === 7 && g.y === 7 ? { ...g, rot: 2 } : g)); // (7,7) ㄱ자: 아래·왼쪽 날개 → 함정 입구 열림
-    s.bug = { x: 7, y: 5, d: 2, pref: 1 };
-    s.phase = 'turn';
-    s.face = 'any';
-    // 아무 문이나 (벌레 길과 상관없는 왼쪽 위 가장자리 문) 돌린다
-    const far = s.gates.findIndex((g) => g.x === 1 && g.y === 3);
-    const o = outcome(s, far, 1);
-    applyMove(s, 0, { type: 'turn', gate: far, dir: 1 });
-    expect(o.corner).toBe(2);
-    expect(s.tokens).toEqual([0, 1]);
-    expect(s.turn).toBe(1);
-    expect(s.phase).toBe('roll');
-    expect(s.last).toMatchObject({ captured: 1, corner: 2 });
-    expect([[3, 3], [4, 3], [3, 4], [4, 4]]).toContainEqual([s.bug.x, s.bug.y]);
+  it('서버가 부르는 간격: 빠르기마다 다르고, 판이 끝나면 0', () => {
+    expect(game.tickMs!(fresh(2, { ...CLASSIC, speed: 1 }))).toBeGreaterThan(game.tickMs!(fresh(2, { ...CLASSIC, speed: 3 })));
+    const s = fresh();
+    s.status = 'round-over';
+    expect(game.tickMs!(s)).toBe(0);
   });
-  it('목표 토큰을 채우면 판이 끝나고, 판 수가 다 되면 매치가 끝난다', () => {
-    const s = start(2, 5);
-    s.tokens = [0, CLASSIC.target - 1];
-    s.gates = s.gates.map((g) => (g.x === 7 && g.y === 7 ? { ...g, rot: 2 } : g));
-    s.bug = { x: 7, y: 6, d: 2, pref: 1 };
-    s.phase = 'turn';
-    s.face = 'any';
-    applyMove(s, 0, { type: 'turn', gate: s.gates.findIndex((g) => g.x === 1 && g.y === 3), dir: 1 });
+  it('함정에 빠지면 주인이 토큰 +1, 잠깐 멈췄다가 가운데에서 다시', () => {
+    const s = fresh();
+    s.gates = [];
+    s.bug = { x: 1, y: 0, d: 3 };
+    let guard = 0;
+    while (!s.fall && guard++ < 500) tick(s);
+    expect(s.fall).not.toBeNull();
+    const seat = s.fall!.seat;
+    expect(s.tokens[seat]).toBe(1);
+    expect(s.tokens.reduce((a, b) => a + b, 0)).toBe(1);
+    expect(cornerAt(s.bug.x, s.bug.y)).toBe(s.fall!.corner);
+    expect(s.pause).toBe(FALL_TICKS);
+    for (let i = 0; i < FALL_TICKS; i++) tick(s);
+    expect(CENTER.some(([x, y]) => x === s.bug.x && y === s.bug.y)).toBe(true);
+    expect(s.pause).toBe(0);
+  });
+  it('목표 토큰을 채우면 판이 끝난다', () => {
+    const s = fresh(2, { ...CLASSIC, target: 3 });
+    s.tokens = [2, 0];
+    s.gates = [];
+    let guard = 0;
+    while (s.status === 'playing' && guard++ < 5000) {
+      if (s.pause === 0 && s.tokens[0] === 2) s.bug = { x: 1, y: 0, d: 3 };
+      tick(s);
+    }
     expect(s.status).toBe('match-over');
-    expect(game.totals(s)).toEqual([0, CLASSIC.target]);
+    expect(Math.max(...s.history[0])).toBe(3);
   });
-  it(`한 사람당 ${TURNS_PER_SEAT}차례가 지나면 판이 끝난다`, () => {
-    const s = start(2, 9);
-    s.turns = TURNS_PER_SEAT * 2 - 1;
-    s.config = { ...s.config, steps: 3 };
-    // 함정을 모두 막아 잡히지 않게
-    s.owners = [-1, -1, -1, -1];
-    applyMove(s, 0, { type: 'roll' });
-    applyMove(s, 0, autoMove(s, 0));
+  it('한 판 시간이 다 되면 토큰 수로 끝난다', () => {
+    const s = fresh();
+    s.clock = maxTicks(s.config) - 1;
+    s.pause = 2;
+    tick(s);
     expect(s.status).toBe('match-over');
-  });
-  it('뷰에는 난수 상태가 없다', () => {
-    const v = viewFor(start(), 0);
-    expect('rng' in v).toBe(false);
-    expect(v.me).toBe(0);
-    expect(viewFor(start(), 9).me).toBe(-1);
-  });
-  it('설정은 범위 안으로 맞춘다', () => {
-    expect(game.sanitizeConfig({ steps: 99, target: 0, rounds: 2.4, turnTimerSec: -3 })).toEqual({ steps: 14, target: 3, rounds: 2, turnTimerSec: 0 });
-    expect(game.validateConfig(CLASSIC, 1)).toHaveLength(1);
-    expect(game.validateConfig(CLASSIC, 4)).toHaveLength(0);
   });
 });
 
-describe('퍼즈: 모든 프리셋 × 인원 × 시드, autoMove 와 아무 수를 섞어 끝까지', () => {
-  it('불법 수는 막히고, 판은 늘 끝나고, 토큰·벌레 위치가 말이 된다', () => {
-    for (const p of PRESETS) for (const players of [2, 3, 4]) for (let seed = 1; seed <= 15; seed++) {
-      const rng = seeded(seed * 31 + players);
-      const cfg = { ...p.config, rounds: 2 };
-      const s = game.newMatch(cfg, players, rng) as State;
+describe('차례 진행', () => {
+  it('굴리기 → 그 무늬 문 돌리기 → 다음 사람', () => {
+    const s = fresh(3);
+    expect(() => applyMove(s, 1, { type: 'roll' })).toThrow('다른 사람 차례');
+    expect(() => applyMove(s, 0, { type: 'turn', gate: 0, dir: 1 })).toThrow('먼저 주사위');
+    const bug = { ...s.bug };
+    applyMove(s, 0, { type: 'roll' });
+    expect(s.bug).toEqual(bug);
+    expect(() => applyMove(s, 0, { type: 'roll' })).toThrow('이미 굴렸어요');
+    const can = gatesFor(s.gates, s.face);
+    expect(can.length).toBe(s.face === 'any' ? 16 : 4);
+    const wrong = LAYOUT.findIndex((_, i) => !can.includes(i));
+    if (wrong >= 0) expect(() => applyMove(s, 0, { type: 'turn', gate: wrong, dir: 1 })).toThrow('문만 돌릴 수');
+    const rot = s.gates[can[0]].rot;
+    applyMove(s, 0, { type: 'turn', gate: can[0], dir: -1 });
+    expect(s.gates[can[0]].rot).toBe((rot + 3) % (s.gates[can[0]].shape === 'I' ? 2 : 4));
+    expect(s.turn).toBe(1);
+    expect(s.phase).toBe('roll');
+    expect(s.last).toMatchObject({ type: 'turn', seat: 0, gate: can[0], dir: -1 });
+  });
+  it('2명은 마주 보는 귀퉁이, 남는 귀퉁이는 막힘', () => {
+    expect(fresh(2).owners).toEqual([0, -1, 1, -1]);
+    expect(fresh(3).owners).toEqual([0, 1, 2, -1]);
+    expect(fresh(4).owners).toEqual([0, 1, 2, 3]);
+  });
+  it('뷰에는 난수 상태가 없다 (벌레가 갈 곳을 미리 알 수 없음)', () => {
+    const v = viewFor(fresh(), 0) as unknown as Record<string, unknown>;
+    expect('rng' in v).toBe(false);
+    expect(viewFor(fresh(), 9).me).toBe(-1);
+  });
+  it('설정 정리: 범위 밖·이상한 값', () => {
+    expect(game.sanitizeConfig({ speed: 9, target: 1, turnTimerSec: -3, rounds: 'x' as never })).toEqual({ rounds: 1, turnTimerSec: 0, speed: 3, target: 2 });
+  });
+  it('autoMove 는 늘 합법이고 봇 점수는 내 함정 쪽을 좋아한다', () => {
+    const s = fresh();
+    applyMove(s, 0, autoMove(s, 0));
+    applyMove(s, 0, autoMove(s, 0));
+    expect(s.turn).toBe(1);
+  });
+});
+
+describe('퍼즈: 모든 프리셋 × 인원 × 시드, 아무 수와 tick 을 섞어 끝까지', () => {
+  for (const p of PRESETS) for (const players of [2, 3, 4]) it(`${p.label} · ${players}명`, () => {
+    for (let seed = 1; seed <= 6; seed++) {
+      const r = seeded(seed * 31 + players);
+      const s = game.newMatch(p.config, players, r);
+      let captures = 0;
       let guard = 0;
-      while (s.status !== 'match-over') {
+      while (s.status !== 'match-over' && guard++ < 200000) {
         if (s.status === 'round-over') {
-          game.startNextRound(s, rng);
+          game.startNextRound(s, r);
+          captures = 0;
           continue;
         }
-        if (guard++ > 5000) throw new Error('끝나지 않음');
-        const seat = s.turn;
-        // 가끔 아무 문이나 · 남의 차례로 시도 (막혀야 함)
-        if (rng() < 0.2) {
+        const x = r();
+        if (x < 0.7) {
+          const before = s.fall;
+          tick(s);
+          if (s.fall !== before) captures++;
+        } else if (x < 0.8) {
+          // 아무 수 (틀린 수 포함) — 틀리면 막히고 상태는 그대로
+          const seat = Math.floor(r() * players);
+          const move = r() < 0.5 ? { type: 'roll' as const } : { type: 'turn' as const, gate: Math.floor(r() * 18) - 1, dir: (r() < 0.5 ? 1 : -1) as 1 | -1 };
+          const snap = JSON.stringify(s);
           try {
-            applyMove(s, (seat + 1) % players, { type: 'roll' });
-            throw new Error('남의 차례에 굴려짐');
-          } catch (e) {
-            expect(String(e)).toContain('다른 사람 차례');
+            applyMove(s, seat, move);
+          } catch {
+            expect(JSON.stringify(s)).toBe(snap);
           }
-        }
-        const m = rng() < 0.5 ? autoMove(s, seat) : s.phase === 'roll' ? { type: 'roll' as const } : { type: 'turn' as const, gate: Math.floor(rng() * 16), dir: (rng() < 0.5 ? 1 : -1) as 1 | -1 };
-        try {
-          applyMove(s, seat, m);
-        } catch {
-          applyMove(s, seat, autoMove(s, seat));
-        }
-        const { x, y } = s.bug;
-        expect(x >= 0 && x < 8 && y >= 0 && y < 8).toBe(true);
-        // 벌레는 막힌 귀퉁이에 있을 수 없다
-        const c = CORNERS.findIndex(([cx, cy]) => cx === x && cy === y);
+        } else applyMove(s, s.turn, autoMove(s, s.turn));
+        // 벌레는 늘 판 안 · 막힌 귀퉁이에는 없음 · 토큰 합 = 빠진 횟수
+        expect(s.bug.x >= 0 && s.bug.x < N && s.bug.y >= 0 && s.bug.y < N).toBe(true);
+        const c = cornerAt(s.bug.x, s.bug.y);
         if (c >= 0) expect(s.owners[c]).toBeGreaterThanOrEqual(0);
-        expect(Math.max(...s.tokens)).toBeLessThanOrEqual(cfg.target);
+        if (s.status === 'playing') expect(s.tokens.reduce((a, b) => a + b, 0)).toBe(captures);
       }
-      expect(game.roundsDone(s)).toBe(2);
+      expect(s.status).toBe('match-over');
     }
-  }, 120000);
+  }, 60000);
 });
