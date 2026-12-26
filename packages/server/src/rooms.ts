@@ -60,6 +60,8 @@ export interface Room<Config = unknown, Match = unknown> {
   listed: boolean;
   /** 봇이 두기까지 기다리는 타이머 */
   botTimer?: NodeJS.Timeout | null;
+  /** 실시간 게임의 다음 tick (game.tickMs) */
+  tickTimer?: NodeJS.Timeout | null;
   /** 마지막으로 판이 바뀐 때 · 그때 둘 사람이 새로 생겼나 (봇 대기 시간 계산) */
   changedAt?: number;
   newTurn?: boolean;
@@ -619,6 +621,7 @@ export class Rooms {
       });
       this.clearTimer(room);
       this.clearBotTimer(room);
+      this.clearTickTimer(room);
     }
     this.touch(room);
   }
@@ -639,6 +642,7 @@ export class Rooms {
     });
     this.clearTimer(room);
     this.clearBotTimer(room);
+    this.clearTickTimer(room);
     this.touch(room);
   }
 
@@ -831,6 +835,7 @@ export class Rooms {
       if (room.timer) clearTimeout(room.timer);
       room.timer = null;
       this.clearBotTimer(room);
+      this.clearTickTimer(room);
     }
   }
 
@@ -840,6 +845,7 @@ export class Rooms {
     for (const room of this.rooms.values()) {
       if (room.turnDeadline) this.resetTimer(room, room.turnDeadline - now);
       this.scheduleBots(room);
+      this.scheduleTick(room);
     }
   }
 
@@ -927,6 +933,7 @@ export class Rooms {
       this.rooms.set(room.code, room);
       if (s.turnRemainingMs !== null && s.turnRemainingMs !== undefined) this.resetTimer(room, s.turnRemainingMs);
       this.scheduleBots(room);
+      this.scheduleTick(room);
       imported++;
     }
     return { imported, skipped };
@@ -955,6 +962,41 @@ export class Rooms {
   private touch(room: Room) {
     room.lastActive = Date.now();
     this.scheduleBots(room);
+    this.scheduleTick(room);
+  }
+
+  /**
+   * 실시간 게임: game.tickMs(match) 간격으로 game.tick. 접속한 사람이 없으면 판을 멈춰 둔다(다시 들어오면 touch 로 이어짐).
+   * tick 은 방의 활동(lastActive)으로 치지 않는다 — 버려진 방은 그대로 정리되게.
+   */
+  private scheduleTick(room: Room) {
+    if (room.tickTimer || this.frozen || !this.game.tick || !this.rooms.has(room.code)) return;
+    const match = room.match;
+    if (!match || this.game.status(match) !== 'playing') return;
+    const ms = this.game.tickMs?.(match) ?? 0;
+    if (!(ms > 0)) return;
+    room.tickTimer = setTimeout(() => {
+      room.tickTimer = null;
+      if (room.match !== match || this.game.status(match) !== 'playing' || !this.rooms.has(room.code)) return;
+      if (!room.members.some((m) => m.connections > 0)) return;
+      const before = this.snap(match);
+      try {
+        this.game.tick!(match);
+      } catch (e) {
+        console.error('tick 오류', e);
+        return;
+      }
+      this.changed(room, before);
+      this.scheduleBots(room);
+      this.onChange(room);
+      this.scheduleTick(room);
+    }, ms);
+    room.tickTimer.unref?.();
+  }
+
+  private clearTickTimer(room: Room) {
+    if (room.tickTimer) clearTimeout(room.tickTimer);
+    room.tickTimer = null;
   }
 
   /** 게임 규칙 오류(RuleError)를 사용자용 RoomError로 */
@@ -970,6 +1012,7 @@ export class Rooms {
   remove(room: Room, reason: 'closed' | 'empty' | 'idle' = 'closed') {
     this.clearTimer(room);
     this.clearBotTimer(room);
+    this.clearTickTimer(room);
     if (this.rooms.delete(room.code)) this.c.removed({ reason });
   }
 

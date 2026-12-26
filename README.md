@@ -19,7 +19,7 @@
 | 게임 | 원작 | 인원 | 시간 | 봇 | 한 줄 소개 |
 |---|---|---|---|---|---|
 | [Bluff Dice · 허풍 주사위](https://boardgame.shinkeonkim.com/games/bluff-dice) | 라이어 다이스 | 2~8 | 15~25분 | ○ | 컵 속에 숨긴 주사위로 「몇 개 이상」을 걸고, 거짓말을 잡아내는 눈치 게임 |
-| [Bug Run · 벌레 몰이](https://boardgame.shinkeonkim.com/games/bug-run) | 라쿠카라차 | 2~4 | 10~20분 | ○ | 문을 돌려 돌아다니는 벌레를 내 함정으로 몰아요 |
+| [Bug Run · 벌레 몰이](https://boardgame.shinkeonkim.com/games/bug-run) | 라쿠카라차 | 2~4 | 3~8분 | ○ | 마구 돌아다니는 벌레를, 문을 재빨리 돌려 내 함정으로 몰아요 |
 | [Yacht Dice · 요트 다이스](https://boardgame.shinkeonkim.com/games/yacht) | 요트 | 1~8 | 10~25분 | ○ | 주사위 5개를 세 번까지 굴려 족보 칸을 채우는 고전 주사위 게임 |
 
 **단어 · 그림** (3)

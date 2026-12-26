@@ -38,6 +38,12 @@ export function playOut(game: AnyGameModule, config: unknown, levels: BotLevel[]
       game.startNextRound(match, rng);
       continue;
     }
+    // 저절로 움직이는 게임(tickMs·tick): 서버처럼 봇이 생각하는 동안 시간을 흘린다
+    if (game.tick && (game.tickMs?.(match) ?? 0) > 0) {
+      const [lo, hi] = game.botPaceMs?.(match) ?? [700, 1600];
+      for (let t = lo + rng() * (hi - lo); t >= game.tickMs!(match) && game.status(match) === 'playing'; t -= game.tickMs!(match)) game.tick(match);
+      if (game.status(match) !== 'playing') continue;
+    }
     const actors: number[] = game.actors?.(match) ?? [game.turn(match)];
     for (const seat of actors) {
       if (game.status(match) !== 'playing') break;
