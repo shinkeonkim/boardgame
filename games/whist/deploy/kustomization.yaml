@@ -14,4 +14,4 @@ labels:
 images:
 - name: ghcr.io/shinkeonkim/boardgame-whist
   newName: ghcr.io/shinkeonkim/boardgame-whist
-  newTag: sha-4a0ccc6
+  newTag: sha-670e1e6

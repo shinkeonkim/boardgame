@@ -14,4 +14,4 @@ labels:
 images:
 - name: ghcr.io/shinkeonkim/boardgame-bug-run
   newName: ghcr.io/shinkeonkim/boardgame-bug-run
-  newTag: sha-e11d349
+  newTag: sha-670e1e6
