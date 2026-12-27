@@ -270,3 +270,39 @@ describe('방 리그 · 관전자 따라 보기', () => {
     expect((rooms.view(room, spec).game as { picks: unknown[] }).picks[0]).toBe(true);
   });
 });
+
+/** 「먼저 한 사람이 이기는」 순간 시험용: 모두 둘 수 있고, 처음 둔 좌석이 이기며 바로 끝난다 (원카드 외치기와 같은 꼴) */
+const race: GameModule<{ rounds: number; turnTimerSec: number }, { winner: number | null }, { go: true }, { winner: number | null }> = {
+  ...(simul as unknown as GameModule<{ rounds: number; turnTimerSec: number }, { winner: number | null }, { go: true }, { winner: number | null }>),
+  id: 'race',
+  newMatch: () => ({ winner: null }),
+  isMove: (x): x is { go: true } => (x as { go?: unknown })?.go === true,
+  applyMove(m, seat) {
+    if (m.winner !== null) throw new RuleError('이미 끝났어요');
+    m.winner = seat;
+  },
+  autoMove: () => ({ go: true }),
+  viewFor: (m) => ({ winner: m.winner }),
+  status: (m) => (m.winner === null ? 'playing' : 'match-over'),
+  turn: () => 0,
+  actors: (m) => (m.winner === null ? [0, 1, 2] : []),
+  totals: (m) => [0, 1, 2].map((i) => (i === m.winner ? 1 : 0)),
+};
+
+describe('봇이 함께 둘 수 있을 때', () => {
+  it('좌석 순서로 두지 않는다 — 먼저 한 사람이 이기는 순간을 앞 좌석 봇만 가져가지 않게', () => {
+    const wins = [0, 0, 0];
+    for (let i = 0; i < 60; i++) {
+      const { rooms, room, host } = withHost(race as never);
+      rooms.setRole(room, host, 'spectator');
+      for (let b = 0; b < 3; b++) rooms.addBot(room, host, 'normal');
+      rooms.start(room, host);
+      rooms.stepBots(room);
+      const winner = (room.match as { winner: number | null }).winner;
+      expect(winner).not.toBeNull();
+      wins[winner!]++;
+    }
+    // 섞지 않으면 60판 모두 0번이 이긴다. 섞으면 좌석마다 기대값 20 (한 좌석이 0판일 확률 ≈ 3 × (2/3)^60)
+    for (const w of wins) expect(w).toBeGreaterThan(5);
+  });
+});
